@@ -76,6 +76,7 @@ export function ServiceCards() {
               transition={{ duration: 0.6, delay: index * 0.1 }}
               viewport={{ once: true }}
               whileHover={{ y: -10 }}
+              transition={{ duration: 0.2 }}
             >
               <Card className={`relative bg-gradient-to-br ${service.gradient} p-0.5 rounded-2xl h-full group cursor-pointer`}>
                 <div className="bg-slate-900 rounded-2xl p-6 h-full border border-white/10 backdrop-blur-sm">
@@ -83,7 +84,7 @@ export function ServiceCards() {
                     <motion.div 
                       className={`w-16 h-16 mx-auto mb-4 bg-gradient-to-br ${service.gradient} rounded-2xl flex items-center justify-center text-3xl shadow-lg`}
                       whileHover={{ rotate: 360, scale: 1.1 }}
-                      transition={{ duration: 0.6 }}
+                      transition={{ duration: 0.3 }}
                     >
                       {service.icon}
                     </motion.div>
