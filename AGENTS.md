@@ -8,10 +8,12 @@
 
 ## Code Style
 - **Framework**: Next.js 16 with App Router, React 19, TypeScript
-- **Styling**: Tailwind CSS v4 with shadcn/ui components
-- **Imports**: Use `@/*` path aliases, group external imports first
-- **Components**: Use shadcn/ui patterns with class-variance-authority
+- **Styling**: Tailwind CSS v4 with shadcn/ui components (new-york style, lucide icons)
+- **Imports**: Use `@/*` path aliases, group external imports first, then internal imports
+- **Components**: Use shadcn/ui patterns with class-variance-authority, follow new-york style
 - **Utilities**: Use `cn()` from `@/lib/utils` for className merging
-- **TypeScript**: Strict mode enabled, prefer explicit types
-- **Formatting**: Follow ESLint Next.js config rules
-- **File Structure**: App Router in `src/app/`, components in `src/components/`
+- **TypeScript**: Strict mode enabled, prefer explicit types, use Zod for validation
+- **Database**: Drizzle ORM with libsql client, schema in `src/lib/db/schema.ts`
+- **Error Handling**: Use try-catch blocks, return proper error responses in API routes
+- **Naming**: kebab-case for files, PascalCase for components, camelCase for variables
+- **File Structure**: App Router in `src/app/`, components in `src/components/`, lib in `src/lib/`
