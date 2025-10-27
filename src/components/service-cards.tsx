@@ -1,7 +1,7 @@
 'use client'
 
 import { motion } from "framer-motion"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 
@@ -71,7 +71,7 @@ const services = [
 
 export function ServiceCards() {
   return (
-    <section className="py-24 bg-gradient-to-b from-slate-900 via-purple-900/20 to-slate-900 relative overflow-hidden">
+    <section className="py-16 sm:py-20 lg:py-24 bg-gradient-to-b from-slate-900 via-purple-900/20 to-slate-900 relative overflow-hidden">
       {/* Background elements */}
       <div className="absolute inset-0">
         <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-500/10 rounded-full filter blur-3xl"></div>
@@ -80,20 +80,20 @@ export function ServiceCards() {
       
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
-          className="text-center mb-20"
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          className="text-center mb-12 sm:mb-16 lg:mb-20"
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
           transition={{ duration: 0.8 }}
           viewport={{ once: true, amount: 0.3 }}
         >
-          <div className="inline-flex items-center px-4 py-2 mb-6 text-sm font-medium text-white bg-white/10 backdrop-blur-sm rounded-full border border-white/20">
+          <div className="inline-flex items-center px-3 sm:px-4 py-2 mb-4 sm:mb-6 text-xs sm:text-sm font-medium text-white bg-white/10 backdrop-blur-sm rounded-full border border-white/20">
             <span className="w-2 h-2 bg-cyan-400 rounded-full mr-2"></span>
             Our Expertise
           </div>
-          <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 bg-gradient-to-r from-white via-purple-200 to-cyan-200 bg-clip-text text-transparent">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold mb-6 bg-gradient-to-r from-white via-purple-200 to-cyan-200 bg-clip-text text-transparent">
             Our <span className="bg-gradient-to-r from-cyan-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">Proprietary Frameworks</span>
           </h2>
-          <p className="text-xl text-gray-300 max-w-3xl mx-auto leading-relaxed">
+          <p className="text-base sm:text-lg md:text-xl text-gray-300 max-w-3xl mx-auto leading-relaxed">
             Proven systems that deliver measurable results across 19+ countries. Transform your business with our specialized expertise.
           </p>
         </motion.div>
@@ -102,21 +102,25 @@ export function ServiceCards() {
           {services.map((service, index) => (
             <motion.div
               key={index}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
               transition={{ duration: 0.5, delay: index * 0.1 }}
               viewport={{ once: true, amount: 0.3 }}
             >
-              <motion.div 
-                className={`relative bg-gradient-to-br ${service.gradient} p-[2px] rounded-2xl h-full group cursor-pointer overflow-hidden`}
-                whileHover={{ 
-                  boxShadow: `0 -0px 420px -10px ${service.shadowColor}, 0 -0px 50px -5px ${service.shadowColor}`
-                }}
-                transition={{ 
-                  boxShadow: { duration: 0.2, ease: "easeInOut" }
-                }}
-              >
-                <div className={`bg-slate-900 rounded-2xl p-6 h-full backdrop-blur-sm relative z-10 transition-all duration-500 group-hover:shadow-lg group-hover:shadow-white/30`}>
+               <motion.div 
+                 className={`relative bg-gradient-to-br ${service.gradient} p-[2px] rounded-2xl h-full group cursor-pointer overflow-hidden`}
+                 whileHover={{ 
+                   boxShadow: `0 -0px 420px -10px ${service.shadowColor}, 0 -0px 50px -5px ${service.shadowColor}`
+                 }}
+                 transition={{ 
+                   boxShadow: { duration: 0.2, ease: "easeInOut" }
+                 }}
+               >
+                 <div className={`bg-slate-900 rounded-2xl p-6 h-full backdrop-blur-sm relative z-10 transition-all duration-500 group-hover:shadow-lg group-hover:shadow-white/30 group`}
+                    style={{
+                      '--button-glow': `0 10px 15px -3px ${service.shadowColor}, 0 4px 6px -2px ${service.shadowColor}`
+                    } as React.CSSProperties}
+                 >
                   <CardHeader className="text-center pb-4">
                     <div className={`w-16 h-16 mx-auto mb-4 bg-gradient-to-br ${service.gradient} rounded-2xl flex items-center justify-center text-3xl shadow-lg transition-all duration-500 group-hover:scale-110`}>
                       {service.icon}
@@ -133,24 +137,18 @@ export function ServiceCards() {
                     <CardDescription className="text-gray-300 mb-6 leading-relaxed">
                       {service.description}
                     </CardDescription>
-                    <Link href={service.href}>
-                       <motion.div
-                         className={`relative p-[2px] rounded-xl`}
-                         whileHover={{
-                           boxShadow: `0 10px 15px -3px ${service.shadowColor}, 0 4px 6px -2px ${service.shadowColor}`
-                         }}
-                         transition={{ 
-                           boxShadow: { duration: 0.2, ease: "easeInOut" }
-                         }}
-                       >
-                         <Button
-                           variant="outline"
-                           className="border-white/20 text-white hover:bg-white/10 hover:text-white backdrop-blur-sm px-6 py-2 rounded-xl transition-all duration-500 w-full bg-transparent hover:border-transparent relative z-10"
-                         >
-                           Learn More
-                         </Button>
-                       </motion.div>
-                    </Link>
+                     <Link href={service.href}>
+                        <motion.div
+                          className={`relative p-[2px] rounded-xl`}
+                        >
+                          <Button
+                            variant="outline"
+                            className="border-white/20 text-white hover:bg-white/10 hover:text-white backdrop-blur-sm px-6 py-2 rounded-xl transition-all duration-500 w-full bg-transparent hover:border-transparent relative z-10 group-hover:shadow-[var(--button-glow)]"
+                          >
+                            Learn More
+                          </Button>
+                        </motion.div>
+                     </Link>
                   </CardContent>
                 </div>
               </motion.div>
