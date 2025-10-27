@@ -14,11 +14,11 @@ export function Header() {
             transition={{ duration: 0.2 }}
           >
             <Link href="/" className="flex items-center">
-              <div className="bg-white/10 backdrop-blur-sm px-4 py-2 rounded-xl border border-white/20">
-                <span className="text-xl font-bold bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">
-                  DigitalStudio
-                </span>
-              </div>
+              <img 
+                src="/white_logo.png" 
+                alt="DigitalStudio" 
+                className="w-50 h-auto"
+              />
             </Link>
           </motion.div>
           

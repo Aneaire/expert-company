@@ -15,11 +15,11 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-12">
           <div className="col-span-1 md:col-span-2">
             <Link href="/" className="flex items-center mb-6 inline-block">
-              <div className="bg-white/10 backdrop-blur-sm px-6 py-3 rounded-2xl border border-white/20">
-                <span className="text-2xl font-bold bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">
-                  DigitalStudio
-                </span>
-              </div>
+              <img 
+                src="/white_logo.png" 
+                alt="DigitalStudio" 
+                className="h-12 w-auto"
+              />
             </Link>
             <p className="text-gray-300 max-w-md leading-relaxed mb-6">
               We craft extraordinary digital experiences that push the boundaries of web development and design excellence.
