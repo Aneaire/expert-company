@@ -69,8 +69,8 @@ function NetworkNode({ node, isHovered, mousePosition }: {
           color={node.color}
           emissive={node.color}
           emissiveIntensity={node.isCenter ? 0.4 : 0.15 + distanceFromMouse * 0.2}
-          roughness={0.2}
-          metalness={0.8}
+          roughness={0.3}
+          metalness={0.6}
           transparent
           opacity={node.isCenter ? 0.6 : 0.3 + distanceFromMouse * 0.2}
         />
@@ -89,23 +89,61 @@ function NetworkNode({ node, isHovered, mousePosition }: {
 
 function NetworkConnection({ from, to, opacity }: ConnectionData) {
   const line = useMemo(() => {
-    const points = [
-      new THREE.Vector3(...from),
-      new THREE.Vector3(...to)
-    ]
+    // Create noisy path with multiple points
+    const points = []
+    const segments = 8 // More segments for smoother noise
+    const startPoint = new THREE.Vector3(...from)
+    const endPoint = new THREE.Vector3(...to)
+    
+    // Calculate midpoint and perpendicular direction for noise
+    const midPoint = new THREE.Vector3().addVectors(startPoint, endPoint).multiplyScalar(0.5)
+    const direction = new THREE.Vector3().subVectors(endPoint, startPoint).normalize()
+    const perpendicular = new THREE.Vector3(0, 0, 1).cross(direction).normalize()
+    
+    // Generate points along the path with noise
+    for (let i = 0; i <= segments; i++) {
+      const t = i / segments
+      const basePoint = new THREE.Vector3().lerpVectors(startPoint, endPoint, t)
+      
+      // Add noise that's stronger in the middle, weaker at endpoints
+      const noiseStrength = Math.sin(t * Math.PI) * 0.1 // Max 0.1 units deviation (reduced from 0.3)
+      const noiseOffset = (
+        Math.sin(t * Math.PI * 4 + from[0] * 10) * 0.5 + 
+        Math.cos(t * Math.PI * 3 + from[1] * 10) * 0.5
+      ) * noiseStrength
+      
+      // Apply noise in perpendicular direction with some Z variation
+      const noiseVector = perpendicular.clone().multiplyScalar(noiseOffset)
+      noiseVector.z += Math.sin(t * Math.PI * 2 + from[2] * 5) * noiseStrength * 0.3
+      
+      const noisyPoint = basePoint.add(noiseVector)
+      points.push(noisyPoint)
+    }
+    
     const geometry = new THREE.BufferGeometry().setFromPoints(points)
     
-    // Random width for depth variation
-    const randomWidth = 0.5 + Math.random() * 2.5 // Random width between 0.5 and 3
+    // Create gradient effect by varying opacity along the line
+    const colors: number[] = []
+    points.forEach((point, i) => {
+      const intensity = 0.4 + (i / points.length) * 0.6 // Fade from 40% to 100%
+      colors.push(0.024, 0.714, 0.831, intensity) // RGBA
+    })
+    
+    geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 4))
+    
+    // Deterministic width variation based on line coordinates
+    const randomWidth = 0.5 + ((from[0] + from[1] + from[2] + to[0] + to[1] + to[2]) % 100) / 100 * 2.5 // Width between 0.5 and 3
     
     const material = new THREE.LineBasicMaterial({
-      color: "#8B5CF6",
-      opacity: opacity * 1.5, // Increase visibility
+      color: "#06B6D4",
+      opacity: opacity * 1.5,
       transparent: true,
-      linewidth: randomWidth
+      linewidth: randomWidth,
+      vertexColors: true
     })
+    
     return new THREE.Line(geometry, material)
-  }, [from, to])
+  }, [from, to, opacity])
 
   return <primitive object={line} />
 }
@@ -274,24 +312,35 @@ export function ThreeDNetwork() {
           enableRotate={false}
         />
         
-        {/* Dynamic lighting that follows mouse */}
-        <ambientLight intensity={0.3} />
-        <pointLight 
-          position={[10 + mousePosition.x * 5, 10 + mousePosition.y * 5, 10]} 
-          intensity={1} 
-          color="#8B5CF6" 
+        {/* Enhanced lighting for better shading */}
+        <ambientLight intensity={0.4} />
+        <directionalLight
+          position={[5, 5, 5]}
+          intensity={0.8}
+          color="#ffffff"
+          castShadow
         />
-        <pointLight 
-          position={[-10 + mousePosition.x * 3, -10 + mousePosition.y * 3, -10]} 
-          intensity={0.5} 
-          color="#06B6D4" 
+        <pointLight
+          position={[10 + mousePosition.x * 5, 10 + mousePosition.y * 5, 10]}
+          intensity={1.2}
+          color="#8B5CF6"
+        />
+        <pointLight
+          position={[-10 + mousePosition.x * 3, -10 + mousePosition.y * 3, -10]}
+          intensity={0.8}
+          color="#06B6D4"
         />
         <spotLight
           position={[mousePosition.x * 8, 10 + mousePosition.y * 5, 0]}
-          angle={0.3}
+          angle={0.5}
           penumbra={1}
-          intensity={0.5 + Math.abs(mousePosition.x) * 0.3}
+          intensity={0.7 + Math.abs(mousePosition.x) * 0.3}
           color="#EC4899"
+        />
+        <pointLight
+          position={[0, 0, 8]}
+          intensity={0.4}
+          color="#ffffff"
         />
         
         {/* 3D Network */}

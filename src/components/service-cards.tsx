@@ -1,38 +1,71 @@
 'use client'
 
+import { motion } from "framer-motion"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
-import { motion } from "framer-motion"
+
 
 const services = [
   {
-    title: "3D Web Experiences",
-    description: "Immersive Three.js and WebGL applications that captivate and engage your audience.",
-    icon: "🎨",
+    title: "Digital Marketing",
+    framework: "GrowthEngine™",
+    description: "$220M+ ad spend managed with 4.7x average ROAS. Multi-platform campaigns across Google, Meta, TikTok with proven conversion funnels.",
+    icon: "📈",
     gradient: "from-purple-500 to-pink-500",
-    href: "/services/3d-web"
+    shadowColor: "rgba(168, 85, 247, 0.5)",
+    href: "/services/marketing",
+    stats: "4.7x ROAS"
   },
   {
-    title: "Advanced UI/UX",
-    description: "Cutting-edge interfaces with fluid animations and intuitive user interactions.",
-    icon: "✨",
+    title: "Global Staffing",
+    framework: "TeamBolt™",
+    description: "3,201 employees deployed with 98% satisfaction rate. Professional staffing solutions with 70-85% cost savings vs US rates.",
+    icon: "🌍",
     gradient: "from-cyan-500 to-blue-500",
-    href: "/services/ui-ux"
+    shadowColor: "rgba(6, 182, 212, 0.5)",
+    href: "/services/staffing",
+    stats: "98% Satisfaction"
   },
   {
-    title: "Performance Optimization",
-    description: "Lightning-fast applications optimized for seamless user experiences.",
-    icon: "⚡",
+    title: "Web Development",
+    framework: "LaunchPad™",
+    description: "1,431 websites built by 20+ expert developers. Custom solutions, hosting, maintenance, and seamless platform migrations.",
+    icon: "💻",
     gradient: "from-green-500 to-emerald-500",
-    href: "/services/performance"
+    shadowColor: "rgba(34, 197, 94, 0.5)",
+    href: "/services/web-development",
+    stats: "1,431 Sites Built"
   },
   {
-    title: "Creative Development",
-    description: "Innovative solutions that push the boundaries of web technology.",
-    icon: "🚀",
+    title: "SEO Services",
+    framework: "SEO Checkmate™",
+    description: "732 websites optimized with 300+ Page #1 rankings. Comprehensive on-page, technical, and off-page SEO strategies.",
+    icon: "🔍",
     gradient: "from-orange-500 to-red-500",
-    href: "/services/creative"
+    shadowColor: "rgba(249, 115, 22, 0.5)",
+    href: "/services/seo",
+    stats: "300+ #1 Rankings"
+  },
+  {
+    title: "Business Transformation",
+    framework: "OPS Architect™",
+    description: "147+ businesses transformed with 1,000+ hours saved monthly. Process automation, SAP integration, and workflow optimization.",
+    icon: "⚡",
+    gradient: "from-indigo-500 to-purple-500",
+    shadowColor: "rgba(99, 102, 241, 0.5)",
+    href: "/services/transformation",
+    stats: "147+ Transformed"
+  },
+  {
+    title: "E-commerce Solutions",
+    framework: "EcomAscend™",
+    description: "120 e-commerce brands scaled. From $4,500 to $180,000 in 5 months. Shopify, Amazon, ads management, and CRO.",
+    icon: "🚀",
+    gradient: "from-emerald-500 to-pink-500",
+    shadowColor: "rgba(236, 72, 153, 0.5)",
+    href: "/services/ecommerce",
+    stats: "$4.5K→$180K"
   }
 ]
 
@@ -46,65 +79,81 @@ export function ServiceCards() {
       </div>
       
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div 
+        <motion.div
           className="text-center mb-20"
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
+          viewport={{ once: true, amount: 0.3 }}
         >
           <div className="inline-flex items-center px-4 py-2 mb-6 text-sm font-medium text-white bg-white/10 backdrop-blur-sm rounded-full border border-white/20">
             <span className="w-2 h-2 bg-cyan-400 rounded-full mr-2"></span>
             Our Expertise
           </div>
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 bg-gradient-to-r from-white via-purple-200 to-cyan-200 bg-clip-text text-transparent">
-            Services That
-            <br />
-            <span className="bg-gradient-to-r from-cyan-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">Inspire</span>
+            Our <span className="bg-gradient-to-r from-cyan-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">Proprietary Frameworks</span>
           </h2>
           <p className="text-xl text-gray-300 max-w-3xl mx-auto leading-relaxed">
-            We specialize in creating digital experiences that blend cutting-edge technology with stunning visual design.
+            Proven systems that deliver measurable results across 19+ countries. Transform your business with our specialized expertise.
           </p>
         </motion.div>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {services.map((service, index) => (
             <motion.div
               key={index}
-              initial={{ opacity: 0, y: 50 }}
+              initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: index * 0.1 }}
-              viewport={{ once: true }}
-              whileHover={{ y: -10 }}
-              transition={{ duration: 0.2 }}
+              transition={{ duration: 0.5, delay: index * 0.1 }}
+              viewport={{ once: true, amount: 0.3 }}
             >
-              <Card className={`relative bg-gradient-to-br ${service.gradient} p-0.5 rounded-2xl h-full group cursor-pointer`}>
-                <div className="bg-slate-900 rounded-2xl p-6 h-full border border-white/10 backdrop-blur-sm">
+              <motion.div 
+                className={`relative bg-gradient-to-br ${service.gradient} p-[2px] rounded-2xl h-full group cursor-pointer overflow-hidden`}
+                whileHover={{ 
+                  boxShadow: `0 -0px 420px -10px ${service.shadowColor}, 0 -0px 50px -5px ${service.shadowColor}`
+                }}
+                transition={{ 
+                  boxShadow: { duration: 0.2, ease: "easeInOut" }
+                }}
+              >
+                <div className={`bg-slate-900 rounded-2xl p-6 h-full backdrop-blur-sm relative z-10 transition-all duration-500 group-hover:shadow-lg group-hover:shadow-white/30`}>
                   <CardHeader className="text-center pb-4">
-                    <motion.div 
-                      className={`w-16 h-16 mx-auto mb-4 bg-gradient-to-br ${service.gradient} rounded-2xl flex items-center justify-center text-3xl shadow-lg`}
-                      whileHover={{ rotate: 360, scale: 1.1 }}
-                      transition={{ duration: 0.3 }}
-                    >
+                    <div className={`w-16 h-16 mx-auto mb-4 bg-gradient-to-br ${service.gradient} rounded-2xl flex items-center justify-center text-3xl shadow-lg transition-all duration-500 group-hover:scale-110`}>
                       {service.icon}
-                    </motion.div>
-                    <CardTitle className="text-white text-xl font-bold">{service.title}</CardTitle>
+                    </div>
+                    <CardTitle className="text-white text-xl font-bold mb-2">{service.title}</CardTitle>
+                    <div className={`inline-block px-3 py-1 bg-gradient-to-r ${service.gradient} rounded-full text-xs font-bold text-white mb-4`}>
+                      {service.framework}
+                    </div>
                   </CardHeader>
                   <CardContent className="text-center">
+                    <div className={`inline-block px-4 py-2 bg-gradient-to-r ${service.gradient}/20 rounded-lg text-sm font-bold text-white mb-4`}>
+                      {service.stats}
+                    </div>
                     <CardDescription className="text-gray-300 mb-6 leading-relaxed">
                       {service.description}
                     </CardDescription>
                     <Link href={service.href}>
-                      <Button 
-                        variant="outline" 
-                        className="border-white/20 text-white hover:bg-white/10 hover:text-white backdrop-blur-sm px-6 py-2 rounded-xl transition-all duration-300 w-full bg-transparent"
-                      >
-                        Explore Service
-                      </Button>
+                       <motion.div
+                         className={`relative p-[2px] rounded-xl`}
+                         whileHover={{
+                           boxShadow: `0 10px 15px -3px ${service.shadowColor}, 0 4px 6px -2px ${service.shadowColor}`
+                         }}
+                         transition={{ 
+                           boxShadow: { duration: 0.2, ease: "easeInOut" }
+                         }}
+                       >
+                         <Button
+                           variant="outline"
+                           className="border-white/20 text-white hover:bg-white/10 hover:text-white backdrop-blur-sm px-6 py-2 rounded-xl transition-all duration-500 w-full bg-transparent hover:border-transparent relative z-10"
+                         >
+                           Learn More
+                         </Button>
+                       </motion.div>
                     </Link>
                   </CardContent>
                 </div>
-              </Card>
+              </motion.div>
             </motion.div>
           ))}
         </div>
