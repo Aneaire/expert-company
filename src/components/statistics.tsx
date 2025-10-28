@@ -64,6 +64,25 @@ export function Statistics() {
             <div className="text-xs sm:text-sm lg:text-base text-gray-400">Countries Served</div>
           </div>
         </motion.div>
+
+        <motion.div
+          className="mt-16 flex flex-col lg:flex-row gap-8 justify-center items-center"
+          initial={{ opacity: 0, y: 50 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.2 }}
+          viewport={{ once: true, amount: 0.3 }}
+        >
+          <img 
+            src="/images/Ads Performance and Results.png" 
+            alt="Ads Performance and Results"
+            className="w-full lg:w-1/2 max-w-2xl rounded-lg shadow-lg"
+          />
+          <img 
+            src="/images/Ads Performance and Results 2.png" 
+            alt="Ads Performance and Results 2"
+            className="w-full lg:w-1/2 max-w-2xl rounded-lg shadow-lg"
+          />
+        </motion.div>
       </div>
     </section>
   )

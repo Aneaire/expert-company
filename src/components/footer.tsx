@@ -22,7 +22,7 @@ export function Footer() {
               />
             </Link>
             <p className="text-gray-300 max-w-md leading-relaxed mb-6">
-              We craft extraordinary digital experiences that push the boundaries of web development and design excellence.
+              Transforming businesses globally through innovative frameworks, cutting-edge technology, and exceptional talent deployment across 19+ countries.
             </p>
             <div className="flex space-x-4">
               <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg flex items-center justify-center cursor-pointer hover:scale-110 transition-transform">
@@ -41,23 +41,33 @@ export function Footer() {
             <h3 className="font-bold text-lg mb-6 bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">Services</h3>
             <ul className="space-y-3">
               <li>
-                <Link href="/services/3d-web" className="text-gray-300 hover:text-white transition-colors">
-                  3D Web Experiences
+                <Link href="/services/marketing" className="text-gray-300 hover:text-white transition-colors">
+                  Digital Marketing
                 </Link>
               </li>
               <li>
-                <Link href="/services/ui-ux" className="text-gray-300 hover:text-white transition-colors">
-                  Advanced UI/UX
+                <Link href="/services/staffing" className="text-gray-300 hover:text-white transition-colors">
+                  Global Staffing
                 </Link>
               </li>
               <li>
-                <Link href="/services/performance" className="text-gray-300 hover:text-white transition-colors">
-                  Performance Optimization
+                <Link href="/services/web-development" className="text-gray-300 hover:text-white transition-colors">
+                  Web Development
                 </Link>
               </li>
               <li>
-                <Link href="/services/creative" className="text-gray-300 hover:text-white transition-colors">
-                  Creative Development
+                <Link href="/services/seo" className="text-gray-300 hover:text-white transition-colors">
+                  SEO Services
+                </Link>
+              </li>
+              <li>
+                <Link href="/services/transformation" className="text-gray-300 hover:text-white transition-colors">
+                  Business Transformation
+                </Link>
+              </li>
+              <li>
+                <Link href="/services/ecommerce" className="text-gray-300 hover:text-white transition-colors">
+                  E-commerce Solutions
                 </Link>
               </li>
             </ul>
@@ -66,16 +76,25 @@ export function Footer() {
           <div>
             <h3 className="font-bold text-lg mb-6 bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">Connect</h3>
             <ul className="space-y-3 text-gray-300">
-              <li className="hover:text-white transition-colors cursor-pointer">hello@digitalstudio.com</li>
-              <li className="hover:text-white transition-colors cursor-pointer">+1 (555) 123-4567</li>
-              <li className="hover:text-white transition-colors cursor-pointer">Available 24/7</li>
+              <li className="hover:text-white transition-colors cursor-pointer">hello@expertsolutionbpo.com</li>
+              <li className="hover:text-white transition-colors cursor-pointer">Global Support Available</li>
+              <li>
+                <Link href="/contact" className="hover:text-white transition-colors">
+                  Contact Us
+                </Link>
+              </li>
+              <li>
+                <Link href="/about" className="hover:text-white transition-colors">
+                  About Us
+                </Link>
+              </li>
             </ul>
           </div>
         </div>
         
         <div className="border-t border-white/10 mt-16 pt-8 text-center">
           <p className="text-gray-400">
-            &copy; 2024 Digital Excellence Studio. Crafting the future of web.
+            &copy; 2024 Expert Solution Outsourcing. Transforming businesses worldwide.
           </p>
         </div>
       </div>

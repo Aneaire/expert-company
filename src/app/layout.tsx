@@ -16,6 +16,9 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Expert Solution Outsourcing - Transform Your Business",
   description: "Streamline operations, scale marketing, and accelerate growth with our proprietary frameworks. From process automation to global staffing, we deliver measurable results.",
+  icons: {
+    icon: "/favicon.jpg",
+  },
 };
 
 export default function RootLayout({
