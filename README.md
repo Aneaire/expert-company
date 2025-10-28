@@ -1,36 +1,102 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Expert Solution Outsourcing
 
-## Getting Started
+A modern, responsive website for Expert Solution Outsourcing - a global business transformation company providing innovative frameworks, cutting-edge technology, and exceptional talent deployment across 19+ countries.
 
-First, run the development server:
+## 🚀 Features
+
+- **Modern Tech Stack**: Next.js 16 with App Router, React 19, TypeScript
+- **Responsive Design**: Tailwind CSS v4 with shadcn/ui components
+- **Interactive Elements**: 3D animations, animated counters, smooth transitions
+- **Performance Optimized**: Optimized images, lazy loading, efficient bundling
+- **SEO Ready**: Meta tags, structured data, semantic HTML
+- **Database Integration**: Drizzle ORM with libsql client
+
+## 🛠️ Tech Stack
+
+- **Framework**: Next.js 16 (App Router)
+- **Language**: TypeScript
+- **Styling**: Tailwind CSS v4
+- **UI Components**: shadcn/ui (New York style)
+- **Database**: Drizzle ORM + libsql
+- **Animations**: Framer Motion
+- **3D Graphics**: React Three Fiber
+- **Icons**: Lucide React
+
+## 📦 Installation
+
+Install dependencies:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
+bun install
+```
+
+## 🏃‍♂️ Getting Started
+
+Run the development server:
+
+```bash
 bun dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 📜 Available Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `bun dev` - Start development server
+- `bun run build` - Build for production  
+- `bun run lint` - Run ESLint
+- `bun start` - Start production server
 
-## Learn More
+## 📁 Project Structure
 
-To learn more about Next.js, take a look at the following resources:
+```
+src/
+├── app/                 # Next.js App Router pages
+│   ├── about/          # About page
+│   ├── admin/          # Admin dashboard
+│   ├── api/            # API routes
+│   ├── blogs/          # Blog pages
+│   ├── contact/        # Contact page
+│   ├── portfolio/      # Portfolio page
+│   ├── roi-calculator/ # ROI calculator
+│   └── services/       # Service pages
+├── components/         # React components
+│   └── ui/            # shadcn/ui components
+└── lib/               # Utilities and database config
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 🎨 Key Features
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **Hero Section**: Eye-catching landing with 3D network animation
+- **Service Cards**: Interactive service showcase with hover effects
+- **Statistics**: Animated counters showing business impact
+- **Performance Images**: Dynamic display of ads performance results
+- **Testimonials**: Customer success stories
+- **Live Chat**: Integrated chat functionality
+- **Responsive Design**: Optimized for all device sizes
 
-## Deploy on Vercel
+## 🌐 Services
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Digital Marketing
+- Global Staffing (RPO Solutions)
+- Web Development
+- SEO Services
+- Business Transformation
+- E-commerce Solutions
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 📊 Business Impact
+
+- 147+ Businesses Transformed
+- $220M+ Ad Spend Managed
+- 3,201+ Employees Deployed
+- 19+ Countries Served
+
+## 🚀 Deployment
+
+The easiest way to deploy is using the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme).
+
+Check out the [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## 📝 License
+
+This project is proprietary to Expert Solution Outsourcing.

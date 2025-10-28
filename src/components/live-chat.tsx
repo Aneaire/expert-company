@@ -135,9 +135,12 @@ export function LiveChat() {
           'Schedule a consultation'
         ]
       }
-      setMessages([welcomeMessage])
+      
+      setTimeout(() => {
+        setMessages([welcomeMessage])
+      }, 0)
     }
-  }, [isOpen, messages.length])
+  }, [isOpen, messages.length, isBusinessHours])
 
   const scrollToBottom = useCallback(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })

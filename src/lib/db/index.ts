@@ -2,9 +2,9 @@ import { createClient } from '@libsql/client';
 import { drizzle } from 'drizzle-orm/libsql';
 import * as schema from './schema';
 
-// Create SQLite database connection
+// Create database connection
 const client = createClient({
-  url: 'file:./sqlite.db',
+  url: process.env.DATABASE_URL || 'file:./sqlite.db',
 });
 
 // Create Drizzle instance
