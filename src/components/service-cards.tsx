@@ -98,7 +98,7 @@ export function ServiceCards() {
           </p>
         </motion.div>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
           {services.map((service, index) => (
             <motion.div
               key={index}
@@ -116,41 +116,41 @@ export function ServiceCards() {
                    boxShadow: { duration: 0.2, ease: "easeInOut" }
                  }}
                >
-                 <div className={`bg-slate-900 rounded-2xl p-6 h-full backdrop-blur-sm relative z-10 transition-all duration-500 group-hover:shadow-lg group-hover:shadow-white/30 group`}
-                    style={{
-                      '--button-glow': `0 10px 15px -3px ${service.shadowColor}, 0 4px 6px -2px ${service.shadowColor}`
-                    } as React.CSSProperties}
-                 >
-                  <CardHeader className="text-center pb-4">
-                    <div className={`w-16 h-16 mx-auto mb-4 bg-gradient-to-br ${service.gradient} rounded-2xl flex items-center justify-center text-3xl shadow-lg transition-all duration-500 group-hover:scale-110`}>
-                      {service.icon}
-                    </div>
-                    <CardTitle className="text-white text-xl font-bold mb-2">{service.title}</CardTitle>
-                    <div className={`inline-block px-3 py-1 bg-gradient-to-r ${service.gradient} rounded-full text-xs font-bold text-white mb-4`}>
-                      {service.framework}
-                    </div>
-                  </CardHeader>
-                  <CardContent className="text-center">
-                    <div className={`inline-block px-4 py-2 bg-gradient-to-r ${service.gradient}/20 rounded-lg text-sm font-bold text-white mb-4`}>
-                      {service.stats}
-                    </div>
-                    <CardDescription className="text-gray-300 mb-6 leading-relaxed">
-                      {service.description}
-                    </CardDescription>
-                     <Link href={service.href}>
-                        <motion.div
-                          className={`relative p-[2px] rounded-xl`}
-                        >
-                          <Button
-                            variant="outline"
-                            className="border-white/20 text-white hover:bg-white/10 hover:text-white backdrop-blur-sm px-6 py-2 rounded-xl transition-all duration-500 w-full bg-transparent hover:border-transparent relative z-10 group-hover:shadow-[var(--button-glow)]"
-                          >
-                            Learn More
-                          </Button>
-                        </motion.div>
-                     </Link>
-                  </CardContent>
-                </div>
+                  <div className={`bg-slate-900 rounded-2xl p-4 sm:p-6 h-full backdrop-blur-sm relative z-10 transition-all duration-500 group-hover:shadow-lg group-hover:shadow-white/30 group`}
+                     style={{
+                       '--button-glow': `0 10px 15px -3px ${service.shadowColor}, 0 4px 6px -2px ${service.shadowColor}`
+                     } as React.CSSProperties}
+                  >
+                   <CardHeader className="text-center pb-2 sm:pb-4">
+                     <div className={`w-12 h-12 sm:w-16 sm:h-16 mx-auto mb-2 sm:mb-4 bg-gradient-to-br ${service.gradient} rounded-2xl flex items-center justify-center text-2xl sm:text-3xl shadow-lg transition-all duration-500 group-hover:scale-110`}>
+                       {service.icon}
+                     </div>
+                     <CardTitle className="text-white text-lg sm:text-xl font-bold mb-1 sm:mb-2">{service.title}</CardTitle>
+                     <div className={`inline-block px-2 py-1 sm:px-3 sm:py-1 bg-gradient-to-r ${service.gradient} rounded-full text-xs font-bold text-white mb-2 sm:mb-4`}>
+                       {service.framework}
+                     </div>
+                   </CardHeader>
+                   <CardContent className="text-center">
+                     <div className={`inline-block px-3 py-1 sm:px-4 sm:py-2 bg-gradient-to-r ${service.gradient}/20 rounded-lg text-xs sm:text-sm font-bold text-white mb-2 sm:mb-4`}>
+                       {service.stats}
+                     </div>
+                     <CardDescription className="text-gray-300 mb-3 sm:mb-6 leading-relaxed text-sm sm:text-base">
+                       {service.description}
+                     </CardDescription>
+                      <Link href={service.href}>
+                         <motion.div
+                           className={`relative p-[2px] rounded-xl`}
+                         >
+                           <Button
+                             variant="outline"
+                             className="border-white/20 text-white hover:bg-white/10 hover:text-white backdrop-blur-sm px-4 py-1.5 sm:px-6 sm:py-2 rounded-xl transition-all duration-500 w-full bg-transparent hover:border-transparent relative z-10 group-hover:shadow-[var(--button-glow)] text-sm sm:text-base"
+                           >
+                             Learn More
+                           </Button>
+                         </motion.div>
+                      </Link>
+                   </CardContent>
+                 </div>
               </motion.div>
             </motion.div>
           ))}
