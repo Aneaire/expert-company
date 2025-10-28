@@ -28,7 +28,7 @@ export function Header() {
                 alt="DigitalStudio" 
                 width={128}
                 height={40}
-                className="w-20 sm:w-24 md:w-32 h-auto"
+                className="w-30 sm:w-32 md:w-40 h-auto"
               />
             </Link>
           </motion.div>
@@ -54,7 +54,7 @@ export function Header() {
 
           {/* Desktop CTA Button */}
           <motion.button 
-            className="hidden sm:block bg-gradient-to-r from-purple-600 to-cyan-600 text-white px-3 lg:px-6 py-2 lg:py-3 rounded-xl hover:from-purple-700 hover:to-cyan-700 transition-all duration-300 font-medium shadow-lg hover:shadow-purple-500/25 text-xs lg:text-base"
+            className="hidden md:block bg-gradient-to-r from-purple-600 to-cyan-600 text-white px-3 lg:px-6 py-2 lg:py-3 rounded-xl hover:from-purple-700 hover:to-cyan-700 transition-all duration-300 font-medium shadow-lg hover:shadow-purple-500/25 text-xs lg:text-base"
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
           >
