@@ -1,6 +1,6 @@
 import { Header } from "@/components/header"
-import { Hero } from "@/components/hero"
 import { ServiceCards } from "@/components/service-cards"
+import { Statistics } from "@/components/statistics"
 import { Testimonials } from "@/components/testimonials"
 import { Footer } from "@/components/footer"
 
@@ -9,8 +9,8 @@ export default function Home() {
     <div className="min-h-screen bg-slate-900">
       <Header />
       <main>
-        <Hero />
         <ServiceCards />
+        <Statistics />
         <Testimonials />
       </main>
       <Footer />

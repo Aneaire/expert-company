@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect } from "react"
 import { cn } from "@/lib/utils"
 
 interface AnimatedCounterProps {
@@ -21,33 +21,8 @@ export function AnimatedCounter({
   gradient = false
 }: AnimatedCounterProps) {
   const [count, setCount] = useState(0)
-  const [isVisible, setIsVisible] = useState(true)
-  const counterRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true)
-        }
-      },
-      { threshold: 0.1 }
-    )
-
-    if (counterRef.current) {
-      observer.observe(counterRef.current)
-    }
-
-    return () => {
-      if (counterRef.current) {
-        observer.unobserve(counterRef.current)
-      }
-    }
-  }, [])
-
-  useEffect(() => {
-    if (!isVisible) return
-
     let startTime: number
     let animationFrame: number
 
@@ -73,11 +48,10 @@ export function AnimatedCounter({
         cancelAnimationFrame(animationFrame)
       }
     }
-  }, [isVisible, end, duration])
+  }, [end, duration])
 
   return (
     <div 
-      ref={counterRef} 
       className={cn(
         "font-bold", 
         gradient && "bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent",

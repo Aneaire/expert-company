@@ -4,6 +4,7 @@
 - `bun dev` - Start development server
 - `bun run build` - Build for production  
 - `bun run lint` - Run ESLint
+- `bun start` - Start production server
 - No test framework configured - add tests if needed
 
 ## Code Style
@@ -17,3 +18,4 @@
 - **Error Handling**: Use try-catch blocks, return proper error responses in API routes
 - **Naming**: kebab-case for files, PascalCase for components, camelCase for variables
 - **File Structure**: App Router in `src/app/`, components in `src/components/`, lib in `src/lib/`
+- **3D**: Use @react-three/fiber and @react-three/drei for 3D components

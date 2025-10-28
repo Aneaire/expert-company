@@ -144,33 +144,33 @@ export default function PortfolioPage() {
   ]
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 pt-20">
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-gradient-to-r from-blue-600 to-indigo-700 text-white">
         <div className="absolute inset-0 bg-black/10"></div>
-        <div className="relative container mx-auto px-4 py-24">
+        <div className="relative container mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24">
           <div className="max-w-4xl mx-auto text-center">
-            <h1 className="text-5xl font-bold mb-6">Success Stories & Case Studies</h1>
-            <p className="text-xl mb-8 text-blue-100">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-4 sm:mb-6">Success Stories & Case Studies</h1>
+            <p className="text-lg sm:text-xl mb-6 sm:mb-8 text-blue-100 leading-relaxed">
               Real results from real businesses. Discover how we&apos;ve transformed companies across 
               19+ countries with our proprietary frameworks and expert solutions.
             </p>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mt-12">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mt-8 sm:mt-12">
               <div className="text-center">
-                <div className="text-3xl font-bold text-yellow-300">147+</div>
-                <div className="text-sm text-blue-100">Success Stories</div>
+                <div className="text-2xl sm:text-3xl font-bold text-yellow-300">147+</div>
+                <div className="text-xs sm:text-sm text-blue-100">Success Stories</div>
               </div>
               <div className="text-center">
-                <div className="text-3xl font-bold text-yellow-300">$220M+</div>
-                <div className="text-sm text-blue-100">Client Revenue Impact</div>
+                <div className="text-2xl sm:text-3xl font-bold text-yellow-300">$220M+</div>
+                <div className="text-xs sm:text-sm text-blue-100">Client Revenue Impact</div>
               </div>
               <div className="text-center">
-                <div className="text-3xl font-bold text-yellow-300">300+</div>
-                <div className="text-sm text-blue-100">Page #1 Rankings</div>
+                <div className="text-2xl sm:text-3xl font-bold text-yellow-300">300+</div>
+                <div className="text-xs sm:text-sm text-blue-100">Page #1 Rankings</div>
               </div>
               <div className="text-center">
-                <div className="text-3xl font-bold text-yellow-300">98%</div>
-                <div className="text-sm text-blue-100">Client Satisfaction</div>
+                <div className="text-2xl sm:text-3xl font-bold text-yellow-300">98%</div>
+                <div className="text-xs sm:text-sm text-blue-100">Client Satisfaction</div>
               </div>
             </div>
           </div>
@@ -178,23 +178,23 @@ export default function PortfolioPage() {
       </section>
 
       {/* Industry Expertise */}
-      <section className="py-20">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold text-gray-900 mb-4">Industry Expertise</h2>
-            <p className="text-xl text-gray-600">
+      <section className="py-12 sm:py-16 lg:py-20">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12 sm:mb-16">
+            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">Industry Expertise</h2>
+            <p className="text-lg sm:text-xl text-gray-600">
               Proven results across diverse industries
             </p>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6 max-w-6xl mx-auto">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-6 max-w-6xl mx-auto">
             {industries.map((industry, index) => (
               <Card key={index} className="text-center hover:shadow-lg transition-shadow">
-                <CardContent className="p-6">
-                  <div className="text-4xl mb-3">{industry.icon}</div>
-                  <h3 className="font-semibold text-gray-900">{industry.name}</h3>
-                  <p className="text-2xl font-bold text-blue-600">{industry.count}</p>
-                  <p className="text-sm text-gray-600">Clients</p>
+                <CardContent className="p-4 sm:p-6">
+                  <div className="text-3xl sm:text-4xl mb-3">{industry.icon}</div>
+                  <h3 className="font-semibold text-gray-900 text-sm sm:text-base">{industry.name}</h3>
+                  <p className="text-xl sm:text-2xl font-bold text-blue-600">{industry.count}</p>
+                  <p className="text-xs sm:text-sm text-gray-600">Clients</p>
                 </CardContent>
               </Card>
             ))}
@@ -212,32 +212,32 @@ export default function PortfolioPage() {
             </p>
           </div>
 
-          <div className="space-y-16">
+          <div className="space-y-12 lg:space-y-16">
             {caseStudies.map((study, index) => (
-              <div key={study.id} className={`max-w-6xl mx-auto ${index % 2 === 1 ? 'lg:flex-row-reverse' : ''} lg:flex gap-12 items-center`}>
+              <div key={study.id} className={`max-w-6xl mx-auto ${index % 2 === 1 ? 'lg:flex-row-reverse' : ''} flex flex-col lg:flex-row gap-8 lg:gap-12 items-center`}>
                 <div className="lg:w-1/2 mb-8 lg:mb-0">
                   <div className="relative">
                     <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl transform rotate-2"></div>
                     <div className="relative bg-white rounded-2xl shadow-xl overflow-hidden">
-                      <div className="h-64 bg-gradient-to-br from-blue-100 to-indigo-100 flex items-center justify-center">
-                        <Award className="w-24 h-24 text-blue-600" />
+                      <div className="h-48 sm:h-64 bg-gradient-to-br from-blue-100 to-indigo-100 flex items-center justify-center">
+                        <Award className="w-16 h-16 sm:w-24 sm:h-24 text-blue-600" />
                       </div>
-                      <div className="p-6">
-                        <Badge className="mb-3 bg-blue-600">{study.framework}</Badge>
-                        <h3 className="text-2xl font-bold text-gray-900 mb-2">{study.title}</h3>
-                        <div className="flex items-center gap-4 text-sm text-gray-600 mb-4">
+                      <div className="p-4 sm:p-6">
+                        <Badge className="mb-3 bg-blue-600 text-xs sm:text-sm">{study.framework}</Badge>
+                        <h3 className="text-xl sm:text-2xl font-bold text-gray-900 mb-2">{study.title}</h3>
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-xs sm:text-sm text-gray-600 mb-4">
                           <span className="flex items-center gap-1">
-                            <Globe className="w-4 h-4" />
+                            <Globe className="w-3 h-3 sm:w-4 sm:h-4" />
                             {study.location}
                           </span>
                           <span className="flex items-center gap-1">
-                            <Users className="w-4 h-4" />
+                            <Users className="w-3 h-3 sm:w-4 sm:h-4" />
                             {study.client}
                           </span>
                         </div>
-                        <div className="flex flex-wrap gap-2 mb-4">
+                        <div className="flex flex-wrap gap-1 sm:gap-2 mb-4">
                           {study.tags.map((tag, tagIndex) => (
-                            <Badge key={tagIndex} variant="outline">{tag}</Badge>
+                            <Badge key={tagIndex} variant="outline" className="text-xs">{tag}</Badge>
                           ))}
                         </div>
                       </div>
@@ -246,43 +246,43 @@ export default function PortfolioPage() {
                 </div>
 
                 <div className="lg:w-1/2">
-                  <div className="space-y-6">
+                  <div className="space-y-4 sm:space-y-6">
                     <div>
-                      <h4 className="text-lg font-semibold text-gray-900 mb-2">The Challenge</h4>
-                      <p className="text-gray-600">{study.challenge}</p>
+                      <h4 className="text-base sm:text-lg font-semibold text-gray-900 mb-2">The Challenge</h4>
+                      <p className="text-gray-600 text-sm sm:text-base">{study.challenge}</p>
                     </div>
 
                     <div>
-                      <h4 className="text-lg font-semibold text-gray-900 mb-2">Our Solution</h4>
-                      <p className="text-gray-600">{study.solution}</p>
+                      <h4 className="text-base sm:text-lg font-semibold text-gray-900 mb-2">Our Solution</h4>
+                      <p className="text-gray-600 text-sm sm:text-base">{study.solution}</p>
                     </div>
 
                     <div>
-                      <h4 className="text-lg font-semibold text-gray-900 mb-3">Remarkable Results</h4>
-                      <div className="grid grid-cols-2 gap-4">
+                      <h4 className="text-base sm:text-lg font-semibold text-gray-900 mb-3">Remarkable Results</h4>
+                      <div className="grid grid-cols-2 gap-3 sm:gap-4">
                         {Object.entries(study.results).map(([key, value]) => (
-                          <div key={key} className="bg-green-50 rounded-lg p-3">
-                            <div className="text-green-800 font-semibold text-sm">{key.replace(/([A-Z])/g, ' $1').trim()}</div>
-                            <div className="text-green-600 font-bold">{value}</div>
+                          <div key={key} className="bg-green-50 rounded-lg p-2 sm:p-3">
+                            <div className="text-green-800 font-semibold text-xs sm:text-sm">{key.replace(/([A-Z])/g, ' $1').trim()}</div>
+                            <div className="text-green-600 font-bold text-xs sm:text-sm">{value}</div>
                           </div>
                         ))}
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-4 text-sm text-gray-600">
+                    <div className="flex items-center gap-4 text-xs sm:text-sm text-gray-600">
                       <span className="flex items-center gap-1">
-                        <Clock className="w-4 h-4" />
+                        <Clock className="w-3 h-3 sm:w-4 sm:h-4" />
                         {study.timeline}
                       </span>
                     </div>
 
-                    <div className="bg-blue-50 rounded-lg p-4">
-                      <p className="text-gray-700 italic">&ldquo;{study.testimonial}&rdquo;</p>
+                    <div className="bg-blue-50 rounded-lg p-3 sm:p-4">
+                      <p className="text-gray-700 italic text-sm sm:text-base">&ldquo;{study.testimonial}&rdquo;</p>
                     </div>
 
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap gap-1 sm:gap-2">
                       {study.services.map((service, serviceIndex) => (
-                        <Badge key={serviceIndex} variant="secondary">{service}</Badge>
+                        <Badge key={serviceIndex} variant="secondary" className="text-xs">{service}</Badge>
                       ))}
                     </div>
                   </div>
@@ -294,80 +294,80 @@ export default function PortfolioPage() {
       </section>
 
       {/* Framework Results */}
-      <section className="py-20">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold text-gray-900 mb-4">Framework Performance</h2>
-            <p className="text-xl text-gray-600">
+      <section className="py-12 sm:py-16 lg:py-20">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12 sm:mb-16">
+            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">Framework Performance</h2>
+            <p className="text-lg sm:text-xl text-gray-600">
               Measurable results from our proprietary frameworks
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 max-w-6xl mx-auto">
             <Card className="shadow-lg hover:shadow-xl transition-shadow">
-              <CardContent className="p-8">
+              <CardContent className="p-6 sm:p-8">
                 <div className="flex items-center mb-4">
-                  <Zap className="w-8 h-8 text-blue-600 mr-3" />
-                  <h3 className="text-xl font-semibold text-gray-900">OPS Architect™</h3>
+                  <Zap className="w-6 h-6 sm:w-8 sm:h-8 text-blue-600 mr-3" />
+                  <h3 className="text-lg sm:text-xl font-semibold text-gray-900">OPS Architect™</h3>
                 </div>
                 <div className="space-y-3">
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Avg. Time Saved</span>
-                    <span className="font-bold text-green-600">1,000+ hours/month</span>
+                    <span className="text-gray-600 text-sm sm:text-base">Avg. Time Saved</span>
+                    <span className="font-bold text-green-600 text-sm sm:text-base">1,000+ hours/month</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Efficiency Increase</span>
-                    <span className="font-bold text-green-600">65%</span>
+                    <span className="text-gray-600 text-sm sm:text-base">Efficiency Increase</span>
+                    <span className="font-bold text-green-600 text-sm sm:text-base">65%</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Clients Transformed</span>
-                    <span className="font-bold text-blue-600">47+</span>
+                    <span className="text-gray-600 text-sm sm:text-base">Clients Transformed</span>
+                    <span className="font-bold text-blue-600 text-sm sm:text-base">47+</span>
                   </div>
                 </div>
               </CardContent>
             </Card>
 
             <Card className="shadow-lg hover:shadow-xl transition-shadow">
-              <CardContent className="p-8">
+              <CardContent className="p-6 sm:p-8">
                 <div className="flex items-center mb-4">
-                  <TrendingUp className="w-8 h-8 text-blue-600 mr-3" />
-                  <h3 className="text-xl font-semibold text-gray-900">EcomAscend™</h3>
+                  <TrendingUp className="w-6 h-6 sm:w-8 sm:h-8 text-blue-600 mr-3" />
+                  <h3 className="text-lg sm:text-xl font-semibold text-gray-900">EcomAscend™</h3>
                 </div>
                 <div className="space-y-3">
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Avg. Revenue Growth</span>
-                    <span className="font-bold text-green-600">3,900%</span>
+                    <span className="text-gray-600 text-sm sm:text-base">Avg. Revenue Growth</span>
+                    <span className="font-bold text-green-600 text-sm sm:text-base">3,900%</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-600">ROAS Achieved</span>
-                    <span className="font-bold text-green-600">4.7x</span>
+                    <span className="text-gray-600 text-sm sm:text-base">ROAS Achieved</span>
+                    <span className="font-bold text-green-600 text-sm sm:text-base">4.7x</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Brands Transformed</span>
-                    <span className="font-bold text-blue-600">120+</span>
+                    <span className="text-gray-600 text-sm sm:text-base">Brands Transformed</span>
+                    <span className="font-bold text-blue-600 text-sm sm:text-base">120+</span>
                   </div>
                 </div>
               </CardContent>
             </Card>
 
             <Card className="shadow-lg hover:shadow-xl transition-shadow">
-              <CardContent className="p-8">
+              <CardContent className="p-6 sm:p-8">
                 <div className="flex items-center mb-4">
-                  <Target className="w-8 h-8 text-blue-600 mr-3" />
-                  <h3 className="text-xl font-semibold text-gray-900">GrowthEngine™</h3>
+                  <Target className="w-6 h-6 sm:w-8 sm:h-8 text-blue-600 mr-3" />
+                  <h3 className="text-lg sm:text-xl font-semibold text-gray-900">GrowthEngine™</h3>
                 </div>
                 <div className="space-y-3">
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Ad Spend Managed</span>
-                    <span className="font-bold text-green-600">$220M+</span>
+                    <span className="text-gray-600 text-sm sm:text-base">Ad Spend Managed</span>
+                    <span className="font-bold text-green-600 text-sm sm:text-base">$220M+</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Lead Growth</span>
-                    <span className="font-bold text-green-600">420%</span>
+                    <span className="text-gray-600 text-sm sm:text-base">Lead Growth</span>
+                    <span className="font-bold text-green-600 text-sm sm:text-base">420%</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Campaigns Managed</span>
-                    <span className="font-bold text-blue-600">2,500+</span>
+                    <span className="text-gray-600 text-sm sm:text-base">Campaigns Managed</span>
+                    <span className="font-bold text-blue-600 text-sm sm:text-base">2,500+</span>
                   </div>
                 </div>
               </CardContent>
@@ -377,17 +377,17 @@ export default function PortfolioPage() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-20 bg-gradient-to-r from-blue-600 to-indigo-700 text-white">
-        <div className="container mx-auto px-4 text-center">
-          <h2 className="text-4xl font-bold mb-6">Ready to Be Our Next Success Story?</h2>
-          <p className="text-xl mb-8 text-blue-100 max-w-2xl mx-auto">
+      <section className="py-12 sm:py-16 lg:py-20 bg-gradient-to-r from-blue-600 to-indigo-700 text-white">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <h2 className="text-3xl sm:text-4xl font-bold mb-4 sm:mb-6">Ready to Be Our Next Success Story?</h2>
+          <p className="text-lg sm:text-xl mb-6 sm:mb-8 text-blue-100 max-w-2xl mx-auto">
             Join 147+ businesses that have achieved remarkable results with our expert solutions
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button size="lg" className="bg-white text-blue-600 hover:bg-gray-100" asChild>
+            <Button size="lg" className="bg-white text-blue-600 hover:bg-gray-100 text-sm sm:text-base px-6 sm:px-8" asChild>
               <Link href="/contact">Start Your Transformation</Link>
             </Button>
-            <Button size="lg" variant="outline" className="border-white text-white hover:bg-white hover:text-blue-600" asChild>
+            <Button size="lg" variant="outline" className="border-white text-white hover:bg-white hover:text-blue-600 text-sm sm:text-base px-6 sm:px-8" asChild>
               <Link href="/services">Explore Solutions</Link>
             </Button>
           </div>
