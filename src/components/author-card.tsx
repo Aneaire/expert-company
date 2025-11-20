@@ -30,10 +30,10 @@ export function AuthorCard({
   showActions = true 
 }: AuthorCardProps) {
   return (
-    <Card className={`relative transition-all duration-200 bg-slate-800/50 border-white/10 ${
+    <Card className={`relative transition-all duration-300 backdrop-blur-sm ${
       isSelected 
-        ? 'ring-2 ring-purple-500 bg-gradient-to-br from-purple-500/10 to-cyan-500/10' 
-        : 'hover:shadow-lg hover:shadow-purple-500/10'
+        ? 'ring-2 ring-purple-500 bg-gradient-to-br from-purple-500/20 to-cyan-500/20 border-purple-500/30' 
+        : 'bg-slate-800/40 border-white/5 hover:bg-slate-800/60 hover:shadow-lg hover:shadow-purple-500/5 hover:-translate-y-1'
     }`}>
       <CardContent className="p-4">
         <div className="flex items-start justify-between">
