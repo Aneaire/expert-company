@@ -84,6 +84,9 @@ export default function GenerateBlogsPage() {
   const [isEnhancing, setIsEnhancing] = useState(false);
   const [selectedImage, setSelectedImage] = useState<string>("");
   const [images, setImages] = useState<string[]>([]);
+  const [blogImages, setBlogImages] = useState<string[]>([]);
+  const [imageDialogOpen, setImageDialogOpen] = useState(false);
+  const [dialogTab, setDialogTab] = useState<'blog' | 'general'>('blog');
   const [showCode, setShowCode] = useState(false);
   const [toasts, setToasts] = useState<ToastState[]>([]);
 
@@ -104,18 +107,38 @@ export default function GenerateBlogsPage() {
       setGeneratedJSX(cached.jsx);
     }
     loadAuthors();
+    loadImages(); // Also load images for featured image dropdown
   }, []);
 
   // Tab Switch Effects
   useEffect(() => {
     if (activeTab === "photos") loadImages();
-    if (activeTab === "generate") loadAuthors();
+    if (activeTab === "generate") {
+      loadAuthors();
+      loadImages(); // Also load images for featured image dropdown
+    }
   }, [activeTab]);
 
   // Auto-cache
   useEffect(() => {
     if (generatedJSX && topic) setCachedData(topic, generatedJSX);
   }, [generatedJSX, topic]);
+
+  // Keyboard shortcuts
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey && e.key === 'i') {
+        e.preventDefault();
+        setImageDialogOpen(true);
+      }
+      if (e.key === 'Escape' && imageDialogOpen) {
+        setImageDialogOpen(false);
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [imageDialogOpen]);
 
   // Data Fetching
   const loadAuthors = async () => {
@@ -130,25 +153,37 @@ export default function GenerateBlogsPage() {
   const loadImages = async () => {
     try {
       const response = await fetch('/api/images');
-      if (response.ok) setImages(await response.json());
+      if (response.ok) {
+        const allImages = await response.json();
+        // Separate blog images from general images
+        const blogImg = allImages.filter((img: string) => img.includes('/blog/'));
+        const generalImg = allImages.filter((img: string) => !img.includes('/blog/'));
+        setImages(generalImg);
+        setBlogImages(blogImg);
+      }
     } catch {
-      showToast('Error deleting image', 'error');
+      showToast('Error loading images', 'error');
     }
   };
 
   // Image Handlers
-  const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>, folder: 'general' | 'blog' = 'general') => {
     const file = event.target.files?.[0];
     if (!file) return;
 
     const formData = new FormData();
     formData.append('image', file);
+    formData.append('folder', folder);
 
     try {
       const response = await fetch('/api/upload-image', { method: 'POST', body: formData });
       if (response.ok) {
         const result = await response.json();
-        setImages(prev => [...prev, result.url]);
+        if (folder === 'blog') {
+          setBlogImages(prev => [...prev, result.url]);
+        } else {
+          setImages(prev => [...prev, result.url]);
+        }
         showToast('Image uploaded successfully!', 'success');
       } else {
         const error = await response.json();
@@ -160,12 +195,16 @@ export default function GenerateBlogsPage() {
     event.target.value = '';
   };
 
-  const handleDeleteImage = async (imageName: string) => {
+  const handleDeleteImage = async (imageName: string, folder: 'general' | 'blog' = 'general') => {
     if (!confirm('Are you sure you want to delete this image?')) return;
     try {
       const response = await fetch(`/api/images/${imageName}`, { method: 'DELETE' });
       if (response.ok) {
-        setImages(prev => prev.filter(img => img !== imageName));
+        if (folder === 'blog') {
+          setBlogImages(prev => prev.filter(img => img !== imageName));
+        } else {
+          setImages(prev => prev.filter(img => img !== imageName));
+        }
         if (selectedImage === imageName) setSelectedImage('');
         showToast('Image deleted', 'success');
       } else {
@@ -480,17 +519,36 @@ export default function GenerateBlogsPage() {
                         <div className="space-y-3">
                           <label className="text-sm font-medium text-slate-300 flex items-center gap-2">
                             <ImageIcon className="w-4 h-4 text-cyan-400" /> Featured Image
+                            <span className="text-xs text-gray-500">(Press Ctrl+I to browse)</span>
                           </label>
-                          <select
-                            value={selectedImage}
-                            onChange={(e) => setSelectedImage(e.target.value)}
-                            className="w-full p-3 rounded-xl bg-slate-800/50 border border-white/10 text-white focus:border-purple-500/50 focus:ring-2 focus:ring-purple-500/20 outline-none transition-all"
-                          >
-                            <option value="">Select cover image...</option>
-                            {images.map(img => (
-                              <option key={img} value={img}>{img}</option>
-                            ))}
-                          </select>
+                          
+                          {selectedImage && (
+                            <div className="flex items-center gap-3 p-4 bg-white/5 rounded-xl border border-white/10">
+                              <img src={selectedImage} alt="Selected" className="w-16 h-16 object-cover rounded-lg" />
+                              <div className="flex-1">
+                                <p className="text-sm font-medium text-white">Current Selection:</p>
+                                <p className="text-xs text-gray-400">{selectedImage.split('/').pop()}</p>
+                              </div>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => setSelectedImage('')}
+                                className="text-gray-400 hover:text-white"
+                              >
+                                <X className="w-4 h-4" />
+                              </Button>
+                            </div>
+                          )}
+                          
+                          <div className="flex justify-start">
+                            <Button
+                              onClick={() => setImageDialogOpen(true)}
+                              className="px-6 py-3 bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-700 hover:to-cyan-700 text-white whitespace-nowrap"
+                            >
+                              <ImageIcon className="w-4 h-4 mr-2" />
+                              {selectedImage ? 'Change Image' : 'Select Image'}
+                            </Button>
+                          </div>
                         </div>
                       </div>
 
@@ -629,24 +687,89 @@ export default function GenerateBlogsPage() {
               )}
 
               {activeTab === "photos" && (
-                <div className="space-y-6">
+                <div className="space-y-8">
+                  {/* Blog Images Section */}
                   <Card className="bg-slate-900/50 border-white/10">
                     <CardHeader>
-                      <CardTitle className="text-white">Media Library</CardTitle>
-                      <CardDescription>Upload and manage assets</CardDescription>
+                      <CardTitle className="text-white flex items-center gap-2">
+                        <ImageIcon className="w-5 h-5 text-purple-400" />
+                        Blog Images
+                      </CardTitle>
+                      <CardDescription>Upload and manage blog header images</CardDescription>
                     </CardHeader>
                     <CardContent>
                       <div className="grid md:grid-cols-4 gap-6">
-                        {/* Upload Card */}
+                        {/* Upload Card for Blog */}
                         <div className="md:col-span-1">
-                          <label className="flex flex-col items-center justify-center h-48 rounded-xl border-2 border-dashed border-white/10 hover:border-purple-500/50 hover:bg-purple-500/5 transition-all cursor-pointer group">
-                            <Upload className="w-8 h-8 text-slate-500 group-hover:text-purple-400 mb-3" />
-                            <span className="text-sm text-slate-400 group-hover:text-slate-200">Upload Image</span>
-                            <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
+                          <label className="flex flex-col items-center justify-center h-48 rounded-xl border-2 border-dashed border-purple-500/30 hover:border-purple-500/50 hover:bg-purple-500/5 transition-all cursor-pointer group">
+                            <Upload className="w-8 h-8 text-purple-400 group-hover:text-purple-300 mb-3" />
+                            <span className="text-sm text-slate-400 group-hover:text-slate-200">Upload Blog Image</span>
+                            <input type="file" accept="image/*" onChange={(e) => handleImageUpload(e, 'blog')} className="hidden" />
                           </label>
                         </div>
 
-                        {/* Image Grid */}
+                        {/* Blog Images Grid */}
+                        {blogImages.map((img) => (
+                          <motion.div
+                            key={img}
+                            layoutId={img}
+                            className="group relative aspect-square rounded-xl overflow-hidden border border-purple-500/20 bg-slate-950"
+                          >
+                            <img src={img} alt="blog image" className="w-full h-full object-cover transition-transform group-hover:scale-110" />
+                            <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                              <Button
+                                size="icon"
+                                variant="ghost"
+                                onClick={() => {
+                                  setSelectedImage(img);
+                                  setActiveTab("generate");
+                                  showToast("Blog image selected for featured image", "success");
+                                }}
+                                className="text-white hover:bg-white/20"
+                              >
+                                <Check className="w-4 h-4" />
+                              </Button>
+                              <Button
+                                size="icon"
+                                variant="ghost"
+                                onClick={() => handleDeleteImage(img, 'blog')}
+                                className="text-red-400 hover:bg-red-400/20"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </Button>
+                            </div>
+                            {selectedImage === img && (
+                              <div className="absolute top-2 right-2 bg-purple-500 rounded-full p-1 shadow-lg">
+                                <Check className="w-3 h-3 text-white" />
+                              </div>
+                            )}
+                          </motion.div>
+                        ))}
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* General Images Section */}
+                  <Card className="bg-slate-900/50 border-white/10">
+                    <CardHeader>
+                      <CardTitle className="text-white flex items-center gap-2">
+                        <ImageIcon className="w-5 h-5 text-cyan-400" />
+                        General Images
+                      </CardTitle>
+                      <CardDescription>Upload and manage general website assets</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="grid md:grid-cols-4 gap-6">
+                        {/* Upload Card for General */}
+                        <div className="md:col-span-1">
+                          <label className="flex flex-col items-center justify-center h-48 rounded-xl border-2 border-dashed border-white/10 hover:border-cyan-500/50 hover:bg-cyan-500/5 transition-all cursor-pointer group">
+                            <Upload className="w-8 h-8 text-slate-500 group-hover:text-cyan-400 mb-3" />
+                            <span className="text-sm text-slate-400 group-hover:text-slate-200">Upload General Image</span>
+                            <input type="file" accept="image/*" onChange={(e) => handleImageUpload(e, 'general')} className="hidden" />
+                          </label>
+                        </div>
+
+                        {/* General Images Grid */}
                         {images.map((img) => (
                           <motion.div
                             key={img}
@@ -670,7 +793,7 @@ export default function GenerateBlogsPage() {
                               <Button
                                 size="icon"
                                 variant="ghost"
-                                onClick={() => handleDeleteImage(img)}
+                                onClick={() => handleDeleteImage(img, 'general')}
                                 className="text-red-400 hover:bg-red-400/20"
                               >
                                 <Trash2 className="w-4 h-4" />
@@ -692,6 +815,124 @@ export default function GenerateBlogsPage() {
           </AnimatePresence>
         </div>
       </div>
+
+      {/* Full Screen Image Dialog */}
+      {imageDialogOpen && (
+        <div className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4">
+          <div className="bg-slate-900 rounded-2xl border border-white/10 max-w-6xl w-full max-h-[90vh] overflow-hidden flex flex-col">
+            {/* Dialog Header */}
+            <div className="flex items-center justify-between p-6 border-b border-white/10">
+              <h2 className="text-xl font-semibold text-white">Select Image</h2>
+              <Button
+                variant="ghost"
+                onClick={() => setImageDialogOpen(false)}
+                className="text-gray-400 hover:text-white"
+              >
+                <X className="w-5 h-5" />
+              </Button>
+            </div>
+
+            {/* Dialog Tabs */}
+            <div className="flex border-b border-white/10">
+              <button
+                onClick={() => setDialogTab('blog')}
+                className={`flex-1 px-6 py-3 text-sm font-medium transition-colors ${
+                  dialogTab === 'blog'
+                    ? 'text-white border-b-2 border-purple-500'
+                    : 'text-gray-400 hover:text-white'
+                }`}
+              >
+                📝 Blog Images ({blogImages.length})
+              </button>
+              <button
+                onClick={() => setDialogTab('general')}
+                className={`flex-1 px-6 py-3 text-sm font-medium transition-colors ${
+                  dialogTab === 'general'
+                    ? 'text-white border-b-2 border-cyan-500'
+                    : 'text-gray-400 hover:text-white'
+                }`}
+              >
+                🖼️ General Images ({images.length})
+              </button>
+            </div>
+
+            {/* Dialog Content */}
+            <div className="flex-1 overflow-y-auto p-6">
+              {dialogTab === 'blog' && (
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                  {blogImages.length === 0 ? (
+                    <div className="col-span-full text-center py-12">
+                      <ImageIcon className="w-12 h-12 text-gray-500 mx-auto mb-4" />
+                      <p className="text-gray-400">No blog images yet</p>
+                      <p className="text-sm text-gray-500 mt-2">Upload some blog images to get started</p>
+                    </div>
+                  ) : (
+                    blogImages.map((img) => (
+                      <div
+                        key={img}
+                        onClick={() => {
+                          setSelectedImage(img);
+                          setImageDialogOpen(false);
+                          setActiveTab("generate");
+                          showToast("Blog image selected as featured image", "success");
+                        }}
+                        className="group relative aspect-square rounded-xl overflow-hidden border border-purple-500/20 bg-slate-950 cursor-pointer hover:border-purple-500/50 transition-all"
+                      >
+                        <img src={img} alt="blog image" className="w-full h-full object-cover transition-transform group-hover:scale-105" />
+                        <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                          <Check className="w-8 h-8 text-white" />
+                        </div>
+                        {selectedImage === img && (
+                          <div className="absolute top-2 right-2 bg-purple-500 rounded-full p-1 shadow-lg">
+                            <Check className="w-3 h-3 text-white" />
+                          </div>
+                        )}
+                      </div>
+                    ))
+                  )}
+                </div>
+              )}
+
+              {dialogTab === 'general' && (
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                  {images.length === 0 ? (
+                    <div className="col-span-full text-center py-12">
+                      <ImageIcon className="w-12 h-12 text-gray-500 mx-auto mb-4" />
+                      <p className="text-gray-400">No general images yet</p>
+                      <p className="text-sm text-gray-500 mt-2">Upload some general images to get started</p>
+                    </div>
+                  ) : (
+                    images.map((img) => (
+                      <div
+                        key={img}
+                        onClick={() => {
+                          setSelectedImage(img);
+                          setImageDialogOpen(false);
+                          setActiveTab("generate");
+                          showToast("General image selected as featured image", "success");
+                        }}
+                        className="group relative aspect-square rounded-xl overflow-hidden border border-cyan-500/20 bg-slate-950 cursor-pointer hover:border-cyan-500/50 transition-all"
+                      >
+                        <img src={img} alt="general image" className="w-full h-full object-cover transition-transform group-hover:scale-105" />
+                        <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                          <Check className="w-8 h-8 text-white" />
+                        </div>
+                        {selectedImage === img && (
+                          <div className="absolute top-2 right-2 bg-cyan-500 rounded-full p-1 shadow-lg">
+                            <Check className="w-3 h-3 text-white" />
+                          </div>
+                        )}
+                      </div>
+                    ))
+                  )}
+                </div>
+              )}
+            </div>
+
+
+          </div>
+        </div>
+      )}
     </div>
   );
 }

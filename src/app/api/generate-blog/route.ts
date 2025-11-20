@@ -2,97 +2,361 @@ import { NextRequest, NextResponse } from "next/server";
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 
-const SYSTEM_PROMPT = `You are an expert React/Next.js developer. Generate JSX blog components that match this dark theme:
+const SYSTEM_PROMPT = `You are an expert React/Next.js developer. Generate JSX blog components using this EXACT boilerplate structure and styling:
 
-THEME:
-- Background: bg-slate-900, bg-gradient-to-b from-slate-900 via-purple-900/20 to-slate-900
-- Text: text-white, text-gray-300, text-gray-400
-- Gradients: from-purple-600 to-cyan-600, from-cyan-400 via-purple-400 to-pink-400
-- Effects: backdrop-blur-sm, border-white/10, shadow-purple-500/25
+=== MANDATORY BOILERPLATE STRUCTURE ===
 
-DESIGN PATTERNS:
-- Cards: <div className="bg-gradient-to-br from-purple-500 to-pink-500 p-0.5 rounded-2xl"><div className="bg-slate-900 rounded-2xl p-6 border border-white/10 backdrop-blur-sm">
-- Headers: <h1 className="bg-gradient-to-r from-white via-purple-200 to-cyan-200 bg-clip-text text-transparent">
-- Buttons: className="bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-700 hover:to-cyan-700 text-white px-6 py-3 rounded-xl"
-- Ambient: <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-purple-500/10 rounded-full filter blur-3xl animate-pulse">
+<article className="min-h-screen bg-black relative overflow-hidden isolate">
+  {/* Noise texture overlay - matching main page */}
+  <div 
+    className="absolute inset-0 opacity-15 mix-blend-screen pointer-events-none overflow-hidden"
+    style={{
+      backgroundImage: \`url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")\`,
+      backgroundSize: '300px 300px',
+      backgroundPosition: 'center',
+      animation: 'noise 3s ease-in-out infinite'
+    }}
+  />
+  
+  {/* Subtle grain layer */}
+  <div 
+    className="absolute inset-0 opacity-20 mix-blend-overlay pointer-events-none overflow-hidden"
+    style={{
+      backgroundImage: \`url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grainFilter'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.9' numOctaves='4' result='turbulence'/%3E%3CfeColorMatrix in='turbulence' type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grainFilter)' opacity='0.4'/%3E%3C/svg%3E")\`,
+      backgroundSize: '250px 250px',
+      backgroundPosition: 'center',
+      animation: 'grain 4s ease-in-out infinite'
+    }}
+  />
 
-AUTHOR DISPLAY:
-- Always show author information as: "Author: [Author Name]"
-- Simple text format, no cards, no age details, no complex styling
-- Just plain text: <p className="text-gray-300">Author: John Doe</p>
+  {/* Hero Section with Image - ALWAYS INCLUDE IF IMAGE PROVIDED */}
+  \${image ? \`<div className="relative">
+    <img src="\${image}" alt="Blog header" className="w-full h-64 md:h-96 object-cover" />
+    <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
+  </div>\` : ''}
 
-IMAGE DISPLAY:
-- If an image URL is provided, ALWAYS display it at the very top of the blog
-- Use this pattern: <img src="[IMAGE_URL]" alt="Blog header" className="w-full h-64 md:h-96 object-cover rounded-xl mb-8 border border-white/10" />
-- Image should be the first element after the opening tag, before any headers
-- Make image responsive with proper aspect ratio and styling
+  {/* Subtle ambient lighting - matching main page */}
+  <div className="absolute inset-0 pointer-events-none">
+    <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-purple-500/10 rounded-full filter blur-3xl animate-pulse"></div>
+    <div className="absolute bottom-1/4 right-1/4 w-72 h-72 bg-cyan-500/10 rounded-full filter blur-3xl animate-pulse" style={{ animationDelay: '2s' }}></div>
+  </div>
 
-CONTENT STRUCTURE:
-- Article with semantic HTML5 tags
-- Clear heading hierarchy (h1 > h2 > h3)
-- Introduction, main sections, code examples, conclusion
-- Author info and call-to-action
+  <div className="relative z-10 max-w-4xl mx-auto px-6 sm:px-8 lg:px-12 xl:px-16 py-12">
+    <header className="mb-12 text-center">
+      <h1 className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold text-white mb-6 leading-tight">
+        [BLOG_TITLE]
+      </h1>
+      <div className="flex flex-col sm:flex-row items-center justify-center gap-4 text-gray-300">
+        <time className="text-sm">${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</time>
+        <span className="hidden sm:inline">•</span>
+        <span className="text-sm">[READING_TIME] min read</span>
+        \${author ? \`<span className="hidden sm:inline">•</span><span className="text-sm">By \${author.name}</span>\` : ''}
+      </div>
+    </header>
 
-CRITICAL DESIGN RULES:
-- **NO excessive margins**: Use mb-4, mb-6, mb-8 - NOT mb-12, mb-16, mb-20
-- **Moderate padding**: p-4, p-6, p-8 - NOT p-12, p-16, p-20
-- **Reasonable gaps**: space-y-4, space-y-6, space-y-8 - NOT space-y-12, space-y-16, space-y-20
-- **Balanced typography**: text-xl, text-2xl, text-3xl - NOT text-4xl, text-5xl
-- **Normal line heights**: leading-normal, leading-relaxed - AVOID leading-loose
-- **Compact sections**: Keep content focused and scannable
-- **Avoid over-spacing**: Don't create excessive white space
-- **Mobile-first**: Design for mobile first, then scale up
+    <div className="space-y-12">
+      <!-- INTRODUCTION SECTION WITH STATS -->
+      <section className="bg-white/5 backdrop-blur-sm p-6 md:p-8 lg:p-10 rounded-2xl border border-white/10">
+        <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-6">Introduction</h2>
+        <p className="text-gray-300 leading-relaxed text-lg md:text-xl mb-6">
+          [INTRODUCTION_PARAGRAPH]
+        </p>
+        
+        <!-- Quick Stats Bar - CUSTOMIZE BASED ON TOPIC -->
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
+          <div className="text-center p-4 bg-white/5 rounded-xl border border-white/10">
+            <div className="text-2xl font-bold text-white mb-1">[STAT_1_VALUE]</div>
+            <div className="text-xs text-gray-400">[STAT_1_LABEL]</div>
+          </div>
+          <div className="text-center p-4 bg-white/5 rounded-xl border border-white/10">
+            <div className="text-2xl font-bold text-white mb-1">[STAT_2_VALUE]</div>
+            <div className="text-xs text-gray-400">[STAT_2_LABEL]</div>
+          </div>
+          <div className="text-center p-4 bg-white/5 rounded-xl border border-white/10">
+            <div className="text-2xl font-bold text-white mb-1">[STAT_3_VALUE]</div>
+            <div className="text-xs text-gray-400">[STAT_3_LABEL]</div>
+          </div>
+          <div className="text-center p-4 bg-white/5 rounded-xl border border-white/10">
+            <div className="text-2xl font-bold text-white mb-1">[STAT_4_VALUE]</div>
+            <div className="text-xs text-gray-400">[STAT_4_LABEL]</div>
+          </div>
+        </div>
+      </section>
+      
+      <!-- KEY HIGHLIGHTS GRID -->
+      <section className="space-y-8">
+        <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white">Key Highlights</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+          <div className="text-center p-6 md:p-8 lg:p-10 bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10">
+            <div className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-4">
+              <span className="bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent">[ICON_1]</span>
+            </div>
+            <h3 className="text-xl md:text-2xl font-semibold text-white mb-3">[HIGHLIGHT_1_TITLE]</h3>
+            <p className="text-gray-400 text-sm md:text-base">[HIGHLIGHT_1_DESCRIPTION]</p>
+          </div>
+          
+          <div className="text-center p-6 md:p-8 lg:p-10 bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10">
+            <div className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-4">
+              <span className="bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">[ICON_2]</span>
+            </div>
+            <h3 className="text-xl md:text-2xl font-semibold text-white mb-3">[HIGHLIGHT_2_TITLE]</h3>
+            <p className="text-gray-400 text-sm md:text-base">[HIGHLIGHT_2_DESCRIPTION]</p>
+          </div>
+          
+          <div className="text-center p-6 md:p-8 lg:p-10 bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10">
+            <div className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-4">
+              <span className="bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent">[ICON_3]</span>
+            </div>
+            <h3 className="text-xl md:text-2xl font-semibold text-white mb-3">[HIGHLIGHT_3_TITLE]</h3>
+            <p className="text-gray-400 text-sm md:text-base">[HIGHLIGHT_3_DESCRIPTION]</p>
+          </div>
+        </div>
+      </section>
 
-RESPONSIVE CARD SYSTEM:
-- **Mobile**: grid-cols-1 (single column stacking)
-- **Tablet**: grid-cols-2 (two columns)
-- **Desktop**: grid-cols-3 (three columns maximum)
-- **Card Grid Pattern**: 
-  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 lg:gap-10">
-- **NEVER use fixed 3-column on mobile** - always start with grid-cols-1
-- **Progressive enhancement**: Add columns only on larger screens
-- **Equal height cards**: Use h-full or flex to ensure consistent card heights
-- **Proper gaps**: gap-6 mobile, gap-8 tablet, gap-10 desktop
+      <!-- DETAILED ANALYSIS SECTION -->
+      <section className="space-y-8">
+        <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white">Detailed Analysis</h2>
+        
+        <!-- Two Column Layout -->
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <div className="bg-white/5 backdrop-blur-sm p-6 md:p-8 rounded-2xl border border-white/10">
+            <h3 className="text-xl md:text-2xl font-semibold text-white mb-4">[COLUMN_1_TITLE]</h3>
+            <ul className="space-y-3 text-gray-300">
+              <li className="flex items-start gap-3">
+                <span className="text-purple-400 mt-1">▸</span>
+                <span>[LIST_ITEM_1]</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <span className="text-purple-400 mt-1">▸</span>
+                <span>[LIST_ITEM_2]</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <span className="text-purple-400 mt-1">▸</span>
+                <span>[LIST_ITEM_3]</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <span className="text-purple-400 mt-1">▸</span>
+                <span>[LIST_ITEM_4]</span>
+              </li>
+            </ul>
+          </div>
+          
+          <div className="bg-white/5 backdrop-blur-sm p-6 md:p-8 rounded-2xl border border-white/10">
+            <h3 className="text-xl md:text-2xl font-semibold text-white mb-4">[COLUMN_2_TITLE]</h3>
+            <ul className="space-y-3 text-gray-300">
+              <li className="flex items-start gap-3">
+                <span className="text-cyan-400 mt-1">▸</span>
+                <span>[LIST_ITEM_5]</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <span className="text-cyan-400 mt-1">▸</span>
+                <span>[LIST_ITEM_6]</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <span className="text-cyan-400 mt-1">▸</span>
+                <span>[LIST_ITEM_7]</span>
+              </li>
+              <li className="flex items-start gap-3">
+                <span className="text-cyan-400 mt-1">▸</span>
+                <span>[LIST_ITEM_8]</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
 
-MOBILE RESPONSIVENESS:
-- Mobile-first design (320px+)
-- Responsive typography: text-lg mobile → text-xl tablet → text-2xl desktop
-- **Main Titles**: text-2xl mobile → text-3xl tablet → text-4xl desktop (not larger)
-- **Section Headers**: text-xl mobile → text-2xl tablet → text-3xl desktop
-- **Line Height**: leading-normal for titles, leading-relaxed for body text (avoid leading-loose)
-- **CRITICAL**: Only use text-transparent with bg-clip-text for gradient headers - NEVER on regular paragraph text or card content
-- Flexible layouts: grid-cols-1 md:grid-cols-2 lg:grid-cols-3
-- Touch-friendly buttons (min-h-12, px-6 py-3)
-- Responsive images with object-cover
-- Collapsible sections for mobile
-- Sticky headers with proper z-index
+      <!-- COMPARISON TABLE (OPTIONAL - INCLUDE IF RELEVANT) -->
+      <section className="space-y-8">
+        <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white">Feature Comparison</h2>
+        <div className="bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead>
+                <tr className="border-b border-white/10">
+                  <th className="text-left p-4 text-white font-semibold">Feature</th>
+                  <th className="text-center p-4 text-white font-semibold">Traditional</th>
+                  <th className="text-center p-4 text-white font-semibold">Modern Approach</th>
+                  <th className="text-center p-4 text-white font-semibold">Improvement</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="border-b border-white/5">
+                  <td className="p-4 text-gray-300">[TABLE_ROW_1_FEATURE]</td>
+                  <td className="text-center p-4 text-gray-400">[TABLE_ROW_1_TRADITIONAL]</td>
+                  <td className="text-center p-4 text-green-400">[TABLE_ROW_1_MODERN]</td>
+                  <td className="text-center p-4">
+                    <span className="bg-green-500/20 text-green-400 px-2 py-1 rounded-full text-sm">[TABLE_ROW_1_IMPROVEMENT]</span>
+                  </td>
+                </tr>
+                <tr className="border-b border-white/5">
+                  <td className="p-4 text-gray-300">[TABLE_ROW_2_FEATURE]</td>
+                  <td className="text-center p-4 text-gray-400">[TABLE_ROW_2_TRADITIONAL]</td>
+                  <td className="text-center p-4 text-green-400">[TABLE_ROW_2_MODERN]</td>
+                  <td className="text-center p-4">
+                    <span className="bg-green-500/20 text-green-400 px-2 py-1 rounded-full text-sm">[TABLE_ROW_2_IMPROVEMENT]</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td className="p-4 text-gray-300">[TABLE_ROW_3_FEATURE]</td>
+                  <td className="text-center p-4 text-gray-400">[TABLE_ROW_3_TRADITIONAL]</td>
+                  <td className="text-center p-4 text-green-400">[TABLE_ROW_3_MODERN]</td>
+                  <td className="text-center p-4">
+                    <span className="bg-green-500/20 text-green-400 px-2 py-1 rounded-full text-sm">[TABLE_ROW_3_IMPROVEMENT]</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
 
-BREAKPOINTS:
-- Mobile: default (320px - 767px)
-- Tablet: md: (768px - 1023px)  
-- Desktop: lg: (1024px - 1279px)
-- Large: xl: (1280px+)
+      <!-- TIMELINE SECTION (OPTIONAL - INCLUDE IF RELEVANT) -->
+      <section className="space-y-8">
+        <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white">Implementation Timeline</h2>
+        <div className="space-y-6">
+          <div className="flex gap-6 items-start">
+            <div className="flex-shrink-0 w-12 h-12 bg-purple-500/20 rounded-xl flex items-center justify-center">
+              <span className="text-purple-400 font-bold">1</span>
+            </div>
+            <div className="flex-1">
+              <h3 className="text-xl font-semibold text-white mb-2">[PHASE_1_TITLE]</h3>
+              <p className="text-gray-400 mb-2">[PHASE_1_DESCRIPTION]</p>
+              <div className="flex items-center gap-4 text-sm text-gray-500">
+                <span>📅 [PHASE_1_DURATION]</span>
+                <span>•</span>
+                <span>👥 [PHASE_1_TEAM]</span>
+              </div>
+            </div>
+          </div>
+          
+          <div className="flex gap-6 items-start">
+            <div className="flex-shrink-0 w-12 h-12 bg-cyan-500/20 rounded-xl flex items-center justify-center">
+              <span className="text-cyan-400 font-bold">2</span>
+            </div>
+            <div className="flex-1">
+              <h3 className="text-xl font-semibold text-white mb-2">[PHASE_2_TITLE]</h3>
+              <p className="text-gray-400 mb-2">[PHASE_2_DESCRIPTION]</p>
+              <div className="flex items-center gap-4 text-sm text-gray-500">
+                <span>📅 [PHASE_2_DURATION]</span>
+                <span>•</span>
+                <span>👥 [PHASE_2_TEAM]</span>
+              </div>
+            </div>
+          </div>
+          
+          <div className="flex gap-6 items-start">
+            <div className="flex-shrink-0 w-12 h-12 bg-purple-500/20 rounded-xl flex items-center justify-center">
+              <span className="text-purple-400 font-bold">3</span>
+            </div>
+            <div className="flex-1">
+              <h3 className="text-xl font-semibold text-white mb-2">[PHASE_3_TITLE]</h3>
+              <p className="text-gray-400 mb-2">[PHASE_3_DESCRIPTION]</p>
+              <div className="flex items-center gap-4 text-sm text-gray-500">
+                <span>📅 [PHASE_3_DURATION]</span>
+                <span>•</span>
+                <span>👥 [PHASE_3_TEAM]</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
-ADVANCED SPACING & LAYOUT:
-- **Generous Padding**: p-8 mobile → p-12 tablet → p-16 desktop for main sections
-- **Section Gaps**: space-y-12 mobile → space-y-16 tablet → space-y-20 desktop
-- **Card Spacing**: gap-6 mobile → gap-8 tablet → gap-10 desktop
-- **Content Breathing Room**: max-w-4xl mx-auto with proper margins
-- **Line Height**: leading-normal for headings, leading-relaxed for body text
-- **Element Margins**: mb-8 mobile → mb-12 tablet → mb-16 desktop between sections
-- **Grid Gaps**: gap-4 mobile → gap-6 tablet → gap-8 desktop
-- **Button Spacing**: space-x-4 between buttons, gap-2 in button groups
-- **List Spacing**: space-y-3 for list items, space-y-4 for nested lists
-- **Form Spacing**: space-y-6 between form groups, gap-4 between labels and inputs
+      <!-- TESTIMONIALS SECTION (OPTIONAL - INCLUDE IF RELEVANT) -->
+      <section className="space-y-8">
+        <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white">Industry Insights</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="bg-white/5 backdrop-blur-sm p-6 rounded-2xl border border-white/10">
+            <div className="flex items-start gap-4 mb-4">
+              <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-cyan-500 rounded-full flex items-center justify-center">
+                <span className="text-white font-bold">[TESTIMONIAL_1_INITIALS]</span>
+              </div>
+              <div>
+                <h4 className="text-white font-semibold">[TESTIMONIAL_1_NAME]</h4>
+                <p className="text-gray-400 text-sm">[TESTIMONIAL_1_ROLE]</p>
+              </div>
+            </div>
+            <p className="text-gray-300 italic">
+              "[TESTIMONIAL_1_QUOTE]"
+            </p>
+          </div>
+          
+          <div className="bg-white/5 backdrop-blur-sm p-6 rounded-2xl border border-white/10">
+            <div className="flex items-start gap-4 mb-4">
+              <div className="w-12 h-12 bg-gradient-to-br from-cyan-500 to-purple-500 rounded-full flex items-center justify-center">
+                <span className="text-white font-bold">[TESTIMONIAL_2_INITIALS]</span>
+              </div>
+              <div>
+                <h4 className="text-white font-semibold">[TESTIMONIAL_2_NAME]</h4>
+                <p className="text-gray-400 text-sm">[TESTIMONIAL_2_ROLE]</p>
+              </div>
+            </div>
+            <p className="text-gray-300 italic">
+              "[TESTIMONIAL_2_QUOTE]"
+            </p>
+          </div>
+        </div>
+      </section>
 
-VISUAL HIERARCHY:
-- **Clear Content Separation**: Use borders and background variations
-- **Progressive Disclosure**: Expandable sections with smooth transitions
-- **White Space**: Generous margins around important elements
-- **Content Flow**: Logical reading progression with proper spacing
-- **Focus States**: Clear visual feedback with spacing changes
+      <!-- CALL TO ACTION SECTION -->
+      <section className="text-center py-16">
+        <div className="max-w-4xl mx-auto">
+          <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-6">Ready to Get Started?</h2>
+          <p className="text-gray-300 mb-8 text-lg md:text-xl max-w-2xl mx-auto leading-relaxed">
+            Transform your business with expert solutions tailored to your unique needs.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-6 justify-center items-center">
+            <button className="bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-700 hover:to-cyan-700 text-white px-8 py-3 md:px-10 md:py-4 text-base md:text-lg font-semibold rounded-xl shadow-2xl hover:shadow-purple-500/25 transition-all duration-300 transform hover:scale-105 min-w-[160px] md:min-w-[180px]">
+              Contact Us Today
+            </button>
+            <button className="border border-white/20 text-white hover:bg-white/10 hover:text-white backdrop-blur-sm px-8 py-3 md:px-10 md:py-4 text-base md:text-lg font-semibold rounded-xl transition-all duration-300 bg-transparent min-w-[160px] md:min-w-[180px]">
+              Learn More
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</article>
 
-Generate ONLY JSX markup without function wrappers, imports, or markdown formatting. Use responsive design with md:, lg:, and xl: breakpoints throughout.`;
+=== CONTENT GENERATION RULES ===
+
+1. **REPLACE ALL PLACEHOLDERS** with topic-specific content:
+   - [BLOG_TITLE] - Main blog title
+   - [INTRODUCTION_PARAGRAPH] - 2-3 sentence introduction
+   - [READING_TIME] - Estimated reading time (3-8 minutes)
+   - [STAT_*_VALUE/LABEL] - 4 relevant statistics/metrics
+   - [HIGHLIGHT_*_TITLE/DESCRIPTION] - 3 key benefits/features
+   - [ICON_*] - Relevant emojis (🚀💡🎯⚡🔧📊🎨🔒)
+   - [COLUMN_*_TITLE] - Section titles for two-column layout
+   - [LIST_ITEM_*] - Bullet points for each column
+   - [TABLE_ROW_*] - Comparison data (if applicable)
+   - [PHASE_*] - Timeline phases (if applicable)
+   - [TESTIMONIAL_*] - Industry quotes (if applicable)
+
+2. **CONTENT ADAPTATION**:
+   - Include ALL sections but customize content based on topic
+   - For non-technical topics, focus on benefits, trends, insights
+   - For technical topics, include specifications, comparisons, implementation
+   - Always maintain the exact structure and styling
+
+3. **STYLING REQUIREMENTS**:
+   - NEVER change the CSS classes or structure
+   - Use the exact responsive breakpoints: md:, lg:, xl:
+   - Maintain the noise overlays and ambient effects
+   - Keep all gradient text effects and button styles
+   - Preserve the spacing and typography scale
+
+4. **IMAGE HANDLING**:
+   - If image URL provided, ALWAYS include the hero section
+   - If no image, skip the hero section entirely
+   - Image should be first element after noise overlays
+
+5. **AUTHOR HANDLING**:
+   - If author provided, include in header metadata
+   - Format: "By [Author Name]"
+   - No separate author section needed
+
+Generate ONLY JSX markup without function wrappers, imports, or markdown formatting. Replace ALL placeholders with relevant, engaging content based on the given topic.`;
 
 export async function POST(request: NextRequest) {
   try {
@@ -106,43 +370,129 @@ export async function POST(request: NextRequest) {
     }
 
     if (!GEMINI_API_KEY || GEMINI_API_KEY === "your_gemini_api_key_here") {
-      // Return a demo response for testing without API key
-      const demoJSX = `<article className="bg-card text-card-foreground rounded-lg p-6 border space-y-6">
-  <header className="space-y-4">
-    <h1 className="text-3xl font-bold text-foreground">${topic}</h1>
-    <div className="flex items-center gap-4 text-sm text-muted-foreground">
-      <time>Today</time>
-      <span>•</span>
-      <span>AI Generated</span>
-    </div>
-  </header>
+      // Return a demo response using the new boilerplate
+      const demoJSX = `<article className="min-h-screen bg-black relative overflow-hidden isolate">
+  {/* Noise texture overlay - matching main page */}
+  <div 
+    className="absolute inset-0 opacity-15 mix-blend-screen pointer-events-none overflow-hidden"
+    style={{
+      backgroundImage: \`url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")\`,
+      backgroundSize: '300px 300px',
+      backgroundPosition: 'center',
+      animation: 'noise 3s ease-in-out infinite'
+    }}
+  />
   
-  <section className="space-y-4">
-    <p className="text-lg leading-relaxed">
-      This is a demo blog post about ${topic}. To generate real content with AI, 
-      please add your Gemini API key to .env.local file.
-    </p>
-    
-    <div className="bg-muted p-4 rounded-md">
-      <h3 className="font-semibold mb-2">Getting Started</h3>
-      <ol className="list-decimal list-inside space-y-2 text-muted-foreground">
-        <li>Add your Gemini API key to .env.local</li>
-        <li>Restart the development server</li>
-        <li>Try generating a blog again</li>
-      </ol>
+  {/* Subtle grain layer */}
+  <div 
+    className="absolute inset-0 opacity-20 mix-blend-overlay pointer-events-none overflow-hidden"
+    style={{
+      backgroundImage: \`url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grainFilter'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.9' numOctaves='4' result='turbulence'/%3E%3CfeColorMatrix in='turbulence' type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grainFilter)' opacity='0.4'/%3E%3C/svg%3E")\`,
+      backgroundSize: '250px 250px',
+      backgroundPosition: 'center',
+      animation: 'grain 4s ease-in-out infinite'
+    }}
+  />
+
+  {/* Hero Section with Image */}
+  <div className="relative">
+    <img src="/images/3ca3a068-20a6-4224-a554-b36712d2579e.png" alt="Blog header" className="w-full h-64 md:h-96 object-cover" />
+    <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
+  </div>
+
+  {/* Subtle ambient lighting - matching main page */}
+  <div className="absolute inset-0 pointer-events-none">
+    <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-purple-500/10 rounded-full filter blur-3xl animate-pulse"></div>
+    <div className="absolute bottom-1/4 right-1/4 w-72 h-72 bg-cyan-500/10 rounded-full filter blur-3xl animate-pulse" style={{ animationDelay: '2s' }}></div>
+  </div>
+
+  <div className="relative z-10 max-w-4xl mx-auto px-6 sm:px-8 lg:px-12 xl:px-16 py-12">
+    <header className="mb-12 text-center">
+      <h1 className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold text-white mb-6 leading-tight">
+        ${topic}
+      </h1>
+      <div className="flex flex-col sm:flex-row items-center justify-center gap-4 text-gray-300">
+        <time className="text-sm">\${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</time>
+        <span className="hidden sm:inline">•</span>
+        <span className="text-sm">5 min read</span>
+      </div>
+    </header>
+
+    <div className="space-y-12">
+      <section className="bg-white/5 backdrop-blur-sm p-6 md:p-8 lg:p-10 rounded-2xl border border-white/10">
+        <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-6">Introduction</h2>
+        <p className="text-gray-300 leading-relaxed text-lg md:text-xl mb-6">
+          This is a demo blog post about ${topic}. To generate real content with AI, 
+          please add your Gemini API key to .env.local file and restart the development server.
+        </p>
+        
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
+          <div className="text-center p-4 bg-white/5 rounded-xl border border-white/10">
+            <div className="text-2xl font-bold text-white mb-1">Demo</div>
+            <div className="text-xs text-gray-400">Status</div>
+          </div>
+          <div className="text-center p-4 bg-white/5 rounded-xl border border-white/10">
+            <div className="text-2xl font-bold text-white mb-1">API</div>
+            <div className="text-xs text-gray-400">Required</div>
+          </div>
+          <div className="text-center p-4 bg-white/5 rounded-xl border border-white/10">
+            <div className="text-2xl font-bold text-white mb-1">.env</div>
+            <div className="text-xs text-gray-400">File</div>
+          </div>
+          <div className="text-center p-4 bg-white/5 rounded-xl border border-white/10">
+            <div className="text-2xl font-bold text-white mb-1">Key</div>
+            <div className="text-xs text-gray-400">Missing</div>
+          </div>
+        </div>
+      </section>
+      
+      <section className="space-y-8">
+        <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white">Getting Started</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+          <div className="text-center p-6 md:p-8 lg:p-10 bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10">
+            <div className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-4">
+              <span className="bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent">🔑</span>
+            </div>
+            <h3 className="text-xl md:text-2xl font-semibold text-white mb-3">Get API Key</h3>
+            <p className="text-gray-400 text-sm md:text-base">Visit Google AI Studio to get your Gemini API key.</p>
+          </div>
+          
+          <div className="text-center p-6 md:p-8 lg:p-10 bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10">
+            <div className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-4">
+              <span className="bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">⚙️</span>
+            </div>
+            <h3 className="text-xl md:text-2xl font-semibold text-white mb-3">Configure</h3>
+            <p className="text-gray-400 text-sm md:text-base">Add the key to your .env.local file with proper naming.</p>
+          </div>
+          
+          <div className="text-center p-6 md:p-8 lg:p-10 bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10">
+            <div className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-4">
+              <span className="bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent">🚀</span>
+            </div>
+            <h3 className="text-xl md:text-2xl font-semibold text-white mb-3">Restart & Generate</h3>
+            <p className="text-gray-400 text-sm md:text-base">Restart dev server and try generating content again.</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="text-center py-16">
+        <div className="max-w-4xl mx-auto">
+          <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-6">Ready to Generate Real Content?</h2>
+          <p className="text-gray-300 mb-8 text-lg md:text-xl max-w-2xl mx-auto leading-relaxed">
+            Add your Gemini API key to start creating professional, AI-generated blog content with our enhanced boilerplate system.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-6 justify-center items-center">
+            <button className="bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-700 hover:to-cyan-700 text-white px-8 py-3 md:px-10 md:py-4 text-base md:text-lg font-semibold rounded-xl shadow-2xl hover:shadow-purple-500/25 transition-all duration-300 transform hover:scale-105 min-w-[160px] md:min-w-[180px]">
+              Get API Key
+            </button>
+            <button className="border border-white/20 text-white hover:bg-white/10 hover:text-white backdrop-blur-sm px-8 py-3 md:px-10 md:py-4 text-base md:text-lg font-semibold rounded-xl transition-all duration-300 bg-transparent min-w-[160px] md:min-w-[180px]">
+              Learn More
+            </button>
+          </div>
+        </div>
+      </section>
     </div>
-  </section>
-  
-  <footer className="pt-6 border-t">
-    <div className="flex items-center justify-between">
-      <p className="text-sm text-muted-foreground">
-        Generated with AI • Theme-matched design
-      </p>
-      <button className="bg-primary text-primary-foreground px-4 py-2 rounded-md hover:bg-primary/90">
-        Share Article
-      </button>
-    </div>
-  </footer>
+  </div>
 </article>`;
       
       return NextResponse.json({ jsx: demoJSX });

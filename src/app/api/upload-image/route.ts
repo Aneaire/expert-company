@@ -5,6 +5,7 @@ import { v4 as uuidv4 } from 'uuid';
 
 const PUBLIC_DIR = join(process.cwd(), 'public');
 const IMAGES_DIR = join(PUBLIC_DIR, 'images');
+const BLOG_DIR = join(IMAGES_DIR, 'blog');
 
 // Supported image types
 const SUPPORTED_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
@@ -13,6 +14,7 @@ export async function POST(request: NextRequest) {
   try {
     const formData = await request.formData();
     const file = formData.get('image') as File;
+    const folder = formData.get('folder') as string || 'general';
     
     if (!file) {
       return NextResponse.json(
@@ -38,17 +40,21 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Create images directory if it doesn't exist
+    // Determine target directory
+    const targetDir = folder === 'blog' ? BLOG_DIR : IMAGES_DIR;
+    
+    // Create directories if they don't exist
     try {
       await mkdir(IMAGES_DIR, { recursive: true });
+      await mkdir(BLOG_DIR, { recursive: true });
     } catch (error) {
-      // Directory might already exist, ignore error
+      // Directories might already exist, ignore error
     }
 
     // Generate unique filename
     const fileExtension = file.name.split('.').pop() || 'jpg';
     const uniqueFilename = `${uuidv4()}.${fileExtension}`;
-    const filePath = join(IMAGES_DIR, uniqueFilename);
+    const filePath = join(targetDir, uniqueFilename);
 
     // Convert file to buffer and save
     const bytes = await file.arrayBuffer();
@@ -57,7 +63,7 @@ export async function POST(request: NextRequest) {
     await writeFile(filePath, buffer);
 
     // Return the public URL
-    const publicUrl = `/images/${uniqueFilename}`;
+     const publicUrl = folder === 'blog' ? `/images/blog/${uniqueFilename}` : `/images/${uniqueFilename}`;
     
     return NextResponse.json({ 
       success: true,

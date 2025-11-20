@@ -4,6 +4,7 @@ import { join } from "path";
 
 const PUBLIC_DIR = join(process.cwd(), 'public');
 const IMAGES_DIR = join(PUBLIC_DIR, 'images');
+const BLOG_DIR = join(IMAGES_DIR, 'blog');
 
 export async function DELETE(
   request: NextRequest,
@@ -20,7 +21,10 @@ export async function DELETE(
       );
     }
 
-    const filePath = join(IMAGES_DIR, imageName);
+    // Determine if it's a blog image or general image
+    const filePath = imageName.includes('/blog/') 
+      ? join(BLOG_DIR, imageName.split('/blog/').pop() || '')
+      : join(IMAGES_DIR, imageName);
     
     try {
       await unlink(filePath);

@@ -4,6 +4,7 @@ import { join } from "path";
 
 const PUBLIC_DIR = join(process.cwd(), 'public');
 const IMAGES_DIR = join(PUBLIC_DIR, 'images');
+const BLOG_DIR = join(IMAGES_DIR, 'blog');
 
 // Supported image extensions
 const IMAGE_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.svg'];
@@ -13,6 +14,7 @@ export async function GET() {
     const imageFiles: string[] = [];
     
     try {
+      // Read general images directory
       const files = await readdir(IMAGES_DIR);
       
       for (const file of files) {
@@ -25,6 +27,26 @@ export async function GET() {
             imageFiles.push(`/images/${file}`);
           }
         }
+      }
+      
+      // Read blog images directory
+      try {
+        const blogFiles = await readdir(BLOG_DIR);
+        
+        for (const file of blogFiles) {
+          const filePath = join(BLOG_DIR, file);
+          const stats = await stat(filePath);
+          
+          if (stats.isFile()) {
+            const ext = file.toLowerCase().substring(file.lastIndexOf('.'));
+            if (IMAGE_EXTENSIONS.includes(ext)) {
+              imageFiles.push(`/images/blog/${file}`);
+            }
+          }
+        }
+      } catch (error) {
+        // Blog directory doesn't exist, ignore
+        console.log('Blog images directory not found, skipping');
       }
     } catch (error) {
       // Directory doesn't exist, return empty array
