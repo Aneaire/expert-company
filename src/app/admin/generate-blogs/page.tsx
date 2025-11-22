@@ -650,9 +650,9 @@ Return ONLY the improved JSX content starting with <article> and ending with </a
                 </div>
 
                 {/* Scrollable Content */}
-                <div className="flex-1 overflow-y-auto">
-                  {/* Improvement Prompt Section */}
-                  <div className="p-4 bg-slate-800/50 border-b border-slate-700/50">
+                <div className="flex-1 flex flex-col min-h-0">
+                  {/* Improvement Prompt Section - Fixed Height */}
+                  <div className="flex-shrink-0 p-4 bg-slate-800/50 border-b border-slate-700/50">
                     <div className="flex items-center justify-between mb-3">
                       <h4 className="text-sm font-medium text-cyan-400">AI Improvement Prompt</h4>
                       <Button
@@ -670,7 +670,7 @@ Return ONLY the improved JSX content starting with <article> and ending with </a
                     </div>
 
                     {/* Template Text */}
-                    <div className="text-xs text-slate-400 bg-slate-900/50 p-2 rounded border border-slate-600/30 font-mono whitespace-pre-wrap mb-2 max-h-24 overflow-y-auto custom-scrollbar">
+                    <div className="text-xs text-slate-400 bg-slate-900/50 p-2 rounded border border-slate-600/30 font-mono whitespace-pre-wrap mb-2 max-h-20 overflow-y-auto custom-scrollbar">
 {`Please improve this React JSX blog component based on the following requirements:
 
 ORIGINAL JSX CODE: [pasted below]
@@ -697,18 +697,20 @@ IMPROVEMENT REQUIREMENTS:
                         value={extraPrompt}
                         onChange={(e) => setExtraPrompt(e.target.value)}
                         placeholder="Add your specific improvement instructions here..."
-                        className="w-full h-16 text-xs text-slate-300 bg-slate-900/50 border border-slate-600/30 rounded px-3 py-2 font-mono resize-none focus:outline-none focus:border-cyan-500/50 placeholder:text-slate-500"
+                        className="w-full h-12 text-xs text-slate-300 bg-slate-900/50 border border-slate-600/30 rounded px-3 py-2 font-mono resize-none focus:outline-none focus:border-cyan-500/50 placeholder:text-slate-500"
                       />
                     </div>
                   </div>
 
-                  {/* Code Editor */}
-                  <textarea
-                    value={editedCode}
-                    onChange={(e) => setEditedCode(e.target.value)}
-                    className="w-full flex-1 p-6 text-sm text-slate-300 font-mono bg-slate-950 border-0 resize-none focus:outline-none custom-scrollbar"
-                    spellCheck={false}
-                  />
+                  {/* Code Editor - Takes all remaining space */}
+                  <div className="flex-1 min-h-0">
+                    <textarea
+                      value={editedCode}
+                      onChange={(e) => setEditedCode(e.target.value)}
+                      className="w-full h-full p-6 text-sm text-slate-300 font-mono bg-slate-950 border-0 resize-none focus:outline-none custom-scrollbar"
+                      spellCheck={false}
+                    />
+                  </div>
                 </div>
               </motion.div>
             </motion.div>
