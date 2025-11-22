@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import {
   Loader2, Wand2, Eye, Save, X, Monitor, Tablet, Smartphone,
   Users, Sparkles, Image as ImageIcon, Upload, Trash2,
-  Check, Copy, Terminal, AlertCircle, Lightbulb, ChevronDown, ChevronUp
+   Check, Copy, Terminal, AlertCircle, Lightbulb
 } from "lucide-react";
 import { BlogPreview } from "@/components/blog-preview";
 import { AuthorManager, Author } from "@/components/author-card";
@@ -98,7 +98,7 @@ export default function GenerateBlogsPage() {
   const [blogImages, setBlogImages] = useState<string[]>([]);
   const [imageDialogOpen, setImageDialogOpen] = useState(false);
   const [dialogTab, setDialogTab] = useState<'blog' | 'general'>('blog');
-  const [showCode, setShowCode] = useState(false);
+  const [showCodeModal, setShowCodeModal] = useState(false);
   const [toasts, setToasts] = useState<ToastState[]>([]);
   const [previewKey, setPreviewKey] = useState(Date.now());
 
@@ -446,14 +446,21 @@ export default function GenerateBlogsPage() {
               ))}
             </div>
           </div>
-          <div className="flex items-center gap-3">
-            <Button onClick={saveBlog} className="bg-emerald-600 hover:bg-emerald-700 text-white">
-              <Save className="w-4 h-4 mr-2" /> Save
-            </Button>
-            <Button variant="ghost" onClick={() => setPreviewMode(false)} className="text-slate-400 hover:text-white">
-              <X className="w-5 h-5" />
-            </Button>
-          </div>
+           <div className="flex items-center gap-3">
+             <Button
+               variant="outline"
+               onClick={() => setShowCodeModal(true)}
+               className="border-slate-600 text-slate-300 hover:bg-slate-800"
+             >
+               <Terminal className="w-4 h-4 mr-2" /> View Code
+             </Button>
+             <Button onClick={saveBlog} className="bg-emerald-600 hover:bg-emerald-700 text-white">
+               <Save className="w-4 h-4 mr-2" /> Save
+             </Button>
+             <Button variant="ghost" onClick={() => setPreviewMode(false)} className="text-slate-400 hover:text-white">
+               <X className="w-5 h-5" />
+             </Button>
+           </div>
         </div>
 
         <div className="flex-1 overflow-auto bg-slate-950/50 p-8 relative">
@@ -502,6 +509,61 @@ export default function GenerateBlogsPage() {
              <BlogPreview key={previewKey} jsx={generatedJSX} />
            </div>
         </div>
+
+        {/* Code Modal */}
+        <AnimatePresence>
+          {showCodeModal && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+              onClick={() => setShowCodeModal(false)}
+            >
+              <motion.div
+                initial={{ scale: 0.9, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.9, opacity: 0 }}
+                className="bg-slate-900 border border-white/10 rounded-xl shadow-2xl w-full max-w-6xl max-h-[90vh] overflow-hidden"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex items-center justify-between p-4 border-b border-white/10">
+                  <h3 className="text-white font-semibold flex items-center gap-2">
+                    <Terminal className="w-5 h-5 text-cyan-400" />
+                    Generated JSX Source
+                  </h3>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => {
+                        navigator.clipboard.writeText(generatedJSX);
+                        showToast("Code copied to clipboard", "success");
+                      }}
+                      className="text-slate-400 hover:text-white"
+                    >
+                      <Copy className="w-4 h-4 mr-2" />
+                      Copy
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => setShowCodeModal(false)}
+                      className="text-slate-400 hover:text-white"
+                    >
+                      <X className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </div>
+                <div className="relative">
+                  <pre className="p-6 text-sm text-slate-300 font-mono overflow-x-auto max-h-[70vh] custom-scrollbar bg-slate-950">
+                    {generatedJSX}
+                  </pre>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Floating Enhance Button */}
         <div className="absolute bottom-6 right-6">
@@ -789,55 +851,7 @@ export default function GenerateBlogsPage() {
                     </CardContent>
                   </Card>
 
-                  {/* Generated Code Section */}
-                  {generatedJSX && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="rounded-xl border border-white/10 overflow-hidden bg-slate-900/80 backdrop-blur-sm"
-                    >
-                      <button
-                        onClick={() => setShowCode(!showCode)}
-                        className="w-full flex items-center justify-between p-4 bg-slate-800/50 hover:bg-slate-800 transition-colors text-slate-300"
-                      >
-                        <div className="flex items-center gap-2">
-                          <Terminal className="w-4 h-4 text-cyan-400" />
-                          <span className="text-sm font-mono font-medium">Generated JSX Source</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          {showCode ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                        </div>
-                      </button>
-                      
-                      <AnimatePresence>
-                        {showCode && (
-                          <motion.div
-                            initial={{ height: 0 }}
-                            animate={{ height: "auto" }}
-                            exit={{ height: 0 }}
-                            className="overflow-hidden"
-                          >
-                            <div className="relative group">
-                              <pre className="p-6 text-sm text-slate-400 font-mono overflow-x-auto max-h-[500px] custom-scrollbar">
-                                {generatedJSX}
-                              </pre>
-                              <Button
-                                size="icon"
-                                variant="ghost"
-                                className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity bg-slate-800 border border-white/10 hover:bg-slate-700"
-                                onClick={() => {
-                                  navigator.clipboard.writeText(generatedJSX);
-                                  showToast("Code copied to clipboard", "success");
-                                }}
-                              >
-                                <Copy className="w-4 h-4" />
-                              </Button>
-                            </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </motion.div>
-                  )}
+
                 </div>
               )}
 
