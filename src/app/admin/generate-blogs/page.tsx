@@ -448,9 +448,8 @@ export default function GenerateBlogsPage() {
           </div>
            <div className="flex items-center gap-3">
              <Button
-               variant="outline"
                onClick={() => setShowCodeModal(true)}
-               className="border-slate-600 text-slate-300 hover:bg-slate-800"
+               className="bg-blue-600 hover:bg-blue-700 text-white border-blue-600"
              >
                <Terminal className="w-4 h-4 mr-2" /> View Code
              </Button>
