@@ -256,14 +256,78 @@ export default function GenerateBlogsPage() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Failed to enhance");
 
-      setGeneratedJSX(data.jsx);
+      // Validate the enhanced JSX before setting it
+      const validatedJSX = validateEnhancedJSX(data.jsx);
+
+      setGeneratedJSX(validatedJSX);
       setEnhancePrompt("");
       setShowEnhanceInput(false);
       showToast("Content enhanced successfully!", "success");
     } catch (error) {
-      showToast(error instanceof Error ? error.message : "Unknown error", "error");
+      showToast(error instanceof Error ? error.message : "Enhancement failed. Please try again.", "error");
     } finally {
       setIsEnhancing(false);
+    }
+  };
+
+  // JSX validation function for enhanced content
+  const validateEnhancedJSX = (enhancedJSX: string): string => {
+    try {
+      // Basic validation - check for common issues
+      let validated = enhancedJSX.trim();
+
+      // Remove any dangerous content
+      validated = validated.replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '');
+      validated = validated.replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '');
+
+      // Fix common JSX issues
+      validated = validated.replace(/\s+/g, ' ');
+
+      // Check for balanced tags (basic check)
+      const openTags = validated.match(/<[^\/][^>]*>/g) || [];
+      const closeTags = validated.match(/<\/[^>]+>/g) || [];
+
+      if (openTags.length !== closeTags.length) {
+        console.warn('Enhanced JSX validation: Potential unbalanced tags detected');
+        // Try to fix common issues
+        validated = validated
+          .replace(/<\/article>\s*<\/article>/g, '</article>') // Remove duplicate closing tags
+          .replace(/<article[^>]*>\s*<article/g, '<article') // Remove duplicate opening tags
+          .trim();
+      }
+
+      // Ensure the JSX doesn't contain function definitions or imports
+      if (validated.includes('function') || validated.includes('import') || validated.includes('export')) {
+        throw new Error('Enhanced content contains invalid JSX structure');
+      }
+
+      // Compare structure with original JSX (basic check)
+      const originalTagCount = (generatedJSX.match(/<[^\/][^>]*>/g) || []).length;
+      const enhancedTagCount = (validated.match(/<[^\/][^>]*>/g) || []).length;
+
+      if (Math.abs(originalTagCount - enhancedTagCount) > 5) {
+        console.warn('Enhanced JSX validation: Significant structure change detected');
+        // If the structure changed too much, return original with a note
+        return `${generatedJSX}
+
+        <!-- Enhancement Note -->
+        <div className="mt-8 p-4 bg-blue-500/10 border border-blue-500/30 rounded-lg">
+          <p className="text-blue-400 text-sm">Enhancement attempted but structure validation failed. Original content preserved.</p>
+          <p className="text-gray-400 text-xs mt-1">Try using a more specific enhancement prompt.</p>
+        </div>`;
+      }
+
+      return validated;
+    } catch (error) {
+      console.error('JSX validation error:', error);
+      // Return original JSX with error note
+      return `${generatedJSX}
+
+      <!-- Enhancement Error -->
+      <div className="mt-8 p-4 bg-red-500/10 border border-red-500/30 rounded-lg">
+        <p className="text-red-400 text-sm">Content enhancement failed due to formatting issues.</p>
+        <p className="text-gray-400 text-xs mt-1">Original content preserved. Try a different enhancement prompt.</p>
+      </div>`;
     }
   };
 

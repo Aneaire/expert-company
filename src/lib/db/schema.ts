@@ -9,6 +9,20 @@ export const authors = sqliteTable('authors', {
   updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
 });
 
+export const blogs = sqliteTable('blogs', {
+  id: text('id').primaryKey(),
+  slug: text('slug').notNull().unique(),
+  title: text('title').notNull(),
+  description: text('description'),
+  content: text('content').notNull(),
+  authorId: text('author_id').references(() => authors.id),
+  featuredImage: text('featured_image'),
+  readingTime: integer('reading_time'),
+  publishedAt: integer('published_at', { mode: 'timestamp' }),
+  createdAt: integer('created_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
+  updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
+});
+
 // Zod schemas for validation
 export const insertAuthorSchema = createInsertSchema(authors, {
   name: (schema) => schema.min(1, 'Name is required').max(100, 'Name too long'),
@@ -16,6 +30,14 @@ export const insertAuthorSchema = createInsertSchema(authors, {
 }).omit({ id: true, createdAt: true, updatedAt: true });
 
 export const selectAuthorSchema = createSelectSchema(authors);
+
+export const insertBlogSchema = createInsertSchema(blogs, {
+  title: (schema) => schema.min(1, 'Title is required').max(200, 'Title too long'),
+  slug: (schema) => schema.min(1, 'Slug is required'),
+  content: (schema) => schema.min(1, 'Content is required'),
+}).omit({ id: true, createdAt: true, updatedAt: true });
+
+export const selectBlogSchema = createSelectSchema(blogs);
 
 export type Author = typeof authors.$inferSelect;
 export type NewAuthor = typeof authors.$inferInsert;

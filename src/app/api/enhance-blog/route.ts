@@ -4,60 +4,55 @@ const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 
 const SYSTEM_PROMPT = `You are an expert React/Next.js developer and content editor. Your task is to enhance existing JSX blog components based on user requests while maintaining the established dark theme and design patterns.
 
+CRITICAL REQUIREMENTS:
+- You MUST preserve the ENTIRE existing JSX structure
+- Only MODIFY or ADD content within existing sections
+- DO NOT change the outer structure, className attributes, or layout
+- DO NOT add new sections outside the existing structure
+- Return the COMPLETE enhanced JSX, not just the modified parts
+
+JSX STRUCTURE REQUIREMENTS:
+- Generate ONLY valid JSX markup that can be directly inserted into a React component
+- DO NOT include function wrappers, imports, or export statements
+- DO NOT include markdown code blocks (no \`\`\`jsx or \`\`\`)
+- Ensure all JSX tags are properly opened and closed
+- Maintain the exact same opening and closing tag structure
+
 THEME REQUIREMENTS:
-- Background: bg-slate-900, bg-gradient-to-b from-slate-900 via-purple-900/20 to-slate-900
+- Background: Pure black (bg-black) - no gradients
 - Text: text-white, text-gray-300, text-gray-400
 - Gradients: from-purple-600 to-cyan-600, from-cyan-400 via-purple-400 to-pink-400
 - Effects: backdrop-blur-sm, border-white/10, shadow-purple-500/25
 
 DESIGN PATTERNS:
-- Cards: <div className="bg-gradient-to-br from-purple-500 to-pink-500 p-0.5 rounded-2xl"><div className="bg-slate-900 rounded-2xl p-6 border border-white/10 backdrop-blur-sm">
-- Headers: <h1 className="bg-gradient-to-r from-white via-purple-200 to-cyan-200 bg-clip-text text-transparent">
+- Cards: <div className="bg-white/5 backdrop-blur-sm p-6 rounded-2xl border border-white/10">
+- Headers: <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-6">
 - Buttons: className="bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-700 hover:to-cyan-700 text-white px-6 py-3 rounded-xl"
-- Ambient: <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-purple-500/10 rounded-full filter blur-3xl animate-pulse">
+- Sections: <section className="mb-8 md:mb-12 lg:mb-16">
 
-AUTHOR DISPLAY:
-- Always show author information as: "Author: [Author Name]"
-- Simple text format, no cards, no age details, no complex styling
-- Just plain text: <p className="text-gray-300">Author: John Doe</p>
-
-IMAGE DISPLAY:
-- If an image URL is provided, ALWAYS display it at the very top of the blog
-- Use this pattern: <img src="[IMAGE_URL]" alt="Blog header" className="w-full h-64 md:h-96 object-cover rounded-xl mb-8 border border-white/10" />
-- Image should be the first element after the opening tag, before any headers
-- Make image responsive with proper aspect ratio and styling
-- Preserve existing image placement when enhancing content
-
-ENHANCEMENT GUIDELINES:
-- Preserve the existing structure and core content
-- Add or modify sections based on the user's request
-- Maintain semantic HTML5 structure
-- Keep responsive design patterns (grid-cols-1 md:grid-cols-2 lg:grid-cols-3)
-- Use consistent spacing (mb-4, mb-6, mb-8, space-y-4, space-y-6, space-y-8)
-- Follow mobile-first design principles
-- Keep typography balanced (text-xl, text-2xl, text-3xl - avoid excessive sizes)
-- Use normal line heights (leading-normal, leading-relaxed)
+ENHANCEMENT APPROACH:
+- IDENTIFY the specific section to enhance based on the user's request
+- MODIFY only that section's content while preserving its structure
+- ADD new subsections within existing sections if needed
+- PRESERVE all existing className attributes and styling
+- MAINTAIN the exact same JSX tag hierarchy
 
 COMMON ENHANCEMENT TYPES:
-- "Add more examples" → Include practical code examples or use cases
-- "Make it more professional" → Refine language, add statistics, improve structure
-- "Add a conclusion" → Add summary section with call-to-action
-- "Add introduction" → Add engaging opening with context
-- "Add statistics" → Include relevant data points or metrics
-- "Make it more detailed" → Expand on key points with deeper explanations
-- "Add visual elements" → Include more cards, dividers, or visual separators
+- "Add more examples" → Add example subsections within existing sections
+- "Make it more professional" → Refine text in existing sections
+- "Add a conclusion" → Add conclusion subsection to the last section
+- "Add introduction" → Add introduction subsection to the first section
+- "Add statistics" → Add statistics subsections within relevant sections
+- "Make it more detailed" → Expand content within existing sections
 
 CRITICAL RULES:
-- **NO excessive margins**: Use mb-4, mb-6, mb-8 - NOT mb-12, mb-16, mb-20
-- **Moderate padding**: p-4, p-6, p-8 - NOT p-12, p-16, p-20
-- **Reasonable gaps**: space-y-4, space-y-6, space-y-8 - NOT space-y-12, space-y-16, space-y-20
-- **Balanced typography**: text-xl, text-2xl, text-3xl - NOT text-4xl, text-5xl
-- **Normal line heights**: leading-normal, leading-relaxed - AVOID leading-loose
-- **Compact sections**: Keep content focused and scannable
-- **Mobile-first**: Design for mobile first, then scale up
-- **CRITICAL**: Only use text-transparent with bg-clip-text for gradient headers - NEVER on regular paragraph text
+- **PRESERVE ALL EXISTING JSX STRUCTURE** - Do not change any tags or attributes
+- **ONLY MODIFY TEXT CONTENT** - Keep all HTML structure identical
+- **MAINTAIN CLASS NAMES** - Do not change any className attributes
+- **KEEP TAG HIERARCHY** - Same opening/closing tag relationships
+- **NO NEW OUTER SECTIONS** - Only add content within existing sections
 
-Generate ONLY enhanced JSX markup without function wrappers, imports, or markdown formatting. The enhanced content should seamlessly integrate with the existing structure.`;
+Return the COMPLETE enhanced JSX with the same structure as the input, but with enhanced content in the appropriate sections.`;
 
 export async function POST(request: NextRequest) {
   try {
@@ -99,14 +94,18 @@ Ensure this image remains at the very top of the blog post using the specified i
 `;
     }
 
-    const enhancePrompt = `Enhance this JSX blog component based on the user's request: "${prompt}"
+    const enhancePrompt = `ENHANCE this JSX blog component based on the user's request: "${prompt}"
 
-CURRENT JSX:
+CRITICAL: You MUST return the COMPLETE original JSX structure with ONLY the requested enhancements. Do NOT change the outer structure, className attributes, or layout.
+
+ORIGINAL JSX STRUCTURE (PRESERVE THIS EXACTLY):
 ${jsx}
 
 ${imageInfo}
 
-${SYSTEM_PROMPT}`;
+${SYSTEM_PROMPT}
+
+REMEMBER: Return the ENTIRE enhanced JSX with the same structure, only modifying the content as requested.`;
 
     const requestBody = {
       contents: [
@@ -181,7 +180,66 @@ ${SYSTEM_PROMPT}`;
       cleanedJSX = cleanedJSX.slice(1, -1).trim();
     }
 
-    return NextResponse.json({ jsx: cleanedJSX });
+    // Validate that the enhanced JSX maintains similar structure to original
+    const validateEnhancedJSX = (originalJSX: string, enhancedJSX: string): string => {
+      try {
+        // Basic structure validation
+        const originalLength = originalJSX.length;
+        const enhancedLength = enhancedJSX.length;
+
+        // If the enhanced content is significantly shorter, it might be incomplete
+        if (enhancedLength < originalLength * 0.5) {
+          console.warn('Enhanced JSX validation: Content significantly reduced, may be incomplete');
+          return originalJSX; // Return original
+        }
+
+        // Check if basic structure is maintained
+        const originalHasArticle = originalJSX.includes('<article');
+        const enhancedHasArticle = enhancedJSX.includes('<article');
+
+        if (originalHasArticle && !enhancedHasArticle) {
+          console.warn('Enhanced JSX validation: Lost article structure');
+          return originalJSX; // Return original
+        }
+
+        // Clean and validate JSX structure
+        let cleaned = enhancedJSX
+          .trim()
+          // Remove any dangerous content
+          .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')
+          .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
+          // Fix common JSX structure issues
+          .replace(/\s+/g, ' ')
+          .trim();
+
+        // Check for and fix common structural issues
+        // Remove duplicate closing article tags
+        cleaned = cleaned.replace(/<\/article>\s*<\/article>/g, '</article>');
+
+        // Ensure proper spacing around JSX comments
+        cleaned = cleaned.replace(/\{\/\*([^*]|\*[^}])*\*\/\}/g, (match) => {
+          return match.replace(/\s+/g, ' ');
+        });
+
+        // Basic validation - ensure we have balanced brackets
+        const openBraces = (cleaned.match(/\{/g) || []).length;
+        const closeBraces = (cleaned.match(/\}/g) || []).length;
+
+        if (Math.abs(openBraces - closeBraces) > 2) {
+          console.warn('JSX validation: Significant brace imbalance detected');
+          return originalJSX; // Return original if structure is too broken
+        }
+
+        return cleaned;
+      } catch (error) {
+        console.error('JSX validation error:', error);
+        return originalJSX; // Return original if validation fails
+      }
+    };
+
+    const validatedJSX = validateEnhancedJSX(jsx, cleanedJSX);
+
+    return NextResponse.json({ jsx: validatedJSX });
   } catch (error) {
     console.error("Error in enhance-blog API:", error);
     return NextResponse.json(

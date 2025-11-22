@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { writeFile, mkdir } from "fs/promises";
 import { join } from "path";
 import { v4 as uuidv4 } from 'uuid';
+import sharp from 'sharp';
 
 const PUBLIC_DIR = join(process.cwd(), 'public');
 const IMAGES_DIR = join(PUBLIC_DIR, 'images');
@@ -56,11 +57,32 @@ export async function POST(request: NextRequest) {
     const uniqueFilename = `${uuidv4()}.${fileExtension}`;
     const filePath = join(targetDir, uniqueFilename);
 
-    // Convert file to buffer and save
+    // Convert file to buffer and process
     const bytes = await file.arrayBuffer();
-    const buffer = Buffer.from(bytes);
+    const originalBuffer = Buffer.from(bytes);
     
-    await writeFile(filePath, buffer);
+    // Compress if image is larger than 3MB
+    const compressionThreshold = 3 * 1024 * 1024; // 3MB
+    let finalBuffer = originalBuffer;
+    let compressed = false;
+    
+    if (file.size > compressionThreshold) {
+      try {
+        // Use Sharp for image compression
+        finalBuffer = await sharp(originalBuffer)
+          .resize({ width: 1920, height: 1920, fit: 'inside', withoutEnlargement: true })
+          .jpeg({ quality: 80, progressive: true })
+          .toBuffer();
+        
+        compressed = true;
+        console.log(`Image compressed from ${(file.size / 1024 / 1024).toFixed(2)}MB to ${(finalBuffer.length / 1024 / 1024).toFixed(2)}MB`);
+      } catch (error) {
+        console.error('Compression failed, using original:', error);
+        finalBuffer = originalBuffer;
+      }
+    }
+    
+    await writeFile(filePath, finalBuffer);
 
     // Return the public URL
      const publicUrl = folder === 'blog' ? `/images/blog/${uniqueFilename}` : `/images/${uniqueFilename}`;
@@ -68,7 +90,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ 
       success: true,
       url: publicUrl,
-      filename: uniqueFilename
+      filename: uniqueFilename,
+      compressed: compressed,
+      originalSize: `${(file.size / 1024 / 1024).toFixed(2)}MB`,
+      compressedSize: compressed ? `${(finalBuffer.length / 1024 / 1024).toFixed(2)}MB` : null
     });
 
   } catch (error) {
