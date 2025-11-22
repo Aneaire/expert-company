@@ -328,8 +328,22 @@ export default function GenerateBlogsPage() {
       } else {
         console.log("Updating JSX - Original length:", generatedJSX.length, "Enhanced length:", validatedJSX.length);
         console.log("First 300 chars of enhanced content:", validatedJSX.substring(0, 300));
-        setGeneratedJSX(validatedJSX);
-        setPreviewKey(Date.now()); // Force preview re-render
+
+        // Force preview modal to close and reopen if it's currently open
+        const wasPreviewOpen = previewMode;
+        if (wasPreviewOpen) {
+          setPreviewMode(false);
+          // Reopen after a brief delay to ensure clean re-render
+          setTimeout(() => {
+            setGeneratedJSX(validatedJSX);
+            setPreviewKey(Date.now());
+            setPreviewMode(true);
+          }, 100);
+        } else {
+          setGeneratedJSX(validatedJSX);
+          setPreviewKey(Date.now());
+        }
+
         setEnhancePrompt("");
         setShowEnhanceInput(false);
         showToast("Content enhanced successfully!", "success");

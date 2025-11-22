@@ -7,8 +7,12 @@ interface BlogPreviewProps {
 }
 
 export function BlogPreview({ jsx }: BlogPreviewProps) {
+  console.log("BlogPreview received JSX length:", jsx.length, "hash:", jsx.substring(0, 50));
+  console.log("BlogPreview key changed, re-rendering with new content");
+
   const renderedContent = useMemo(() => {
     try {
+      console.log("Processing JSX in BlogPreview, length:", jsx.length);
       // Create a more sophisticated JSX to HTML converter
       let html = jsx;
 
@@ -90,6 +94,7 @@ export function BlogPreview({ jsx }: BlogPreviewProps) {
         console.log('🖼️ Found img tags:', imgMatches);
       }
 
+      console.log("Successfully processed JSX, output length:", html.length);
       return html;
     } catch (error) {
       console.error("Error rendering preview:", error);
@@ -98,9 +103,12 @@ export function BlogPreview({ jsx }: BlogPreviewProps) {
   }, [jsx]);
 
   return (
-    <div 
-      className="max-w-none"
-      dangerouslySetInnerHTML={{ __html: renderedContent }}
-    />
+    <div className="max-w-none">
+      <div dangerouslySetInnerHTML={{ __html: renderedContent }} />
+      {/* Debug info */}
+      <div className="mt-4 p-2 bg-gray-800 text-xs text-gray-400 border-t border-gray-700">
+        Debug: JSX length: {jsx.length} | Rendered length: {renderedContent.length}
+      </div>
+    </div>
   );
 }
