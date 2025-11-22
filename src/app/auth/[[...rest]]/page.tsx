@@ -48,21 +48,32 @@ export default function AuthPage() {
                 {user.firstName || user.username || 'User'}
               </h3>
               <p className="text-slate-400 text-sm mb-2">{user.primaryEmailAddress?.emailAddress}</p>
-              {user.publicMetadata?.role === 'admin' && (
+              {user.publicMetadata?.role === 'admin' ? (
                 <span className="inline-block bg-purple-500/20 text-purple-400 text-xs px-2 py-1 rounded-full">
                   Admin Access
                 </span>
+              ) : (
+                <span className="inline-block bg-slate-500/20 text-slate-400 text-xs px-2 py-1 rounded-full">
+                  Standard Access
+                </span>
+              )}
+              {user.publicMetadata?.role !== 'admin' && (
+                <p className="text-slate-500 text-xs mt-2">
+                  Contact administrator for admin access
+                </p>
               )}
             </div>
           </div>
 
           <div className="text-center">
-            <button
-              onClick={() => window.location.href = '/admin/generate-blogs'}
-              className="w-full bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-700 hover:to-cyan-700 text-white px-6 py-3 rounded-xl font-semibold shadow-lg hover:shadow-purple-500/25 transition-all duration-300 mb-4"
-            >
-              Go to Admin Panel
-            </button>
+            {user.publicMetadata?.role === 'admin' && (
+              <button
+                onClick={() => window.location.href = '/admin/generate-blogs'}
+                className="w-full bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-700 hover:to-cyan-700 text-white px-6 py-3 rounded-xl font-semibold shadow-lg hover:shadow-purple-500/25 transition-all duration-300 mb-4"
+              >
+                Go to Admin Panel
+              </button>
+            )}
             <button
               onClick={() => window.location.href = '/'}
               className="w-full border border-white/20 text-white hover:bg-white/10 backdrop-blur-sm px-6 py-3 rounded-xl font-semibold transition-all duration-300"
