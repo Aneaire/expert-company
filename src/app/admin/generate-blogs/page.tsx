@@ -4,8 +4,8 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { 
-  Loader2, Wand2, Eye, Save, X, Monitor, Tablet, Smartphone, 
+import {
+  Loader2, Wand2, Eye, Save, X, Monitor, Tablet, Smartphone,
   Users, Sparkles, Image as ImageIcon, Upload, Trash2,
   Check, Copy, Terminal, AlertCircle, Lightbulb, ChevronDown, ChevronUp
 } from "lucide-react";
@@ -13,6 +13,8 @@ import { BlogPreview } from "@/components/blog-preview";
 import { AuthorManager, Author } from "@/components/author-card";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { useUser } from '@clerk/nextjs';
+import { useRouter } from 'next/navigation';
 
 // Cache management
 const CACHE_KEY = 'blog-generator-cache';
@@ -70,7 +72,10 @@ interface ToastState {
 }
 
 export default function GenerateBlogsPage() {
-  // State
+  const { user, isLoaded } = useUser();
+  const router = useRouter();
+
+  // ALL hooks must be called at the top level, before any conditional returns
   const [topic, setTopic] = useState("");
   const [generatedJSX, setGeneratedJSX] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
@@ -90,14 +95,12 @@ export default function GenerateBlogsPage() {
   const [showCode, setShowCode] = useState(false);
   const [toasts, setToasts] = useState<ToastState[]>([]);
 
-  // Toast Helper
-  const showToast = (message: string, type: 'success' | 'error' | 'info' = 'info') => {
-    const id = Date.now();
-    setToasts(prev => [...prev, { message, type, id }]);
-    setTimeout(() => {
-      setToasts(prev => prev.filter(t => t.id !== id));
-    }, 3000);
-  };
+  // Check admin access - must be before conditional returns
+  useEffect(() => {
+    if (isLoaded && (!user || user.publicMetadata?.role !== 'admin')) {
+      router.push('/auth');
+    }
+  }, [user, isLoaded, router]);
 
   // Initial Load
   useEffect(() => {
@@ -135,10 +138,35 @@ export default function GenerateBlogsPage() {
         setImageDialogOpen(false);
       }
     };
-
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [imageDialogOpen]);
+
+  // Show loading while checking authentication
+  if (!isLoaded) {
+    return (
+      <div className="min-h-screen bg-slate-950 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-500 mx-auto mb-4"></div>
+          <p className="text-slate-400">Checking permissions...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Don't render anything if not admin
+  if (!user || user.publicMetadata?.role !== 'admin') {
+    return null;
+  }
+
+  // Toast Helper
+  const showToast = (message: string, type: 'success' | 'error' | 'info' = 'info') => {
+    const id = Date.now();
+    setToasts(prev => [...prev, { message, type, id }]);
+    setTimeout(() => {
+      setToasts(prev => prev.filter(t => t.id !== id));
+    }, 3000);
+  };
 
   // Data Fetching
   const loadAuthors = async () => {
