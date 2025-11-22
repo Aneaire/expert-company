@@ -1,8 +1,29 @@
 import { createClient } from '@libsql/client';
 import { NextResponse } from 'next/server';
+import { auth, clerkClient } from '@clerk/nextjs/server';
 
 export async function GET() {
   try {
+    // Check authentication and admin role
+    const { userId } = await auth();
+    if (!userId) {
+      return NextResponse.json(
+        { error: "Authentication required" },
+        { status: 401 }
+      );
+    }
+
+    // Check if user has admin role
+    const clerk = await clerkClient();
+    const user = await clerk.users.getUser(userId);
+
+    if (user.publicMetadata?.role !== 'admin') {
+      return NextResponse.json(
+        { error: "Admin access required" },
+        { status: 403 }
+      );
+    }
+
     const client = createClient({
       url: process.env.TURSO_DATABASE_URL!,
       authToken: process.env.TURSO_AUTH_TOKEN

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { auth, clerkClient } from '@clerk/nextjs/server';
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 
@@ -415,6 +416,25 @@ Generate ONLY JSX markup without function wrappers, imports, or markdown formatt
 
 export async function POST(request: NextRequest) {
   try {
+    // Check authentication and admin role
+    const { userId } = await auth();
+    if (!userId) {
+      return NextResponse.json(
+        { error: "Authentication required" },
+        { status: 401 }
+      );
+    }
+
+    // Check if user has admin role
+    const clerk = await clerkClient();
+    const user = await clerk.users.getUser(userId);
+
+    if (user.publicMetadata?.role !== 'admin') {
+      return NextResponse.json(
+        { error: "Admin access required" },
+        { status: 403 }
+      );
+    }
     const { topic, author, image } = await request.json();
 
     if (!topic) {

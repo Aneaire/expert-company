@@ -3,6 +3,7 @@ import { writeFile, mkdir } from "fs/promises";
 import { join } from "path";
 import { v4 as uuidv4 } from 'uuid';
 import sharp from 'sharp';
+import { auth, clerkClient } from '@clerk/nextjs/server';
 
 const PUBLIC_DIR = join(process.cwd(), 'public');
 const IMAGES_DIR = join(PUBLIC_DIR, 'images');
@@ -13,6 +14,26 @@ const SUPPORTED_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'i
 
 export async function POST(request: NextRequest) {
   try {
+    // Check authentication and admin role
+    const { userId } = await auth();
+    if (!userId) {
+      return NextResponse.json(
+        { error: "Authentication required" },
+        { status: 401 }
+      );
+    }
+
+    // Check if user has admin role
+    const clerk = await clerkClient();
+    const user = await clerk.users.getUser(userId);
+
+    if (user.publicMetadata?.role !== 'admin') {
+      return NextResponse.json(
+        { error: "Admin access required" },
+        { status: 403 }
+      );
+    }
+
     const formData = await request.formData();
     const file = formData.get('image') as File;
     const folder = formData.get('folder') as string || 'general';
