@@ -6,8 +6,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import {
   Loader2, Wand2, Eye, Save, X, Monitor, Tablet, Smartphone,
-  Users, Sparkles, Image as ImageIcon, Upload, Trash2,
-   Check, Copy, Terminal, AlertCircle, Lightbulb
+   Users, Sparkles, Image as ImageIcon, Upload, Trash2,
+     Check, Copy, Terminal, AlertCircle, Lightbulb
 } from "lucide-react";
 import { BlogPreview } from "@/components/blog-preview";
 import { AuthorManager, Author } from "@/components/author-card";
@@ -99,6 +99,7 @@ export default function GenerateBlogsPage() {
   const [imageDialogOpen, setImageDialogOpen] = useState(false);
   const [dialogTab, setDialogTab] = useState<'blog' | 'general'>('blog');
   const [showCodeModal, setShowCodeModal] = useState(false);
+  const [editedCode, setEditedCode] = useState('');
   const [toasts, setToasts] = useState<ToastState[]>([]);
   const [previewKey, setPreviewKey] = useState(Date.now());
 
@@ -493,7 +494,10 @@ export default function GenerateBlogsPage() {
           </div>
            <div className="flex items-center gap-3">
              <Button
-               onClick={() => setShowCodeModal(true)}
+               onClick={() => {
+                 setEditedCode(formatJSX(generatedJSX));
+                 setShowCodeModal(true);
+               }}
                className="bg-blue-600 hover:bg-blue-700 text-white border-blue-600"
              >
                <Terminal className="w-4 h-4 mr-2" /> View Code
@@ -574,33 +578,28 @@ export default function GenerateBlogsPage() {
                 <div className="flex items-center justify-between p-4 border-b border-white/10">
                   <h3 className="text-white font-semibold flex items-center gap-2">
                     <Terminal className="w-5 h-5 text-cyan-400" />
-                    Generated JSX Source
+                    Edit JSX Source
                   </h3>
                   <div className="flex items-center gap-2">
                     <Button
                       size="sm"
-                      variant="ghost"
                       onClick={() => {
-                        const codeElement = document.querySelector('pre');
-                        if (codeElement) {
-                          const range = document.createRange();
-                          range.selectNodeContents(codeElement);
-                          const selection = window.getSelection();
-                          selection?.removeAllRanges();
-                          selection?.addRange(range);
-                        }
+                        setGeneratedJSX(editedCode);
+                        setPreviewKey(Date.now());
+                        setShowCodeModal(false);
+                        showToast("Code updated successfully!", "success");
                       }}
-                      className="text-slate-400 hover:text-white"
+                      className="bg-green-600 hover:bg-green-700 text-white"
                     >
-                      <Check className="w-4 h-4 mr-2" />
-                      Select All
+                      <Save className="w-4 h-4 mr-2" />
+                      Save All
                     </Button>
                     <Button
                       size="sm"
                       variant="ghost"
                       onClick={() => {
-                        navigator.clipboard.writeText(formatJSX(generatedJSX));
-                        showToast("Formatted code copied to clipboard", "success");
+                        navigator.clipboard.writeText(editedCode);
+                        showToast("Code copied to clipboard", "success");
                       }}
                       className="text-slate-400 hover:text-white"
                     >
@@ -618,9 +617,12 @@ export default function GenerateBlogsPage() {
                   </div>
                 </div>
                 <div className="relative">
-                  <pre className="p-6 text-sm text-slate-300 font-mono overflow-x-auto max-h-[70vh] custom-scrollbar bg-slate-950 whitespace-pre-wrap cursor-text">
-                    {formatJSX(generatedJSX)}
-                  </pre>
+                  <textarea
+                    value={editedCode}
+                    onChange={(e) => setEditedCode(e.target.value)}
+                    className="w-full h-[70vh] p-6 text-sm text-slate-300 font-mono bg-slate-950 border-0 resize-none focus:outline-none custom-scrollbar"
+                    spellCheck={false}
+                  />
                 </div>
               </motion.div>
             </motion.div>
