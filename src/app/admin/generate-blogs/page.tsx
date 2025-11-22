@@ -603,10 +603,11 @@ Return ONLY the improved JSX content starting with <article> and ending with </a
                 initial={{ scale: 0.9, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0.9, opacity: 0 }}
-                className="bg-slate-900 border border-white/10 rounded-xl shadow-2xl w-full max-w-6xl max-h-[90vh] overflow-hidden"
+                className="bg-slate-900 border border-white/10 rounded-xl shadow-2xl w-full max-w-6xl h-[90vh] flex flex-col"
                 onClick={(e) => e.stopPropagation()}
               >
-                <div className="flex items-center justify-between p-4 border-b border-white/10">
+                {/* Fixed Header */}
+                <div className="flex items-center justify-between p-4 border-b border-white/10 flex-shrink-0">
                   <h3 className="text-white font-semibold flex items-center gap-2">
                     <Terminal className="w-5 h-5 text-cyan-400" />
                     Edit JSX Source
@@ -647,7 +648,9 @@ Return ONLY the improved JSX content starting with <article> and ending with </a
                     </Button>
                   </div>
                 </div>
-                <div className="relative">
+
+                {/* Scrollable Content */}
+                <div className="flex-1 overflow-y-auto">
                   {/* Improvement Prompt Section */}
                   <div className="p-4 bg-slate-800/50 border-b border-slate-700/50">
                     <div className="flex items-center justify-between mb-3">
@@ -703,7 +706,7 @@ IMPROVEMENT REQUIREMENTS:
                   <textarea
                     value={editedCode}
                     onChange={(e) => setEditedCode(e.target.value)}
-                    className="w-full h-[50vh] p-6 text-sm text-slate-300 font-mono bg-slate-950 border-0 resize-none focus:outline-none custom-scrollbar"
+                    className="w-full flex-1 p-6 text-sm text-slate-300 font-mono bg-slate-950 border-0 resize-none focus:outline-none custom-scrollbar"
                     spellCheck={false}
                   />
                 </div>
