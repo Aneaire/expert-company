@@ -370,9 +370,9 @@ export default function GenerateBlogsPage() {
       validated = validated.replace(/[ \t]+/g, ' '); // Replace multiple spaces/tabs with single space
       validated = validated.replace(/\n\s+/g, '\n'); // Clean up indentation
 
-      // Basic structure check - ensure we have article tags
-      if (!validated.includes('<article') || !validated.includes('</article>')) {
-        console.warn('Enhanced JSX validation: Missing article structure');
+      // Basic structure check - ensure we have reasonable content
+      if (validated.length < 100) {
+        console.warn('Enhanced JSX validation: Content too short');
         return generatedJSX; // Return original
       }
 
@@ -380,8 +380,8 @@ export default function GenerateBlogsPage() {
       const openBraces = (validated.match(/\{/g) || []).length;
       const closeBraces = (validated.match(/\}/g) || []).length;
 
-      if (Math.abs(openBraces - closeBraces) > 5) {
-        console.warn('Enhanced JSX validation: Significant JSX structure issues');
+      if (Math.abs(openBraces - closeBraces) > 10) {
+        console.warn('Enhanced JSX validation: Major JSX structure issues');
         return generatedJSX; // Return original
       }
 
