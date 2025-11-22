@@ -439,31 +439,31 @@ export default function GenerateBlogsPage() {
                "max-w-7xl rounded-lg border border-slate-800 min-h-screen"
              )}
            >
-             {/* SEO Metadata Preview */}
-             {(generatedTitle || generatedDescription) && (
-               <div className="bg-gradient-to-r from-purple-50 to-cyan-50 border-b border-purple-200/50 p-6">
-                 <div className="max-w-4xl mx-auto">
-                   <h3 className="text-lg font-semibold text-slate-800 mb-4 flex items-center gap-2">
-                     <Sparkles className="w-5 h-5 text-purple-600" />
-                     Generated SEO Metadata
-                   </h3>
-                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                     {generatedTitle && (
-                       <div className="bg-white/80 backdrop-blur-sm rounded-lg p-4 border border-purple-200/30">
-                         <div className="text-sm font-medium text-purple-700 mb-2">Title ({generatedTitle.length} chars)</div>
-                         <div className="text-slate-800 font-medium leading-tight">{generatedTitle}</div>
-                       </div>
-                     )}
-                     {generatedDescription && (
-                       <div className="bg-white/80 backdrop-blur-sm rounded-lg p-4 border border-cyan-200/30">
-                         <div className="text-sm font-medium text-cyan-700 mb-2">Description ({generatedDescription.length} chars)</div>
-                         <div className="text-slate-700 leading-relaxed">{generatedDescription}</div>
-                       </div>
-                     )}
-                   </div>
-                 </div>
-               </div>
-             )}
+              {/* SEO Metadata Preview */}
+              {(generatedTitle || generatedDescription) && (
+                <div className="bg-gradient-to-r from-slate-900/95 to-slate-800/95 backdrop-blur-sm border-b border-slate-700/50 p-6">
+                  <div className="max-w-4xl mx-auto">
+                    <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                      <Sparkles className="w-5 h-5 text-purple-400" />
+                      Generated SEO Metadata
+                    </h3>
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                      {generatedTitle && (
+                        <div className="bg-slate-800/50 backdrop-blur-sm rounded-lg p-4 border border-purple-500/20">
+                          <div className="text-sm font-medium text-purple-300 mb-2">Title ({generatedTitle.length} chars)</div>
+                          <div className="text-white font-medium leading-tight">{generatedTitle}</div>
+                        </div>
+                      )}
+                      {generatedDescription && (
+                        <div className="bg-slate-800/50 backdrop-blur-sm rounded-lg p-4 border border-cyan-500/20">
+                          <div className="text-sm font-medium text-cyan-300 mb-2">Description ({generatedDescription.length} chars)</div>
+                          <div className="text-slate-200 leading-relaxed">{generatedDescription}</div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
              <BlogPreview jsx={generatedJSX} />
            </div>
         </div>
