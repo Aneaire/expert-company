@@ -581,6 +581,24 @@ export default function GenerateBlogsPage() {
                       size="sm"
                       variant="ghost"
                       onClick={() => {
+                        const codeElement = document.querySelector('pre');
+                        if (codeElement) {
+                          const range = document.createRange();
+                          range.selectNodeContents(codeElement);
+                          const selection = window.getSelection();
+                          selection?.removeAllRanges();
+                          selection?.addRange(range);
+                        }
+                      }}
+                      className="text-slate-400 hover:text-white"
+                    >
+                      <Check className="w-4 h-4 mr-2" />
+                      Select All
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => {
                         navigator.clipboard.writeText(formatJSX(generatedJSX));
                         showToast("Formatted code copied to clipboard", "success");
                       }}
@@ -600,7 +618,7 @@ export default function GenerateBlogsPage() {
                   </div>
                 </div>
                 <div className="relative">
-                  <pre className="p-6 text-sm text-slate-300 font-mono overflow-x-auto max-h-[70vh] custom-scrollbar bg-slate-950 whitespace-pre-wrap">
+                  <pre className="p-6 text-sm text-slate-300 font-mono overflow-x-auto max-h-[70vh] custom-scrollbar bg-slate-950 whitespace-pre-wrap cursor-text">
                     {formatJSX(generatedJSX)}
                   </pre>
                 </div>
