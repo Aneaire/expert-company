@@ -36,7 +36,7 @@ export default function RootLayout({
           className={`${geistSans.variable} ${geistMono.variable} antialiased dark`}
         >
           <ThemeProvider
-            attribute="class"
+            attribute="data-theme"
             defaultTheme="dark"
             enableSystem={false}
             disableTransitionOnChange
