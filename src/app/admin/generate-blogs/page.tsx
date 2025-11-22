@@ -7,11 +7,12 @@ import { Input } from "@/components/ui/input";
 import {
   Loader2, Wand2, Eye, Save, X, Monitor, Tablet, Smartphone,
    Users, Sparkles, Image as ImageIcon, Upload, Trash2,
-     Check, Copy, Terminal, AlertCircle, Lightbulb
+     Check, Copy, Terminal, Lightbulb
 } from "lucide-react";
 import { BlogPreview } from "@/components/blog-preview";
 import { AuthorManager, Author } from "@/components/author-card";
 import { motion, AnimatePresence } from "framer-motion";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { useUser } from '@clerk/nextjs';
 import { useRouter } from 'next/navigation';
@@ -69,11 +70,7 @@ const QUICK_IDEAS = [
   "The Rise of Edge Computing"
 ];
 
-interface ToastState {
-  message: string;
-  type: 'success' | 'error' | 'info';
-  id: number;
-}
+
 
 export default function GenerateBlogsPage() {
   const { user, isLoaded } = useUser();
@@ -119,7 +116,7 @@ EXTRA PROMPT: [Add your specific improvement instructions here]
 
 Please return the complete improved JSX with the same structure.`;
   };
-  const [toasts, setToasts] = useState<ToastState[]>([]);
+
   const [previewKey, setPreviewKey] = useState(Date.now());
 
   // Simple JSX formatter for better readability
@@ -261,13 +258,20 @@ Please return the complete improved JSX with the same structure.`;
     return null;
   }
 
-  // Toast Helper
+  // Toast Helper using Sonner
   const showToast = (message: string, type: 'success' | 'error' | 'info' = 'info') => {
-    const id = Date.now();
-    setToasts(prev => [...prev, { message, type, id }]);
-    setTimeout(() => {
-      setToasts(prev => prev.filter(t => t.id !== id));
-    }, 3000);
+    switch (type) {
+      case 'success':
+        toast.success(message);
+        break;
+      case 'error':
+        toast.error(message);
+        break;
+      case 'info':
+      default:
+        toast.info(message);
+        break;
+    }
   };
 
 
@@ -743,30 +747,7 @@ EXTRA PROMPT: [Add your specific improvement instructions here]`}
         <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.6' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")` }} />
       </div>
 
-      {/* Toast Container */}
-      <div className="fixed top-6 right-6 z-[100] flex flex-col gap-2 pointer-events-none">
-        <AnimatePresence>
-          {toasts.map(toast => (
-            <motion.div
-              key={toast.id}
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 20 }}
-              className={cn(
-                "pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-xl border backdrop-blur-md min-w-[300px]",
-                toast.type === 'success' ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-200" :
-                toast.type === 'error' ? "bg-red-500/10 border-red-500/20 text-red-200" :
-                "bg-blue-500/10 border-blue-500/20 text-blue-200"
-              )}
-            >
-              {toast.type === 'success' ? <Check className="w-4 h-4" /> :
-               toast.type === 'error' ? <AlertCircle className="w-4 h-4" /> :
-               <AlertCircle className="w-4 h-4" />}
-              <span className="text-sm font-medium">{toast.message}</span>
-            </motion.div>
-          ))}
-        </AnimatePresence>
-      </div>
+
 
       <div className="relative z-10 container mx-auto py-10 px-4">
         <div className="max-w-5xl mx-auto">
