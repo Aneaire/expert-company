@@ -8,6 +8,7 @@ import { useState, useEffect, useMemo } from "react";
 import { Search, Calendar, User, Eye, Sparkles, Plus } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Header } from "@/components/header";
+import { useUser } from '@clerk/nextjs';
 
 interface BlogInfo {
   slug: string;
@@ -20,9 +21,12 @@ interface BlogInfo {
 }
 
 export default function BlogsPage() {
+  const { user } = useUser();
   const [blogs, setBlogs] = useState<BlogInfo[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(true);
+
+  const isAdmin = user?.publicMetadata?.role === 'admin';
 
   useEffect(() => {
     fetch('/api/blogs')
@@ -126,12 +130,14 @@ export default function BlogsPage() {
               />
             </div>
             <div className="flex gap-3">
-              <Button asChild className="bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-700 hover:to-cyan-700 text-white shadow-lg shadow-purple-500/20">
-                <Link href="/admin/generate-blogs">
-                  <Plus className="w-4 h-4 mr-2" />
-                  Create New Blog
-                </Link>
-              </Button>
+              {isAdmin && (
+                <Button asChild className="bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-700 hover:to-cyan-700 text-white shadow-lg shadow-purple-500/20">
+                  <Link href="/admin/generate-blogs">
+                    <Plus className="w-4 h-4 mr-2" />
+                    Create New Blog
+                  </Link>
+                </Button>
+              )}
             </div>
           </motion.div>
 

@@ -4,9 +4,11 @@ import { useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Menu, X } from 'lucide-react'
+import { Menu, X, User } from 'lucide-react'
+import { useUser, UserButton } from '@clerk/nextjs'
 
 export function Header() {
+  const { user, isLoaded } = useUser()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
 
   const toggleMenu = () => setIsMenuOpen(!isMenuOpen)
@@ -50,14 +52,35 @@ export function Header() {
             ))}
           </nav>
 
-          {/* Desktop CTA Button */}
-          <motion.button 
-            className="hidden md:block bg-gradient-to-r from-purple-600 to-cyan-600 text-white px-3 lg:px-6 py-2 lg:py-3 rounded-xl hover:from-purple-700 hover:to-cyan-700 transition-all duration-300 font-medium shadow-lg hover:shadow-purple-500/25 text-xs lg:text-base"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-          >
-            Start Project
-          </motion.button>
+          {/* Desktop Auth/User Button */}
+          <div className="hidden md:flex items-center gap-4">
+            {isLoaded && (
+              user ? (
+                <UserButton
+                  appearance={{
+                    elements: {
+                      avatarBox: 'w-10 h-10',
+                      userButtonPopoverCard: 'bg-slate-900 border-slate-700',
+                      userButtonPopoverText: 'text-white',
+                      userButtonPopoverActionButton: 'text-white hover:bg-slate-800',
+                      userButtonPopoverActionButtonText: 'text-white',
+                      userButtonPopoverFooter: 'border-slate-700'
+                    }
+                  }}
+                />
+              ) : (
+                <motion.button
+                  onClick={() => window.location.href = '/auth'}
+                  className="bg-gradient-to-r from-purple-600 to-cyan-600 text-white px-3 lg:px-6 py-2 lg:py-3 rounded-xl hover:from-purple-700 hover:to-cyan-700 transition-all duration-300 font-medium shadow-lg hover:shadow-purple-500/25 text-xs lg:text-base flex items-center gap-2"
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                >
+                  <User className="w-4 h-4" />
+                  Sign In
+                </motion.button>
+              )
+            )}
+          </div>
 
           {/* Mobile Menu Button */}
           <motion.button
@@ -99,21 +122,47 @@ export function Header() {
                     </Link>
                   </motion.div>
                 ))}
-                <motion.div
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.3, delay: 0.4 }}
-                  className="pt-4"
-                >
-                  <motion.button 
-                    className="w-full bg-gradient-to-r from-purple-600 to-cyan-600 text-white px-6 py-3 rounded-xl hover:from-purple-700 hover:to-cyan-700 transition-all duration-300 font-medium shadow-lg hover:shadow-purple-500/25"
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                    onClick={() => setIsMenuOpen(false)}
+                {isLoaded && (
+                  <motion.div
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.3, delay: 0.4 }}
+                    className="pt-4 border-t border-white/10 mt-4"
                   >
-                    Start Project
-                  </motion.button>
-                </motion.div>
+                    {user ? (
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <UserButton
+                            appearance={{
+                              elements: {
+                                avatarBox: 'w-8 h-8',
+                                userButtonPopoverCard: 'bg-slate-900 border-slate-700',
+                                userButtonPopoverText: 'text-white',
+                                userButtonPopoverActionButton: 'text-white hover:bg-slate-800',
+                                userButtonPopoverActionButtonText: 'text-white',
+                                userButtonPopoverFooter: 'border-slate-700'
+                              }
+                            }}
+                          />
+                          <span className="text-white text-sm">{user.firstName || 'User'}</span>
+                        </div>
+                      </div>
+                    ) : (
+                      <motion.button
+                        onClick={() => {
+                          setIsMenuOpen(false)
+                          window.location.href = '/auth'
+                        }}
+                        className="w-full bg-gradient-to-r from-purple-600 to-cyan-600 text-white px-6 py-3 rounded-xl hover:from-purple-700 hover:to-cyan-700 transition-all duration-300 font-medium shadow-lg hover:shadow-purple-500/25 flex items-center justify-center gap-2"
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.98 }}
+                      >
+                        <User className="w-4 h-4" />
+                        Sign In
+                      </motion.button>
+                    )}
+                  </motion.div>
+                )}
               </nav>
             </div>
           </motion.div>
