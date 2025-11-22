@@ -95,6 +95,32 @@ export default function GenerateBlogsPage() {
   const [showCode, setShowCode] = useState(false);
   const [toasts, setToasts] = useState<ToastState[]>([]);
 
+  // Data Fetching Functions - must be defined before useEffect calls
+  const loadAuthors = async () => {
+    try {
+      const response = await fetch('/api/authors');
+      if (response.ok) setAuthors(await response.json());
+    } catch {
+      showToast("Error loading authors", "error");
+    }
+  };
+
+  const loadImages = async () => {
+    try {
+      const response = await fetch('/api/images');
+      if (response.ok) {
+        const allImages = await response.json();
+        // Separate blog images from general images
+        const blogImg = allImages.filter((img: string) => img.includes('/blog/'));
+        const generalImg = allImages.filter((img: string) => !img.includes('/blog/'));
+        setImages(generalImg);
+        setBlogImages(blogImg);
+      }
+    } catch {
+      showToast('Error loading images', 'error');
+    }
+  };
+
   // Check admin access - must be before conditional returns
   useEffect(() => {
     if (isLoaded && (!user || user.publicMetadata?.role !== 'admin')) {
@@ -168,31 +194,7 @@ export default function GenerateBlogsPage() {
     }, 3000);
   };
 
-  // Data Fetching
-  const loadAuthors = async () => {
-    try {
-      const response = await fetch('/api/authors');
-      if (response.ok) setAuthors(await response.json());
-    } catch {
-      showToast("Error saving blog", "error");
-    }
-  };
 
-  const loadImages = async () => {
-    try {
-      const response = await fetch('/api/images');
-      if (response.ok) {
-        const allImages = await response.json();
-        // Separate blog images from general images
-        const blogImg = allImages.filter((img: string) => img.includes('/blog/'));
-        const generalImg = allImages.filter((img: string) => !img.includes('/blog/'));
-        setImages(generalImg);
-        setBlogImages(blogImg);
-      }
-    } catch {
-      showToast('Error loading images', 'error');
-    }
-  };
 
   // Image Handlers
   const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>, folder: 'general' | 'blog' = 'general') => {
