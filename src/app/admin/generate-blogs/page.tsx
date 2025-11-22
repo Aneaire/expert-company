@@ -488,7 +488,7 @@ Return ONLY the improved JSX content starting with <article> and ending with </a
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Failed to save");
       
-      showToast(`Blog saved: ${data.filename}`, "success");
+      showToast(`Blog saved: "${generatedTitle}"`, "success");
     } catch {
       showToast('Failed to upload image', 'error');
     }
