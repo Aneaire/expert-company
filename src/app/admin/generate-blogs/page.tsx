@@ -23,6 +23,8 @@ const CACHE_EXPIRY = 5 * 60 * 60 * 1000; // 5 hours
 interface CacheData {
   topic: string;
   jsx: string;
+  title?: string;
+  description?: string;
   timestamp: number;
 }
 
@@ -42,12 +44,14 @@ const getCachedData = (): CacheData | null => {
   }
 };
 
-const setCachedData = (topic: string, jsx: string) => {
+const setCachedData = (topic: string, jsx: string, title?: string, description?: string) => {
   if (typeof window === 'undefined') return;
   try {
     localStorage.setItem(CACHE_KEY, JSON.stringify({
       topic,
       jsx,
+      title,
+      description,
       timestamp: Date.now()
     }));
   } catch {
@@ -96,6 +100,7 @@ export default function GenerateBlogsPage() {
   const [dialogTab, setDialogTab] = useState<'blog' | 'general'>('blog');
   const [showCode, setShowCode] = useState(false);
   const [toasts, setToasts] = useState<ToastState[]>([]);
+  const [previewKey, setPreviewKey] = useState(Date.now());
 
   // Data Fetching Functions - must be defined before useEffect calls
   const loadAuthors = async () => {
@@ -136,6 +141,8 @@ export default function GenerateBlogsPage() {
     if (cached) {
       setTopic(cached.topic);
       setGeneratedJSX(cached.jsx);
+      if (cached.title) setGeneratedTitle(cached.title);
+      if (cached.description) setGeneratedDescription(cached.description);
     }
     loadAuthors();
     loadImages(); // Also load images for featured image dropdown
@@ -152,8 +159,10 @@ export default function GenerateBlogsPage() {
 
   // Auto-cache
   useEffect(() => {
-    if (generatedJSX && topic) setCachedData(topic, generatedJSX);
-  }, [generatedJSX, topic]);
+    if (generatedJSX && topic) {
+      setCachedData(topic, generatedJSX, generatedTitle, generatedDescription);
+    }
+  }, [generatedJSX, topic, generatedTitle, generatedDescription]);
 
   // Keyboard shortcuts
   useEffect(() => {
@@ -277,7 +286,15 @@ export default function GenerateBlogsPage() {
   };
 
   const handleEnhance = async () => {
-    if (!enhancePrompt.trim() || !generatedJSX) return;
+    if (!enhancePrompt.trim()) {
+      showToast("Please enter an enhancement prompt", "error");
+      return;
+    }
+
+    if (!generatedJSX) {
+      showToast("Please generate a blog first before enhancing", "error");
+      return;
+    }
 
     setIsEnhancing(true);
     try {
@@ -288,16 +305,37 @@ export default function GenerateBlogsPage() {
       });
 
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Failed to enhance");
+      console.log("Enhance API response:", { hasJSX: !!data.jsx, jsxLength: data.jsx?.length, error: data.error });
+
+      if (!response.ok) {
+        throw new Error(data.error || "Failed to enhance content");
+      }
+
+      if (!data.jsx) {
+        throw new Error("No enhanced content received");
+      }
+
+      console.log("Original JSX preview (first 200 chars):", generatedJSX.substring(0, 200));
+      console.log("Enhanced JSX preview (first 200 chars):", data.jsx.substring(0, 200));
 
       // Validate the enhanced JSX before setting it
       const validatedJSX = validateEnhancedJSX(data.jsx);
+      console.log("Validated JSX length:", validatedJSX.length, "Original response length:", data.jsx.length);
 
-      setGeneratedJSX(validatedJSX);
-      setEnhancePrompt("");
-      setShowEnhanceInput(false);
-      showToast("Content enhanced successfully!", "success");
+      // Check if the content actually changed
+      if (validatedJSX === generatedJSX) {
+        showToast("Content was not modified. Try a more specific enhancement request.", "info");
+      } else {
+        console.log("Updating JSX - Original length:", generatedJSX.length, "Enhanced length:", validatedJSX.length);
+        console.log("First 300 chars of enhanced content:", validatedJSX.substring(0, 300));
+        setGeneratedJSX(validatedJSX);
+        setPreviewKey(Date.now()); // Force preview re-render
+        setEnhancePrompt("");
+        setShowEnhanceInput(false);
+        showToast("Content enhanced successfully!", "success");
+      }
     } catch (error) {
+      console.error("Enhancement error:", error);
       showToast(error instanceof Error ? error.message : "Enhancement failed. Please try again.", "error");
     } finally {
       setIsEnhancing(false);
@@ -314,54 +352,29 @@ export default function GenerateBlogsPage() {
       validated = validated.replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '');
       validated = validated.replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '');
 
-      // Fix common JSX issues
-      validated = validated.replace(/\s+/g, ' ');
+      // Clean up extra whitespace but preserve JSX structure
+      validated = validated.replace(/[ \t]+/g, ' '); // Replace multiple spaces/tabs with single space
+      validated = validated.replace(/\n\s+/g, '\n'); // Clean up indentation
 
-      // Check for balanced tags (basic check)
-      const openTags = validated.match(/<[^\/][^>]*>/g) || [];
-      const closeTags = validated.match(/<\/[^>]+>/g) || [];
-
-      if (openTags.length !== closeTags.length) {
-        console.warn('Enhanced JSX validation: Potential unbalanced tags detected');
-        // Try to fix common issues
-        validated = validated
-          .replace(/<\/article>\s*<\/article>/g, '</article>') // Remove duplicate closing tags
-          .replace(/<article[^>]*>\s*<article/g, '<article') // Remove duplicate opening tags
-          .trim();
+      // Basic structure check - ensure we have article tags
+      if (!validated.includes('<article') || !validated.includes('</article>')) {
+        console.warn('Enhanced JSX validation: Missing article structure');
+        return generatedJSX; // Return original
       }
 
-      // Ensure the JSX doesn't contain function definitions or imports
-      if (validated.includes('function') || validated.includes('import') || validated.includes('export')) {
-        throw new Error('Enhanced content contains invalid JSX structure');
-      }
+      // Check for severely broken structure
+      const openBraces = (validated.match(/\{/g) || []).length;
+      const closeBraces = (validated.match(/\}/g) || []).length;
 
-      // Compare structure with original JSX (basic check)
-      const originalTagCount = (generatedJSX.match(/<[^\/][^>]*>/g) || []).length;
-      const enhancedTagCount = (validated.match(/<[^\/][^>]*>/g) || []).length;
-
-      if (Math.abs(originalTagCount - enhancedTagCount) > 5) {
-        console.warn('Enhanced JSX validation: Significant structure change detected');
-        // If the structure changed too much, return original with a note
-        return `${generatedJSX}
-
-        <!-- Enhancement Note -->
-        <div className="mt-8 p-4 bg-blue-500/10 border border-blue-500/30 rounded-lg">
-          <p className="text-blue-400 text-sm">Enhancement attempted but structure validation failed. Original content preserved.</p>
-          <p className="text-gray-400 text-xs mt-1">Try using a more specific enhancement prompt.</p>
-        </div>`;
+      if (Math.abs(openBraces - closeBraces) > 5) {
+        console.warn('Enhanced JSX validation: Significant JSX structure issues');
+        return generatedJSX; // Return original
       }
 
       return validated;
     } catch (error) {
       console.error('JSX validation error:', error);
-      // Return original JSX with error note
-      return `${generatedJSX}
-
-      <!-- Enhancement Error -->
-      <div className="mt-8 p-4 bg-red-500/10 border border-red-500/30 rounded-lg">
-        <p className="text-red-400 text-sm">Content enhancement failed due to formatting issues.</p>
-        <p className="text-gray-400 text-xs mt-1">Original content preserved. Try a different enhancement prompt.</p>
-      </div>`;
+      return generatedJSX; // Return original on error
     }
   };
 
@@ -393,7 +406,7 @@ export default function GenerateBlogsPage() {
   // Preview Modal
   if (previewMode && generatedJSX) {
     return (
-      <div className="fixed inset-0 bg-slate-950 z-50 flex flex-col animate-in fade-in duration-200">
+      <div key={previewKey} className="fixed inset-0 bg-slate-950 z-50 flex flex-col animate-in fade-in duration-200">
         <div className="bg-slate-900 border-b border-white/10 px-6 py-3 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-4">
             <h2 className="text-white font-semibold flex items-center gap-2">
@@ -431,9 +444,9 @@ export default function GenerateBlogsPage() {
 
         <div className="flex-1 overflow-auto bg-slate-950/50 p-8 relative">
           {/* Device Frame */}
-           <div
+            <div
              className={cn(
-               "mx-auto transition-all duration-300 bg-white shadow-2xl overflow-hidden origin-top",
+               "mx-auto transition-all duration-300 bg-black shadow-2xl overflow-hidden origin-top",
                previewSize === "mobile" ? "max-w-[375px] rounded-[30px] border-[8px] border-slate-800 min-h-[667px]" :
                previewSize === "tablet" ? "max-w-[768px] rounded-[20px] border-[8px] border-slate-800 min-h-[1024px]" :
                "max-w-7xl rounded-lg border border-slate-800 min-h-screen"
@@ -472,7 +485,7 @@ export default function GenerateBlogsPage() {
                   </div>
                 </div>
               )}
-             <BlogPreview jsx={generatedJSX} />
+             <BlogPreview key={previewKey} jsx={generatedJSX} />
            </div>
         </div>
 
