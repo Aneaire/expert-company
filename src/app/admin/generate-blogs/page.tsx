@@ -601,7 +601,7 @@ export default function GenerateBlogsPage() {
                         navigator.clipboard.writeText(editedCode);
                         showToast("Code copied to clipboard", "success");
                       }}
-                      className="text-slate-400 hover:text-white"
+                      className="text-slate-400 hover:text-slate-200"
                     >
                       <Copy className="w-4 h-4 mr-2" />
                       Copy
