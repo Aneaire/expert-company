@@ -97,6 +97,7 @@ export default function GenerateBlogsPage() {
   const [dialogTab, setDialogTab] = useState<'blog' | 'general'>('blog');
   const [showCodeModal, setShowCodeModal] = useState(false);
   const [editedCode, setEditedCode] = useState('');
+  const [extraPrompt, setExtraPrompt] = useState('');
 
   // Generate improvement prompt for external AI platforms
   const generateImprovementPrompt = () => {
@@ -106,13 +107,13 @@ ORIGINAL JSX CODE:
 ${editedCode}
 
 IMPROVEMENT REQUIREMENTS:
-- Maintain the exact same JSX structure and HTML tags
-- Keep all className attributes and styling unchanged
-- Preserve the article wrapper and all semantic structure
-- Only modify text content, examples, and descriptions
-- Ensure the component remains fully functional
+• Maintain the exact same JSX structure and HTML tags
+• Keep all className attributes and styling unchanged
+• Preserve the article wrapper and all semantic structure
+• Only modify text content, examples, and descriptions
+• Ensure the component remains fully functional
 
-EXTRA PROMPT: [Add your specific improvement instructions here]
+EXTRA PROMPT: ${extraPrompt || '[Add your specific improvement instructions here]'}
 
 Please return the complete improved JSX with the same structure.`;
   };
@@ -642,7 +643,7 @@ Please return the complete improved JSX with the same structure.`;
                 <div className="relative">
                   {/* Improvement Prompt Section */}
                   <div className="p-4 bg-slate-800/50 border-b border-slate-700/50">
-                    <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center justify-between mb-3">
                       <h4 className="text-sm font-medium text-cyan-400">AI Improvement Prompt</h4>
                       <Button
                         size="sm"
@@ -657,7 +658,9 @@ Please return the complete improved JSX with the same structure.`;
                         Copy Prompt
                       </Button>
                     </div>
-                    <div className="text-xs text-slate-400 bg-slate-900/50 p-3 rounded border border-slate-600/30 font-mono whitespace-pre-wrap max-h-32 overflow-y-auto custom-scrollbar">
+
+                    {/* Template Text */}
+                    <div className="text-xs text-slate-400 bg-slate-900/50 p-3 rounded border border-slate-600/30 font-mono whitespace-pre-wrap mb-3">
 {`Please improve this React JSX blog component based on the following requirements:
 
 ORIGINAL JSX CODE: [pasted below]
@@ -667,9 +670,18 @@ IMPROVEMENT REQUIREMENTS:
 • Keep all className attributes and styling unchanged
 • Preserve the article wrapper and all semantic structure
 • Only modify text content, examples, and descriptions
-• Ensure the component remains fully functional
+• Ensure the component remains fully functional`}
+                    </div>
 
-EXTRA PROMPT: [Add your specific improvement instructions here]`}
+                    {/* Extra Prompt Input */}
+                    <div className="space-y-2">
+                      <label className="text-xs font-medium text-slate-300">EXTRA PROMPT:</label>
+                      <textarea
+                        value={extraPrompt}
+                        onChange={(e) => setExtraPrompt(e.target.value)}
+                        placeholder="Add your specific improvement instructions here..."
+                        className="w-full h-20 text-xs text-slate-300 bg-slate-900/50 border border-slate-600/30 rounded px-3 py-2 font-mono resize-none focus:outline-none focus:border-cyan-500/50 placeholder:text-slate-500"
+                      />
                     </div>
                   </div>
 
@@ -677,7 +689,7 @@ EXTRA PROMPT: [Add your specific improvement instructions here]`}
                   <textarea
                     value={editedCode}
                     onChange={(e) => setEditedCode(e.target.value)}
-                    className="w-full h-[60vh] p-6 text-sm text-slate-300 font-mono bg-slate-950 border-0 resize-none focus:outline-none custom-scrollbar"
+                    className="w-full h-[50vh] p-6 text-sm text-slate-300 font-mono bg-slate-950 border-0 resize-none focus:outline-none custom-scrollbar"
                     spellCheck={false}
                   />
                 </div>
