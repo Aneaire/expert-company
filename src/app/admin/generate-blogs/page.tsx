@@ -441,25 +441,33 @@ export default function GenerateBlogsPage() {
            >
               {/* SEO Metadata Preview */}
               {(generatedTitle || generatedDescription) && (
-                <div className="bg-gradient-to-r from-slate-900/95 to-slate-800/95 backdrop-blur-sm border-b border-slate-700/50 p-6">
+                <div className="p-6">
                   <div className="max-w-4xl mx-auto">
-                    <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
-                      <Sparkles className="w-5 h-5 text-purple-400" />
-                      Generated SEO Metadata
-                    </h3>
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                      {generatedTitle && (
-                        <div className="bg-slate-800/50 backdrop-blur-sm rounded-lg p-4 border border-purple-500/20">
-                          <div className="text-sm font-medium text-purple-300 mb-2">Title ({generatedTitle.length} chars)</div>
-                          <div className="text-white font-medium leading-tight">{generatedTitle}</div>
-                        </div>
-                      )}
-                      {generatedDescription && (
-                        <div className="bg-slate-800/50 backdrop-blur-sm rounded-lg p-4 border border-cyan-500/20">
-                          <div className="text-sm font-medium text-cyan-300 mb-2">Description ({generatedDescription.length} chars)</div>
-                          <div className="text-slate-200 leading-relaxed">{generatedDescription}</div>
-                        </div>
-                      )}
+                    <div className="bg-gradient-to-r from-slate-900/95 to-slate-800/95 backdrop-blur-sm rounded-xl border border-slate-700/50 shadow-2xl p-6 mb-6">
+                      <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                        <Sparkles className="w-5 h-5 text-purple-400" />
+                        Generated SEO Metadata
+                      </h3>
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        {generatedTitle && (
+                          <div className="bg-slate-800/60 backdrop-blur-sm rounded-lg p-4 border border-purple-500/30 shadow-lg">
+                            <div className="text-sm font-medium text-purple-300 mb-2 flex items-center gap-2">
+                              <div className="w-2 h-2 bg-purple-400 rounded-full"></div>
+                              Title ({generatedTitle.length} chars)
+                            </div>
+                            <div className="text-white font-medium leading-tight text-lg">{generatedTitle}</div>
+                          </div>
+                        )}
+                        {generatedDescription && (
+                          <div className="bg-slate-800/60 backdrop-blur-sm rounded-lg p-4 border border-cyan-500/30 shadow-lg">
+                            <div className="text-sm font-medium text-cyan-300 mb-2 flex items-center gap-2">
+                              <div className="w-2 h-2 bg-cyan-400 rounded-full"></div>
+                              Description ({generatedDescription.length} chars)
+                            </div>
+                            <div className="text-slate-200 leading-relaxed">{generatedDescription}</div>
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </div>
