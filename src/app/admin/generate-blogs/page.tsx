@@ -106,8 +106,15 @@ export default function GenerateBlogsPage() {
 ORIGINAL JSX CODE:
 ${editedCode}
 
+CRITICAL OUTPUT REQUIREMENTS:
+• DO NOT include any React imports (import statements)
+• DO NOT create function components or export statements
+• DO NOT wrap in React component syntax
+• Start directly with the <article> tag
+• Return ONLY the inner JSX content that replaces the original code
+• Maintain identical HTML structure and className attributes
+
 IMPROVEMENT REQUIREMENTS:
-• Maintain the exact same JSX structure and HTML tags
 • Keep all className attributes and styling unchanged
 • Preserve the article wrapper and all semantic structure
 • Only modify text content, examples, and descriptions
@@ -115,7 +122,7 @@ IMPROVEMENT REQUIREMENTS:
 
 EXTRA PROMPT: ${extraPrompt || '[Add your specific improvement instructions here]'}
 
-Please return the complete improved JSX with the same structure.`;
+Return ONLY the improved JSX content starting with <article> and ending with </article>. No imports, no functions, no exports.`;
   };
 
   const [previewKey, setPreviewKey] = useState(Date.now());
@@ -665,8 +672,15 @@ Please return the complete improved JSX with the same structure.`;
 
 ORIGINAL JSX CODE: [pasted below]
 
+CRITICAL OUTPUT REQUIREMENTS:
+• DO NOT include any React imports (import statements)
+• DO NOT create function components or export statements
+• DO NOT wrap in React component syntax
+• Start directly with the <article> tag
+• Return ONLY the inner JSX content that replaces the original code
+• Maintain identical HTML structure and className attributes
+
 IMPROVEMENT REQUIREMENTS:
-• Maintain the exact same JSX structure and HTML tags
 • Keep all className attributes and styling unchanged
 • Preserve the article wrapper and all semantic structure
 • Only modify text content, examples, and descriptions
