@@ -8,6 +8,7 @@ import Link from "next/link"
 import { ArrowRight, TrendingUp, Users, Globe, Search, ShoppingCart, Code, Zap } from "lucide-react"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
+import { AnimatedCounter } from "@/components/animated-counter"
 
 const services = [
   {
@@ -149,19 +150,19 @@ export default function ServicesPage() {
             transition={{ duration: 0.6, delay: 0.3 }}
           >
             <div className="text-center p-4 sm:p-6 lg:p-8 bg-slate-800/30 backdrop-blur-sm rounded-2xl border border-white/10">
-              <div className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-2">147+</div>
+              <AnimatedCounter end={147} suffix="+" className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-2" />
               <div className="text-xs sm:text-sm lg:text-base text-gray-400">Businesses Transformed</div>
             </div>
             <div className="text-center p-4 sm:p-6 lg:p-8 bg-slate-800/30 backdrop-blur-sm rounded-2xl border border-white/10">
-              <div className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-2">$220M+</div>
+              <AnimatedCounter end={220} prefix="$" suffix="M+" className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-2" />
               <div className="text-xs sm:text-sm lg:text-base text-gray-400">Ad Spend Managed</div>
             </div>
             <div className="text-center p-4 sm:p-6 lg:p-8 bg-slate-800/30 backdrop-blur-sm rounded-2xl border border-white/10">
-              <div className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-2">3,201</div>
+              <AnimatedCounter end={3201} className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-2" />
               <div className="text-xs sm:text-sm lg:text-base text-gray-400">Employees Deployed</div>
             </div>
             <div className="text-center p-4 sm:p-6 lg:p-8 bg-slate-800/30 backdrop-blur-sm rounded-2xl border border-white/10">
-              <div className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-2">19+</div>
+              <AnimatedCounter end={19} suffix="+" className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-2" />
               <div className="text-xs sm:text-sm lg:text-base text-gray-400">Countries Served</div>
             </div>
           </motion.div>

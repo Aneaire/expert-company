@@ -47,7 +47,7 @@ export function Statistics() {
           </div>
           <div className="text-center p-4 sm:p-6 lg:p-8 xl:p-10 2xl:p-12 bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10">
             <div className="text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-bold text-white mb-2">
-              <span className="bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">$220M+</span>
+              <AnimatedCounter end={220} prefix="$" suffix="M+" gradient={true} />
             </div>
             <div className="text-xs sm:text-sm lg:text-base text-gray-400">Ad Spend Managed</div>
           </div>
@@ -59,7 +59,7 @@ export function Statistics() {
           </div>
           <div className="text-center p-4 sm:p-6 lg:p-8 xl:p-10 2xl:p-12 bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10">
             <div className="text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-bold text-white mb-2">
-              <span className="bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">19+</span>
+              <AnimatedCounter end={19} suffix="+" gradient={true} />
             </div>
             <div className="text-xs sm:text-sm lg:text-base text-gray-400">Countries Served</div>
           </div>

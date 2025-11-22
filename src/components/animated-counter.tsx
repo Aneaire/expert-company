@@ -1,6 +1,7 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
+import { useInView } from "framer-motion"
 import { cn } from "@/lib/utils"
 
 interface AnimatedCounterProps {
@@ -12,28 +13,32 @@ interface AnimatedCounterProps {
   gradient?: boolean
 }
 
-export function AnimatedCounter({ 
-  end, 
-  duration = 2000, 
-  prefix = "", 
-  suffix = "", 
+export function AnimatedCounter({
+  end,
+  duration = 2000,
+  prefix = "",
+  suffix = "",
   className,
   gradient = false
 }: AnimatedCounterProps) {
   const [count, setCount] = useState(0)
+  const ref = useRef<HTMLDivElement>(null)
+  const isInView = useInView(ref, { once: true, amount: 0.3 })
 
   useEffect(() => {
+    if (!isInView) return
+
     let startTime: number
     let animationFrame: number
 
     const animate = (currentTime: number) => {
       if (!startTime) startTime = currentTime
       const progress = Math.min((currentTime - startTime) / duration, 1)
-      
+
       // Easing function for smooth animation
       const easeOutQuart = 1 - Math.pow(1 - progress, 4)
       const currentCount = Math.floor(easeOutQuart * end)
-      
+
       setCount(currentCount)
 
       if (progress < 1) {
@@ -48,12 +53,13 @@ export function AnimatedCounter({
         cancelAnimationFrame(animationFrame)
       }
     }
-  }, [end, duration])
+  }, [end, duration, isInView])
 
   return (
-    <div 
+    <div
+      ref={ref}
       className={cn(
-        "font-bold", 
+        "font-bold",
         gradient && "bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent",
         className
       )}

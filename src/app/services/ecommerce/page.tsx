@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { motion } from "framer-motion"
 import { CheckCircle, ShoppingCart, TrendingUp, Globe, Package, BarChart } from "lucide-react"
 import Link from "next/link"
+import { AnimatedCounter } from "@/components/animated-counter"
 
 const ecommerceStats = [
   { value: "120", label: "Ecommerce Brands", icon: ShoppingCart },
@@ -159,15 +160,21 @@ export default function EcommerceSolutions() {
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.5, ease: "easeOut", delay: 0.1 }}
             >
-              {ecommerceStats.map((stat, index) => (
-                <div key={index} className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 xl:p-8 border border-white/10">
-                  <stat.icon className="w-8 h-8 text-emerald-400 mb-4" />
-                  <div className="text-3xl xl:text-4xl font-bold text-white mb-2">
-                    <span className="bg-gradient-to-r from-emerald-400 to-pink-400 bg-clip-text text-transparent">{stat.value}</span>
-                  </div>
-                  <div className="text-sm xl:text-base text-gray-400">{stat.label}</div>
-                </div>
-              ))}
+               {ecommerceStats.map((stat, index) => (
+                 <div key={index} className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 xl:p-8 border border-white/10">
+                   <stat.icon className="w-8 h-8 text-emerald-400 mb-4" />
+                   <div className="text-3xl xl:text-4xl font-bold text-white mb-2">
+                     {stat.value === "120" ? (
+                       <AnimatedCounter end={120} gradient={true} />
+                     ) : stat.value === "19+" ? (
+                       <AnimatedCounter end={19} suffix="+" gradient={true} />
+                     ) : (
+                       <span className="bg-gradient-to-r from-emerald-400 to-pink-400 bg-clip-text text-transparent">{stat.value}</span>
+                     )}
+                   </div>
+                   <div className="text-sm xl:text-base text-gray-400">{stat.label}</div>
+                 </div>
+               ))}
             </motion.div>
           </div>
         </div>

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { motion } from "framer-motion"
 import { CheckCircle, TrendingUp, Globe, BarChart, Target, DollarSign } from "lucide-react"
 import Link from "next/link"
+import { AnimatedCounter } from "@/components/animated-counter"
 
 const marketingStats = [
   { value: "$220M+", label: "Ad Spend Managed", icon: DollarSign },
@@ -140,15 +141,21 @@ export default function DigitalMarketing() {
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.5, ease: "easeOut", delay: 0.1 }}
             >
-              {marketingStats.map((stat, index) => (
-                <div key={index} className="bg-white/5 backdrop-blur-sm rounded-xl sm:rounded-2xl p-6 sm:p-8 lg:p-10 border border-white/10 hover:bg-white/10 transition-colors">
-                  <stat.icon className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 text-purple-400 mb-4 sm:mb-6" />
-                  <div className="text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-bold text-white mb-3">
-                    <span className="bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">{stat.value}</span>
-                  </div>
-                  <div className="text-sm sm:text-base lg:text-lg text-gray-400">{stat.label}</div>
-                </div>
-              ))}
+               {marketingStats.map((stat, index) => (
+                 <div key={index} className="bg-white/5 backdrop-blur-sm rounded-xl sm:rounded-2xl p-6 sm:p-8 lg:p-10 border border-white/10 hover:bg-white/10 transition-colors">
+                   <stat.icon className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 text-purple-400 mb-4 sm:mb-6" />
+                   <div className="text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-bold text-white mb-3">
+                     {stat.value === "500+" ? (
+                       <AnimatedCounter end={500} suffix="+" gradient={true} />
+                     ) : stat.value === "19+" ? (
+                       <AnimatedCounter end={19} suffix="+" gradient={true} />
+                     ) : (
+                       <span className="bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">{stat.value}</span>
+                     )}
+                   </div>
+                   <div className="text-sm sm:text-base lg:text-lg text-gray-400">{stat.label}</div>
+                 </div>
+               ))}
             </motion.div>
           </div>
         </div>

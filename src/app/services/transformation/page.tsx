@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { motion } from "framer-motion"
 import { CheckCircle, Clock, Zap, Globe, TrendingUp } from "lucide-react"
 import Link from "next/link"
+import { AnimatedCounter } from "@/components/animated-counter"
 
 const transformationStats = [
   { value: "147+", label: "Businesses Transformed", icon: TrendingUp },
@@ -147,15 +148,23 @@ export default function BusinessTransformation() {
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.5, ease: "easeOut", delay: 0.1 }}
             >
-              {transformationStats.map((stat, index) => (
-                <div key={index} className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 xl:p-8 border border-white/10">
-                  <stat.icon className="w-8 h-8 text-purple-400 mb-4" />
-                  <div className="text-3xl xl:text-4xl font-bold text-white mb-2">
-                    <span className="bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent">{stat.value}</span>
-                  </div>
-                  <div className="text-sm xl:text-base text-gray-400">{stat.label}</div>
-                </div>
-              ))}
+               {transformationStats.map((stat, index) => (
+                 <div key={index} className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 xl:p-8 border border-white/10">
+                   <stat.icon className="w-8 h-8 text-purple-400 mb-4" />
+                   <div className="text-3xl xl:text-4xl font-bold text-white mb-2">
+                     {stat.value === "147+" ? (
+                       <AnimatedCounter end={147} suffix="+" gradient={true} />
+                     ) : stat.value === "1,000+" ? (
+                       <AnimatedCounter end={1000} suffix="+" gradient={true} />
+                     ) : stat.value === "19+" ? (
+                       <AnimatedCounter end={19} suffix="+" gradient={true} />
+                     ) : (
+                       <span className="bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent">{stat.value}</span>
+                     )}
+                   </div>
+                   <div className="text-sm xl:text-base text-gray-400">{stat.label}</div>
+                 </div>
+               ))}
             </motion.div>
           </div>
         </div>
