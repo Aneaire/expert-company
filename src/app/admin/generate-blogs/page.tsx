@@ -78,6 +78,8 @@ export default function GenerateBlogsPage() {
   // ALL hooks must be called at the top level, before any conditional returns
   const [topic, setTopic] = useState("");
   const [generatedJSX, setGeneratedJSX] = useState("");
+  const [generatedTitle, setGeneratedTitle] = useState("");
+  const [generatedDescription, setGeneratedDescription] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
   const [previewMode, setPreviewMode] = useState(false);
   const [previewSize, setPreviewSize] = useState<"desktop" | "tablet" | "mobile">("desktop");
@@ -262,8 +264,10 @@ export default function GenerateBlogsPage() {
 
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Failed to generate");
-      
+
       setGeneratedJSX(data.jsx);
+      setGeneratedTitle(data.title || topic);
+      setGeneratedDescription(data.description || `AI-generated blog post about ${topic}`);
       showToast("Blog generated successfully!", "success");
     } catch (error) {
       showToast(error instanceof Error ? error.message : "Unknown error", "error");
@@ -367,7 +371,14 @@ export default function GenerateBlogsPage() {
       const response = await fetch("/api/save-blog", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ jsx: generatedJSX, topic, author: selectedAuthor, image: selectedImage }),
+        body: JSON.stringify({
+          jsx: generatedJSX,
+          title: generatedTitle,
+          description: generatedDescription,
+          topic,
+          author: selectedAuthor,
+          image: selectedImage
+        }),
       });
 
       const data = await response.json();
@@ -420,16 +431,41 @@ export default function GenerateBlogsPage() {
 
         <div className="flex-1 overflow-auto bg-slate-950/50 p-8 relative">
           {/* Device Frame */}
-          <div 
-            className={cn(
-              "mx-auto transition-all duration-300 bg-white shadow-2xl overflow-hidden origin-top",
-              previewSize === "mobile" ? "max-w-[375px] rounded-[30px] border-[8px] border-slate-800 min-h-[667px]" : 
-              previewSize === "tablet" ? "max-w-[768px] rounded-[20px] border-[8px] border-slate-800 min-h-[1024px]" : 
-              "max-w-7xl rounded-lg border border-slate-800 min-h-screen"
-            )}
-          >
-            <BlogPreview jsx={generatedJSX} />
-          </div>
+           <div
+             className={cn(
+               "mx-auto transition-all duration-300 bg-white shadow-2xl overflow-hidden origin-top",
+               previewSize === "mobile" ? "max-w-[375px] rounded-[30px] border-[8px] border-slate-800 min-h-[667px]" :
+               previewSize === "tablet" ? "max-w-[768px] rounded-[20px] border-[8px] border-slate-800 min-h-[1024px]" :
+               "max-w-7xl rounded-lg border border-slate-800 min-h-screen"
+             )}
+           >
+             {/* SEO Metadata Preview */}
+             {(generatedTitle || generatedDescription) && (
+               <div className="bg-gradient-to-r from-purple-50 to-cyan-50 border-b border-purple-200/50 p-6">
+                 <div className="max-w-4xl mx-auto">
+                   <h3 className="text-lg font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                     <Sparkles className="w-5 h-5 text-purple-600" />
+                     Generated SEO Metadata
+                   </h3>
+                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                     {generatedTitle && (
+                       <div className="bg-white/80 backdrop-blur-sm rounded-lg p-4 border border-purple-200/30">
+                         <div className="text-sm font-medium text-purple-700 mb-2">Title ({generatedTitle.length} chars)</div>
+                         <div className="text-slate-800 font-medium leading-tight">{generatedTitle}</div>
+                       </div>
+                     )}
+                     {generatedDescription && (
+                       <div className="bg-white/80 backdrop-blur-sm rounded-lg p-4 border border-cyan-200/30">
+                         <div className="text-sm font-medium text-cyan-700 mb-2">Description ({generatedDescription.length} chars)</div>
+                         <div className="text-slate-700 leading-relaxed">{generatedDescription}</div>
+                       </div>
+                     )}
+                   </div>
+                 </div>
+               </div>
+             )}
+             <BlogPreview jsx={generatedJSX} />
+           </div>
         </div>
 
         {/* Floating Enhance Button */}

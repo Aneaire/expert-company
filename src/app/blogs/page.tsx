@@ -141,28 +141,7 @@ export default function BlogsPage() {
             </div>
           </motion.div>
 
-          {/* Stats */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4 }}
-            className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12"
-          >
-             <div className="bg-slate-900/50 backdrop-blur-sm rounded-xl p-6 border border-white/10 text-center">
-               <div className="text-3xl font-bold text-white mb-2">{blogs.length}</div>
-               <div className="text-slate-400">Total Blogs</div>
-             </div>
-             <div className="bg-slate-900/50 backdrop-blur-sm rounded-xl p-6 border border-white/10 text-center">
-               <div className="text-3xl font-bold text-white mb-2">
-                 {blogs.reduce((acc, blog) => acc + (blog.readingTime || 0), 0)}
-               </div>
-               <div className="text-slate-400">Total Reading Time</div>
-             </div>
-            <div className="bg-slate-900/50 backdrop-blur-sm rounded-xl p-6 border border-white/10 text-center">
-              <div className="text-3xl font-bold text-white mb-2">AI</div>
-              <div className="text-slate-400">Powered Content</div>
-            </div>
-          </motion.div>
+
 
           {/* Blog Grid */}
           <AnimatePresence mode="wait">
@@ -207,9 +186,8 @@ export default function BlogsPage() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.1 }}
                   >
-                    <Card className="bg-slate-900/50 backdrop-blur-sm border-white/10 hover:border-purple-500/30 transition-all duration-300 group h-full overflow-hidden">
-                      <div className="h-1 w-full bg-gradient-to-r from-purple-500 via-cyan-500 to-purple-500 opacity-60" />
-                      <CardHeader className="pb-4">
+                     <Card className="bg-slate-900/50 backdrop-blur-sm border-white/10 hover:border-purple-500/30 transition-all duration-300 group h-full overflow-hidden flex flex-col">
+                       <CardHeader className="pb-4 flex-1">
                         <div className="flex items-start justify-between mb-3">
                            <div className="flex items-center text-xs text-slate-500 bg-slate-800/50 px-2 py-1 rounded-full">
                              <Calendar className="w-3 h-3 mr-1" />
@@ -221,19 +199,16 @@ export default function BlogsPage() {
                                {formatReadingTime(blog.readingTime)}
                              </div>
                            )}
-                          <div className="flex items-center text-xs text-cyan-400 bg-cyan-500/10 px-2 py-1 rounded-full">
-                            <Sparkles className="w-3 h-3 mr-1" />
-                            AI Generated
-                          </div>
+
                         </div>
-                        <CardTitle className="text-xl text-white group-hover:text-purple-300 transition-colors line-clamp-2 leading-tight">
-                          {blog.title}
-                        </CardTitle>
-                        <CardDescription className="text-slate-400 line-clamp-2">
-                          {blog.description}
-                        </CardDescription>
+                         <CardTitle className="text-xl text-white group-hover:text-purple-300 transition-colors line-clamp-3 leading-tight mb-3">
+                           {blog.title}
+                         </CardTitle>
+                         <CardDescription className="text-slate-400 line-clamp-3 leading-relaxed">
+                           {blog.description}
+                         </CardDescription>
                       </CardHeader>
-                      <CardContent className="pt-0">
+                       <CardContent className="pt-0 mt-auto">
                          <div className="flex items-center justify-between mb-4">
                            {blog.author && (
                              <div className="flex items-center text-sm text-slate-500">

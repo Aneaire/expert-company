@@ -25,17 +25,17 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { jsx, topic, author, image } = await request.json();
+    const { jsx, title, description, author, image } = await request.json();
 
-    if (!jsx || !topic) {
+    if (!jsx || !title) {
       return NextResponse.json(
-        { error: "JSX content and topic are required" },
+        { error: "JSX content and title are required" },
         { status: 400 }
       );
     }
 
-    // Generate a unique slug based on the topic
-    let baseSlug = topic
+    // Generate a unique slug based on the title
+    const baseSlug = title
       .toLowerCase()
       .replace(/[^a-z0-9\s-]/g, "")
       .replace(/\s+/g, "-")
@@ -126,8 +126,8 @@ export async function POST(request: NextRequest) {
       args: [
         uuidv4(),
         slug,
-        topic,
-        `AI-generated blog post about ${topic}`,
+        title,
+        description || `AI-generated blog post about ${title}`,
         validatedJSX,
         author?.id || null,
         image || null,

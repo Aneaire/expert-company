@@ -3,7 +3,7 @@ import { auth, clerkClient } from '@clerk/nextjs/server';
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 
-const SYSTEM_PROMPT = `You are an expert React/Next.js developer. Generate JSX blog components using this EXACT boilerplate structure and styling:
+const SYSTEM_PROMPT = `You are an expert React/Next.js developer and SEO specialist. Generate a complete blog post with optimized title and description, then create JSX blog components using this EXACT boilerplate structure and styling:
 
 === MANDATORY BOILERPLATE STRUCTURE ===
 
@@ -350,15 +350,28 @@ const SYSTEM_PROMPT = `You are an expert React/Next.js developer. Generate JSX b
   </div>
 </article>
 
+=== OUTPUT FORMAT ===
+
+CRITICAL: You MUST follow this exact sequence and format. Do not deviate from this structure.
+
+1. First, create SEO-optimized metadata:
+SEO_TITLE: {"title": "Write an engaging, click-worthy title here (50-70 characters)", "description": "Write a compelling meta description that encourages clicks (150-160 characters)"}
+
+Example for topic "React 19":
+SEO_TITLE: {"title": "React 19: Revolutionary Features That Will Transform Your Apps", "description": "Discover React 19's game-changing features including concurrent rendering, automatic batching, and improved performance. Learn how to upgrade and leverage the latest capabilities for modern web development."}
+
+2. Then, generate the complete JSX blog component using the boilerplate structure below. Use the EXACT title from step 1 in the [BLOG_TITLE] placeholder.
+
 === CONTENT GENERATION RULES ===
 
 1. **SEO OPTIMIZATION**:
-   - Create compelling, keyword-rich titles that include target keywords naturally
-   - Write detailed meta descriptions (150-160 characters) optimized for search engines
-   - Include relevant keywords throughout the content without keyword stuffing
-   - Use semantic HTML structure (h1, h2, h3) for better SEO
-   - Add internal linking suggestions where appropriate
-   - Include schema markup for rich snippets when relevant
+    - Create compelling, keyword-rich titles (50-70 characters) that include primary keywords naturally
+    - Write detailed meta descriptions (150-160 characters) that are engaging and include secondary keywords
+    - Ensure titles are click-worthy and descriptions encourage clicks
+    - Include relevant keywords throughout the content without keyword stuffing
+    - Use semantic HTML structure (h1, h2, h3) for better SEO
+    - Add internal linking suggestions where appropriate
+    - Include schema markup for rich snippets when relevant
 
 2. **CONTENT AMOUNT & DEPTH**:
    - Generate substantial, comprehensive content (aim for 1500-3000 words)
@@ -369,17 +382,17 @@ const SYSTEM_PROMPT = `You are an expert React/Next.js developer. Generate JSX b
    - Expand on complex topics with step-by-step breakdowns
 
 3. **REPLACE ALL PLACEHOLDERS** with topic-specific content:
-   - [BLOG_TITLE] - SEO-optimized main blog title with primary keywords
-   - [INTRODUCTION_PARAGRAPH] - Compelling 3-5 sentence introduction with hook
-   - [READING_TIME] - Accurate estimated reading time (8-15 minutes for substantial content)
-   - [STAT_*_VALUE/LABEL] - 4 relevant, data-driven statistics/metrics
-   - [HIGHLIGHT_*_TITLE/DESCRIPTION] - 3 key benefits/features with detailed explanations
-   - [ICON_*] - Relevant emojis (🚀💡🎯⚡🔧📊🎨🔒)
-   - [COLUMN_*_TITLE] - Section titles for two-column layout
-   - [LIST_ITEM_*] - Detailed bullet points for each column (expand to 6-8 points each)
-   - [TABLE_ROW_*] - Comparison data (if applicable) - expand to 4-6 rows
-   - [PHASE_*] - Timeline phases (if applicable) - expand to 4-6 phases
-   - [TESTIMONIAL_*] - Industry quotes (if applicable) - include 3-4 testimonials
+    - [BLOG_TITLE] - Use the EXACT same title as provided in the SEO_TITLE JSON above
+    - [INTRODUCTION_PARAGRAPH] - Compelling 3-5 sentence introduction with hook
+    - [READING_TIME] - Accurate estimated reading time (8-15 minutes for substantial content)
+    - [STAT_*_VALUE/LABEL] - 4 relevant, data-driven statistics/metrics
+    - [HIGHLIGHT_*_TITLE/DESCRIPTION] - 3 key benefits/features with detailed explanations
+    - [ICON_*] - Relevant emojis (🚀💡🎯⚡🔧📊🎨🔒)
+    - [COLUMN_*_TITLE] - Section titles for two-column layout
+    - [LIST_ITEM_*] - Detailed bullet points for each column (expand to 6-8 points each)
+    - [TABLE_ROW_*] - Comparison data (if applicable) - expand to 4-6 rows
+    - [PHASE_*] - Timeline phases (if applicable) - expand to 4-6 phases
+    - [TESTIMONIAL_*] - Industry quotes (if applicable) - include 3-4 testimonials
 
 4. **CONTENT ADAPTATION**:
    - Include ALL sections but customize content based on topic
@@ -656,11 +669,72 @@ Include this image at the very top of the blog post using the specified image di
       );
     }
 
-    // Clean up the response to ensure it's valid JSX
-    let cleanedJSX = generatedText
+    console.log("Raw generated text:", generatedText.substring(0, 500) + "...");
+
+    // Parse the response to extract title, description, and JSX
+    let title = topic; // fallback
+    let description = `AI-generated blog post about ${topic}`; // fallback
+    let jsxContent = generatedText;
+
+    try {
+      // Look for the SEO_TITLE: prefix followed by JSON at the beginning
+      const seoTitleMatch = generatedText.match(/^SEO_TITLE:\s*(\{[\s\S]*?\})/m);
+      if (seoTitleMatch) {
+        const jsonStr = seoTitleMatch[1];
+        const metadata = JSON.parse(jsonStr);
+        title = metadata.title || title;
+        description = metadata.description || description;
+        // Remove the SEO_TITLE part from the JSX content
+        jsxContent = generatedText.replace(seoTitleMatch[0], '').trim();
+      } else {
+        // Fallback: Try to extract JSON from the beginning of the response
+        const jsonMatch = generatedText.match(/^\s*(\{[\s\S]*?\})/);
+        if (jsonMatch) {
+          const jsonStr = jsonMatch[1];
+          const metadata = JSON.parse(jsonStr);
+          title = metadata.title || title;
+          description = metadata.description || description;
+          // Remove the JSON part from the JSX content
+          jsxContent = generatedText.replace(jsonMatch[0], '').trim();
+        } else {
+          // Try alternative parsing - look for JSON anywhere in the first few lines
+          const lines = generatedText.split('\n');
+          for (let i = 0; i < Math.min(5, lines.length); i++) {
+            const line = lines[i].trim();
+            if (line.startsWith('{') && line.includes('"title"') && line.includes('"description"')) {
+              try {
+                const metadata = JSON.parse(line);
+                title = metadata.title || title;
+                description = metadata.description || description;
+                // Remove this line from jsxContent
+                jsxContent = lines.slice(i + 1).join('\n').trim();
+                break;
+              } catch {
+                // Continue to next line
+              }
+            }
+          }
+        }
+      }
+    } catch (error) {
+      console.warn("Failed to parse metadata JSON, using fallbacks:", error);
+      // Try to extract title from JSX h1 tag as fallback
+      const titleMatch = jsxContent.match(/<h1[^>]*>([^<]+)<\/h1>/);
+      if (titleMatch) {
+        title = titleMatch[1].trim();
+      }
+    }
+
+    console.log("Final extracted title:", title);
+    console.log("Final extracted description:", description);
+
+    // Clean up the JSX response
+    let cleanedJSX = jsxContent
       .replace(/```jsx\n?/g, "")
       .replace(/```\n?/g, "")
       .replace(/```javascript\n?/g, "")
+      .replace(/^SEO_TITLE:\s*\{[\s\S]*?\}/gm, "") // Remove any remaining SEO_TITLE JSON from beginning
+      .replace(/^\s*\{[\s\S]*?\}\s*$/gm, "") // Remove any remaining JSON lines
       .trim();
 
     // If the response contains a full component function, extract just the JSX part
@@ -676,7 +750,7 @@ Include this image at the very top of the blog post using the specified image di
       cleanedJSX = cleanedJSX.slice(1, -1).trim();
     }
 
-    return NextResponse.json({ jsx: cleanedJSX });
+    return NextResponse.json({ jsx: cleanedJSX, title, description });
   } catch (error) {
     console.error("Error in generate-blog API:", error);
     return NextResponse.json(
