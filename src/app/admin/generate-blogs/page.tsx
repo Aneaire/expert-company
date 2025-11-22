@@ -100,6 +100,25 @@ export default function GenerateBlogsPage() {
   const [dialogTab, setDialogTab] = useState<'blog' | 'general'>('blog');
   const [showCodeModal, setShowCodeModal] = useState(false);
   const [editedCode, setEditedCode] = useState('');
+
+  // Generate improvement prompt for external AI platforms
+  const generateImprovementPrompt = () => {
+    return `Please improve this React JSX blog component based on the following requirements:
+
+ORIGINAL JSX CODE:
+${editedCode}
+
+IMPROVEMENT REQUIREMENTS:
+- Maintain the exact same JSX structure and HTML tags
+- Keep all className attributes and styling unchanged
+- Preserve the article wrapper and all semantic structure
+- Only modify text content, examples, and descriptions
+- Ensure the component remains fully functional
+
+EXTRA PROMPT: [Add your specific improvement instructions here]
+
+Please return the complete improved JSX with the same structure.`;
+  };
   const [toasts, setToasts] = useState<ToastState[]>([]);
   const [previewKey, setPreviewKey] = useState(Date.now());
 
@@ -617,10 +636,44 @@ export default function GenerateBlogsPage() {
                   </div>
                 </div>
                 <div className="relative">
+                  {/* Improvement Prompt Section */}
+                  <div className="p-4 bg-slate-800/50 border-b border-slate-700/50">
+                    <div className="flex items-center justify-between mb-2">
+                      <h4 className="text-sm font-medium text-cyan-400">AI Improvement Prompt</h4>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => {
+                          navigator.clipboard.writeText(generateImprovementPrompt());
+                          showToast("Improvement prompt copied to clipboard", "success");
+                        }}
+                        className="text-slate-400 hover:text-slate-600 text-xs"
+                      >
+                        <Copy className="w-3 h-3 mr-1" />
+                        Copy Prompt
+                      </Button>
+                    </div>
+                    <div className="text-xs text-slate-400 bg-slate-900/50 p-3 rounded border border-slate-600/30 font-mono whitespace-pre-wrap max-h-32 overflow-y-auto custom-scrollbar">
+{`Please improve this React JSX blog component based on the following requirements:
+
+ORIGINAL JSX CODE: [pasted below]
+
+IMPROVEMENT REQUIREMENTS:
+• Maintain the exact same JSX structure and HTML tags
+• Keep all className attributes and styling unchanged
+• Preserve the article wrapper and all semantic structure
+• Only modify text content, examples, and descriptions
+• Ensure the component remains fully functional
+
+EXTRA PROMPT: [Add your specific improvement instructions here]`}
+                    </div>
+                  </div>
+
+                  {/* Code Editor */}
                   <textarea
                     value={editedCode}
                     onChange={(e) => setEditedCode(e.target.value)}
-                    className="w-full h-[70vh] p-6 text-sm text-slate-300 font-mono bg-slate-950 border-0 resize-none focus:outline-none custom-scrollbar"
+                    className="w-full h-[60vh] p-6 text-sm text-slate-300 font-mono bg-slate-950 border-0 resize-none focus:outline-none custom-scrollbar"
                     spellCheck={false}
                   />
                 </div>
