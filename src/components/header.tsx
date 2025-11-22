@@ -11,7 +11,7 @@ export function Header() {
 
   const toggleMenu = () => setIsMenuOpen(!isMenuOpen)
 
-  const navItems = ['Home', 'Services', 'About', 'Contact']
+  const navItems = ['Home', 'Services', 'Blogs', 'About', 'Contact']
 
   return (
     <header className="fixed top-0 w-full z-50 bg-slate-900/80 backdrop-blur-xl border-b border-white/10">
