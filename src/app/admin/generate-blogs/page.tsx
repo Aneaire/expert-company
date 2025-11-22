@@ -102,6 +102,51 @@ export default function GenerateBlogsPage() {
   const [toasts, setToasts] = useState<ToastState[]>([]);
   const [previewKey, setPreviewKey] = useState(Date.now());
 
+  // Simple JSX formatter for better readability
+  const formatJSX = (jsx: string): string => {
+    try {
+      let formatted = jsx;
+      let indentLevel = 0;
+      const indentSize = 2;
+
+      // Add line breaks before opening tags
+      formatted = formatted.replace(/<([a-zA-Z][a-zA-Z0-9]*)/g, '\n$&');
+
+      // Add line breaks before closing tags
+      formatted = formatted.replace(/<\/([a-zA-Z][a-zA-Z0-9]*)>/g, '\n$&');
+
+      // Add line breaks after self-closing tags
+      formatted = formatted.replace(/\/>/g, '$&\n');
+
+      // Split into lines and indent
+      const lines = formatted.split('\n').filter(line => line.trim());
+
+      const indentedLines = lines.map((line, index) => {
+        const trimmed = line.trim();
+        if (!trimmed) return '';
+
+        // Decrease indent for closing tags
+        if (trimmed.startsWith('</')) {
+          indentLevel = Math.max(0, indentLevel - 1);
+        }
+
+        const indented = ' '.repeat(indentLevel * indentSize) + trimmed;
+
+        // Increase indent for opening tags (but not self-closing)
+        if (trimmed.startsWith('<') && !trimmed.endsWith('/>') && !trimmed.startsWith('</')) {
+          indentLevel++;
+        }
+
+        return indented;
+      });
+
+      return indentedLines.join('\n');
+    } catch (error) {
+      console.warn('JSX formatting failed, returning original:', error);
+      return jsx;
+    }
+  };
+
   // Data Fetching Functions - must be defined before useEffect calls
   const loadAuthors = async () => {
     try {
@@ -536,8 +581,8 @@ export default function GenerateBlogsPage() {
                       size="sm"
                       variant="ghost"
                       onClick={() => {
-                        navigator.clipboard.writeText(generatedJSX);
-                        showToast("Code copied to clipboard", "success");
+                        navigator.clipboard.writeText(formatJSX(generatedJSX));
+                        showToast("Formatted code copied to clipboard", "success");
                       }}
                       className="text-slate-400 hover:text-white"
                     >
@@ -555,8 +600,8 @@ export default function GenerateBlogsPage() {
                   </div>
                 </div>
                 <div className="relative">
-                  <pre className="p-6 text-sm text-slate-300 font-mono overflow-x-auto max-h-[70vh] custom-scrollbar bg-slate-950">
-                    {generatedJSX}
+                  <pre className="p-6 text-sm text-slate-300 font-mono overflow-x-auto max-h-[70vh] custom-scrollbar bg-slate-950 whitespace-pre-wrap">
+                    {formatJSX(generatedJSX)}
                   </pre>
                 </div>
               </motion.div>
