@@ -4,15 +4,18 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { 
-  Loader2, Wand2, Eye, Save, X, Monitor, Tablet, Smartphone, 
-  Users, Sparkles, Image as ImageIcon, Upload, Trash2,
-  Check, Copy, Terminal, AlertCircle, Lightbulb, ChevronDown, ChevronUp
+import {
+  Loader2, Wand2, Eye, Save, X, Monitor, Tablet, Smartphone,
+   Users, Sparkles, Image as ImageIcon, Upload, Trash2,
+     Check, Copy, Terminal, Lightbulb
 } from "lucide-react";
 import { BlogPreview } from "@/components/blog-preview";
 import { AuthorManager, Author } from "@/components/author-card";
 import { motion, AnimatePresence } from "framer-motion";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { useUser } from '@clerk/nextjs';
+import { useRouter } from 'next/navigation';
 
 // Cache management
 const CACHE_KEY = 'blog-generator-cache';
@@ -21,6 +24,8 @@ const CACHE_EXPIRY = 5 * 60 * 60 * 1000; // 5 hours
 interface CacheData {
   topic: string;
   jsx: string;
+  title?: string;
+  description?: string;
   timestamp: number;
 }
 
@@ -40,12 +45,14 @@ const getCachedData = (): CacheData | null => {
   }
 };
 
-const setCachedData = (topic: string, jsx: string) => {
+const setCachedData = (topic: string, jsx: string, title?: string, description?: string) => {
   if (typeof window === 'undefined') return;
   try {
     localStorage.setItem(CACHE_KEY, JSON.stringify({
       topic,
       jsx,
+      title,
+      description,
       timestamp: Date.now()
     }));
   } catch {
@@ -63,16 +70,17 @@ const QUICK_IDEAS = [
   "The Rise of Edge Computing"
 ];
 
-interface ToastState {
-  message: string;
-  type: 'success' | 'error' | 'info';
-  id: number;
-}
+
 
 export default function GenerateBlogsPage() {
-  // State
+  const { user, isLoaded } = useUser();
+  const router = useRouter();
+
+  // ALL hooks must be called at the top level, before any conditional returns
   const [topic, setTopic] = useState("");
   const [generatedJSX, setGeneratedJSX] = useState("");
+  const [generatedTitle, setGeneratedTitle] = useState("");
+  const [generatedDescription, setGeneratedDescription] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
   const [previewMode, setPreviewMode] = useState(false);
   const [previewSize, setPreviewSize] = useState<"desktop" | "tablet" | "mobile">("desktop");
@@ -87,66 +95,90 @@ export default function GenerateBlogsPage() {
   const [blogImages, setBlogImages] = useState<string[]>([]);
   const [imageDialogOpen, setImageDialogOpen] = useState(false);
   const [dialogTab, setDialogTab] = useState<'blog' | 'general'>('blog');
-  const [showCode, setShowCode] = useState(false);
-  const [toasts, setToasts] = useState<ToastState[]>([]);
+  const [showCodeModal, setShowCodeModal] = useState(false);
+  const [editedCode, setEditedCode] = useState('');
+  const [extraPrompt, setExtraPrompt] = useState('');
 
-  // Toast Helper
-  const showToast = (message: string, type: 'success' | 'error' | 'info' = 'info') => {
-    const id = Date.now();
-    setToasts(prev => [...prev, { message, type, id }]);
-    setTimeout(() => {
-      setToasts(prev => prev.filter(t => t.id !== id));
-    }, 3000);
+  // Generate improvement prompt for external AI platforms
+  const generateImprovementPrompt = () => {
+    return `Please improve this React JSX blog component based on the following requirements:
+
+ORIGINAL JSX CODE:
+${editedCode}
+
+CRITICAL OUTPUT REQUIREMENTS:
+• DO NOT include any React imports (import statements)
+• DO NOT create function components or export statements
+• DO NOT wrap in React component syntax
+• Start directly with the <article> tag
+• Return ONLY the inner JSX content that replaces the original code
+• Maintain identical HTML structure and className attributes
+
+IMPROVEMENT REQUIREMENTS:
+• Keep all className attributes and styling unchanged
+• Preserve the article wrapper and all semantic structure
+• Only modify text content, examples, and descriptions
+• Ensure the component remains fully functional
+
+EXTRA PROMPT: ${extraPrompt || '[Add your specific improvement instructions here]'}
+
+Return ONLY the improved JSX content starting with <article> and ending with </article>. No imports, no functions, no exports.`;
   };
 
-  // Initial Load
-  useEffect(() => {
-    const cached = getCachedData();
-    if (cached) {
-      setTopic(cached.topic);
-      setGeneratedJSX(cached.jsx);
+  const [previewKey, setPreviewKey] = useState(Date.now());
+
+  // Simple JSX formatter for better readability
+  const formatJSX = (jsx: string): string => {
+    try {
+      let formatted = jsx;
+      let indentLevel = 0;
+      const indentSize = 2;
+
+      // Add line breaks before opening tags
+      formatted = formatted.replace(/<([a-zA-Z][a-zA-Z0-9]*)/g, '\n$&');
+
+      // Add line breaks before closing tags
+      formatted = formatted.replace(/<\/([a-zA-Z][a-zA-Z0-9]*)>/g, '\n$&');
+
+      // Add line breaks after self-closing tags
+      formatted = formatted.replace(/\/>/g, '$&\n');
+
+      // Split into lines and indent
+      const lines = formatted.split('\n').filter(line => line.trim());
+
+      const indentedLines = lines.map((line, index) => {
+        const trimmed = line.trim();
+        if (!trimmed) return '';
+
+        // Decrease indent for closing tags
+        if (trimmed.startsWith('</')) {
+          indentLevel = Math.max(0, indentLevel - 1);
+        }
+
+        const indented = ' '.repeat(indentLevel * indentSize) + trimmed;
+
+        // Increase indent for opening tags (but not self-closing)
+        if (trimmed.startsWith('<') && !trimmed.endsWith('/>') && !trimmed.startsWith('</')) {
+          indentLevel++;
+        }
+
+        return indented;
+      });
+
+      return indentedLines.join('\n');
+    } catch (error) {
+      console.warn('JSX formatting failed, returning original:', error);
+      return jsx;
     }
-    loadAuthors();
-    loadImages(); // Also load images for featured image dropdown
-  }, []);
+  };
 
-  // Tab Switch Effects
-  useEffect(() => {
-    if (activeTab === "photos") loadImages();
-    if (activeTab === "generate") {
-      loadAuthors();
-      loadImages(); // Also load images for featured image dropdown
-    }
-  }, [activeTab]);
-
-  // Auto-cache
-  useEffect(() => {
-    if (generatedJSX && topic) setCachedData(topic, generatedJSX);
-  }, [generatedJSX, topic]);
-
-  // Keyboard shortcuts
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.ctrlKey && e.key === 'i') {
-        e.preventDefault();
-        setImageDialogOpen(true);
-      }
-      if (e.key === 'Escape' && imageDialogOpen) {
-        setImageDialogOpen(false);
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [imageDialogOpen]);
-
-  // Data Fetching
+  // Data Fetching Functions - must be defined before useEffect calls
   const loadAuthors = async () => {
     try {
       const response = await fetch('/api/authors');
       if (response.ok) setAuthors(await response.json());
     } catch {
-      showToast("Error saving blog", "error");
+      showToast("Error loading authors", "error");
     }
   };
 
@@ -165,6 +197,92 @@ export default function GenerateBlogsPage() {
       showToast('Error loading images', 'error');
     }
   };
+
+  // Check admin access - must be before conditional returns
+  useEffect(() => {
+    if (isLoaded && (!user || user.publicMetadata?.role !== 'admin')) {
+      router.push('/auth');
+    }
+  }, [user, isLoaded, router]);
+
+  // Initial Load
+  useEffect(() => {
+    const cached = getCachedData();
+    if (cached) {
+      setTopic(cached.topic);
+      setGeneratedJSX(cached.jsx);
+      if (cached.title) setGeneratedTitle(cached.title);
+      if (cached.description) setGeneratedDescription(cached.description);
+    }
+    loadAuthors();
+    loadImages(); // Also load images for featured image dropdown
+  }, []);
+
+  // Tab Switch Effects
+  useEffect(() => {
+    if (activeTab === "photos") loadImages();
+    if (activeTab === "generate") {
+      loadAuthors();
+      loadImages(); // Also load images for featured image dropdown
+    }
+  }, [activeTab]);
+
+  // Auto-cache
+  useEffect(() => {
+    if (generatedJSX && topic) {
+      setCachedData(topic, generatedJSX, generatedTitle, generatedDescription);
+    }
+  }, [generatedJSX, topic, generatedTitle, generatedDescription]);
+
+  // Keyboard shortcuts
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey && e.key === 'i') {
+        e.preventDefault();
+        setImageDialogOpen(true);
+      }
+      if (e.key === 'Escape' && imageDialogOpen) {
+        setImageDialogOpen(false);
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [imageDialogOpen]);
+
+  // Show loading while checking authentication
+  if (!isLoaded) {
+    return (
+      <div className="min-h-screen bg-slate-950 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-500 mx-auto mb-4"></div>
+          <p className="text-slate-400">Checking permissions...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Don't render anything if not admin
+  if (!user || user.publicMetadata?.role !== 'admin') {
+    return null;
+  }
+
+  // Toast Helper using Sonner
+  const showToast = (message: string, type: 'success' | 'error' | 'info' = 'info') => {
+    switch (type) {
+      case 'success':
+        toast.success(message);
+        break;
+      case 'error':
+        toast.error(message);
+        break;
+      case 'info':
+      default:
+        toast.info(message);
+        break;
+    }
+  };
+
+
 
   // Image Handlers
   const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>, folder: 'general' | 'blog' = 'general') => {
@@ -232,8 +350,10 @@ export default function GenerateBlogsPage() {
 
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Failed to generate");
-      
+
       setGeneratedJSX(data.jsx);
+      setGeneratedTitle(data.title || topic);
+      setGeneratedDescription(data.description || `AI-generated blog post about ${topic}`);
       showToast("Blog generated successfully!", "success");
     } catch (error) {
       showToast(error instanceof Error ? error.message : "Unknown error", "error");
@@ -243,7 +363,15 @@ export default function GenerateBlogsPage() {
   };
 
   const handleEnhance = async () => {
-    if (!enhancePrompt.trim() || !generatedJSX) return;
+    if (!enhancePrompt.trim()) {
+      showToast("Please enter an enhancement prompt", "error");
+      return;
+    }
+
+    if (!generatedJSX) {
+      showToast("Please generate a blog first before enhancing", "error");
+      return;
+    }
 
     setIsEnhancing(true);
     try {
@@ -254,16 +382,90 @@ export default function GenerateBlogsPage() {
       });
 
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Failed to enhance");
+      console.log("Enhance API response:", { hasJSX: !!data.jsx, jsxLength: data.jsx?.length, error: data.error });
 
-      setGeneratedJSX(data.jsx);
-      setEnhancePrompt("");
-      setShowEnhanceInput(false);
-      showToast("Content enhanced successfully!", "success");
+      if (!response.ok) {
+        throw new Error(data.error || "Failed to enhance content");
+      }
+
+      if (!data.jsx) {
+        throw new Error("No enhanced content received");
+      }
+
+      console.log("Original JSX preview (first 200 chars):", generatedJSX.substring(0, 200));
+      console.log("Enhanced JSX preview (first 200 chars):", data.jsx.substring(0, 200));
+
+      // Validate the enhanced JSX before setting it
+      const validatedJSX = validateEnhancedJSX(data.jsx);
+      console.log("Validated JSX length:", validatedJSX.length, "Original response length:", data.jsx.length);
+
+      // Check if the content actually changed
+      if (validatedJSX === generatedJSX) {
+        showToast("Content was not modified. Try a more specific enhancement request.", "info");
+      } else {
+        console.log("Updating JSX - Original length:", generatedJSX.length, "Enhanced length:", validatedJSX.length);
+        console.log("First 300 chars of enhanced content:", validatedJSX.substring(0, 300));
+
+        // Force preview modal to close and reopen if it's currently open
+        const wasPreviewOpen = previewMode;
+        if (wasPreviewOpen) {
+          setPreviewMode(false);
+          // Reopen after a brief delay to ensure clean re-render
+          setTimeout(() => {
+            setGeneratedJSX(validatedJSX);
+            setPreviewKey(Date.now());
+            setPreviewMode(true);
+          }, 100);
+        } else {
+          setGeneratedJSX(validatedJSX);
+          setPreviewKey(Date.now());
+        }
+
+        setEnhancePrompt("");
+        setShowEnhanceInput(false);
+        showToast("Content enhanced successfully!", "success");
+      }
     } catch (error) {
-      showToast(error instanceof Error ? error.message : "Unknown error", "error");
+      console.error("Enhancement error:", error);
+      showToast(error instanceof Error ? error.message : "Enhancement failed. Please try again.", "error");
     } finally {
       setIsEnhancing(false);
+    }
+  };
+
+  // JSX validation function for enhanced content
+  const validateEnhancedJSX = (enhancedJSX: string): string => {
+    try {
+      // Basic validation - check for common issues
+      let validated = enhancedJSX.trim();
+
+      // Remove any dangerous content
+      validated = validated.replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '');
+      validated = validated.replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '');
+
+      // Clean up extra whitespace but preserve JSX structure
+      validated = validated.replace(/[ \t]+/g, ' '); // Replace multiple spaces/tabs with single space
+      validated = validated.replace(/\n\s+/g, '\n'); // Clean up indentation
+
+      // Basic structure check - ensure we have reasonable content
+      if (validated.length < 100) {
+        console.warn('Enhanced JSX validation: Content too short');
+        return generatedJSX; // Return original
+      }
+
+      // Check for severely broken structure
+      const openBraces = (validated.match(/\{/g) || []).length;
+      const closeBraces = (validated.match(/\}/g) || []).length;
+
+      if (Math.abs(openBraces - closeBraces) > 10) {
+        console.warn('Enhanced JSX validation: Major JSX structure issues');
+        return generatedJSX; // Return original
+      }
+
+      return validated;
+    } catch (error) {
+      console.error('JSX validation error:', error);
+      return generatedJSX; // Return original on error
     }
   };
 
@@ -273,13 +475,20 @@ export default function GenerateBlogsPage() {
       const response = await fetch("/api/save-blog", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ jsx: generatedJSX, topic, author: selectedAuthor, image: selectedImage }),
+        body: JSON.stringify({
+          jsx: generatedJSX,
+          title: generatedTitle,
+          description: generatedDescription,
+          topic,
+          author: selectedAuthor,
+          image: selectedImage
+        }),
       });
 
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Failed to save");
       
-      showToast(`Blog saved: ${data.filename}`, "success");
+      showToast(`Blog saved: "${generatedTitle}"`, "success");
     } catch {
       showToast('Failed to upload image', 'error');
     }
@@ -288,7 +497,7 @@ export default function GenerateBlogsPage() {
   // Preview Modal
   if (previewMode && generatedJSX) {
     return (
-      <div className="fixed inset-0 bg-slate-950 z-50 flex flex-col animate-in fade-in duration-200">
+      <div key={previewKey} className="fixed inset-0 bg-slate-950 z-50 flex flex-col animate-in fade-in duration-200">
         <div className="bg-slate-900 border-b border-white/10 px-6 py-3 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-4">
             <h2 className="text-white font-semibold flex items-center gap-2">
@@ -314,29 +523,199 @@ export default function GenerateBlogsPage() {
               ))}
             </div>
           </div>
-          <div className="flex items-center gap-3">
-            <Button onClick={saveBlog} className="bg-emerald-600 hover:bg-emerald-700 text-white">
-              <Save className="w-4 h-4 mr-2" /> Save
-            </Button>
-            <Button variant="ghost" onClick={() => setPreviewMode(false)} className="text-slate-400 hover:text-white">
-              <X className="w-5 h-5" />
-            </Button>
-          </div>
+           <div className="flex items-center gap-3">
+             <Button
+               onClick={() => {
+                 setEditedCode(formatJSX(generatedJSX));
+                 setShowCodeModal(true);
+               }}
+               className="bg-blue-600 hover:bg-blue-700 text-white border-blue-600"
+             >
+               <Terminal className="w-4 h-4 mr-2" /> View Code
+             </Button>
+             <Button onClick={saveBlog} className="bg-emerald-600 hover:bg-emerald-700 text-white">
+               <Save className="w-4 h-4 mr-2" /> Save
+             </Button>
+             <Button variant="ghost" onClick={() => setPreviewMode(false)} className="text-slate-400 hover:text-white">
+               <X className="w-5 h-5" />
+             </Button>
+           </div>
         </div>
 
         <div className="flex-1 overflow-auto bg-slate-950/50 p-8 relative">
           {/* Device Frame */}
-          <div 
-            className={cn(
-              "mx-auto transition-all duration-300 bg-white shadow-2xl overflow-hidden origin-top",
-              previewSize === "mobile" ? "max-w-[375px] rounded-[30px] border-[8px] border-slate-800 min-h-[667px]" : 
-              previewSize === "tablet" ? "max-w-[768px] rounded-[20px] border-[8px] border-slate-800 min-h-[1024px]" : 
-              "max-w-7xl rounded-lg border border-slate-800 min-h-screen"
-            )}
-          >
-            <BlogPreview jsx={generatedJSX} />
-          </div>
+            <div
+             className={cn(
+               "mx-auto transition-all duration-300 bg-black shadow-2xl overflow-hidden origin-top",
+               previewSize === "mobile" ? "max-w-[375px] rounded-[30px] border-[8px] border-slate-800 min-h-[667px]" :
+               previewSize === "tablet" ? "max-w-[768px] rounded-[20px] border-[8px] border-slate-800 min-h-[1024px]" :
+               "max-w-7xl rounded-lg border border-slate-800 min-h-screen"
+             )}
+           >
+              {/* SEO Metadata Preview */}
+              {(generatedTitle || generatedDescription) && (
+                <div className="p-6">
+                  <div className="max-w-4xl mx-auto">
+                    <div className="bg-gradient-to-r from-slate-900/95 to-slate-800/95 backdrop-blur-sm rounded-xl border border-slate-700/50 shadow-2xl p-6 mb-6">
+                      <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                        <Sparkles className="w-5 h-5 text-purple-400" />
+                        Generated SEO Metadata
+                      </h3>
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        {generatedTitle && (
+                          <div className="bg-slate-800/60 backdrop-blur-sm rounded-lg p-4 border border-purple-500/30 shadow-lg">
+                            <div className="text-sm font-medium text-purple-300 mb-2 flex items-center gap-2">
+                              <div className="w-2 h-2 bg-purple-400 rounded-full"></div>
+                              Title ({generatedTitle.length} chars)
+                            </div>
+                            <div className="text-white font-medium leading-tight text-lg">{generatedTitle}</div>
+                          </div>
+                        )}
+                        {generatedDescription && (
+                          <div className="bg-slate-800/60 backdrop-blur-sm rounded-lg p-4 border border-cyan-500/30 shadow-lg">
+                            <div className="text-sm font-medium text-cyan-300 mb-2 flex items-center gap-2">
+                              <div className="w-2 h-2 bg-cyan-400 rounded-full"></div>
+                              Description ({generatedDescription.length} chars)
+                            </div>
+                            <div className="text-slate-200 leading-relaxed">{generatedDescription}</div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+             <BlogPreview key={previewKey} jsx={generatedJSX} />
+           </div>
         </div>
+
+        {/* Code Modal */}
+        <AnimatePresence>
+          {showCodeModal && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+              onClick={() => setShowCodeModal(false)}
+            >
+              <motion.div
+                initial={{ scale: 0.9, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.9, opacity: 0 }}
+                className="bg-slate-900 border border-white/10 rounded-xl shadow-2xl w-full max-w-6xl h-[95vh] flex flex-col"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {/* Fixed Header */}
+                <div className="flex items-center justify-between p-4 border-b border-white/10 flex-shrink-0">
+                  <h3 className="text-white font-semibold flex items-center gap-2">
+                    <Terminal className="w-5 h-5 text-cyan-400" />
+                    Edit JSX Source
+                  </h3>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      size="sm"
+                      onClick={() => {
+                        setGeneratedJSX(editedCode);
+                        setPreviewKey(Date.now());
+                        setShowCodeModal(false);
+                        showToast("Code updated successfully!", "success");
+                      }}
+                      className="bg-green-600 hover:bg-green-700 text-white"
+                    >
+                      <Save className="w-4 h-4 mr-2" />
+                      Save All
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => {
+                        navigator.clipboard.writeText(editedCode);
+                        showToast("Code copied to clipboard", "success");
+                      }}
+                      className="text-slate-400 hover:text-slate-600"
+                    >
+                      <Copy className="w-4 h-4 mr-2" />
+                      Copy
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => setShowCodeModal(false)}
+                      className="text-slate-400 hover:text-white"
+                    >
+                      <X className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </div>
+
+                {/* Scrollable Content */}
+                <div className="flex-1 flex flex-col min-h-0">
+                  {/* Improvement Prompt Section - Fixed Height */}
+                  <div className="flex-shrink-0 p-4 bg-slate-800/50 border-b border-slate-700/50">
+                    <div className="flex items-center justify-between mb-3">
+                      <h4 className="text-sm font-medium text-cyan-400">AI Improvement Prompt</h4>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => {
+                          navigator.clipboard.writeText(generateImprovementPrompt());
+                          showToast("Improvement prompt copied to clipboard", "success");
+                        }}
+                        className="text-slate-400 hover:text-slate-600 text-xs"
+                      >
+                        <Copy className="w-3 h-3 mr-1" />
+                        Copy Prompt
+                      </Button>
+                    </div>
+
+                    {/* Template Text */}
+                    <div className="text-xs text-slate-400 bg-slate-900/50 p-3 rounded border border-slate-600/30 font-mono whitespace-pre-wrap mb-3 max-h-32 overflow-y-auto custom-scrollbar">
+{`Please improve this React JSX blog component based on the following requirements:
+
+ORIGINAL JSX CODE: [pasted below]
+
+CRITICAL OUTPUT REQUIREMENTS:
+• DO NOT include any React imports (import statements)
+• DO NOT create function components or export statements
+• DO NOT wrap in React component syntax
+• Start directly with the <article> tag
+• Return ONLY the inner JSX content that replaces the original code
+• Maintain identical HTML structure and className attributes
+
+IMPROVEMENT REQUIREMENTS:
+• Keep all className attributes and styling unchanged
+• Preserve the article wrapper and all semantic structure
+• Only modify text content, examples, and descriptions
+• Ensure the component remains fully functional`}
+                    </div>
+
+                    {/* Extra Prompt Input */}
+                    <div className="space-y-2">
+                      <label className="text-xs font-medium text-slate-300">EXTRA PROMPT:</label>
+                      <textarea
+                        value={extraPrompt}
+                        onChange={(e) => setExtraPrompt(e.target.value)}
+                        placeholder="Add your specific improvement instructions here..."
+                        className="w-full h-20 text-xs text-slate-300 bg-slate-900/50 border border-slate-600/30 rounded px-3 py-2 font-mono resize-none focus:outline-none focus:border-cyan-500/50 placeholder:text-slate-500"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Code Editor - Takes all remaining space */}
+                  <div className="flex-1 min-h-0">
+                    <textarea
+                      value={editedCode}
+                      onChange={(e) => setEditedCode(e.target.value)}
+                      className="w-full h-full p-6 text-sm text-slate-300 font-mono bg-slate-950 border-0 resize-none focus:outline-none custom-scrollbar"
+                      spellCheck={false}
+                    />
+                  </div>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Floating Enhance Button */}
         <div className="absolute bottom-6 right-6">
@@ -399,30 +778,7 @@ export default function GenerateBlogsPage() {
         <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.6' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")` }} />
       </div>
 
-      {/* Toast Container */}
-      <div className="fixed top-6 right-6 z-[100] flex flex-col gap-2 pointer-events-none">
-        <AnimatePresence>
-          {toasts.map(toast => (
-            <motion.div
-              key={toast.id}
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 20 }}
-              className={cn(
-                "pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-xl border backdrop-blur-md min-w-[300px]",
-                toast.type === 'success' ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-200" :
-                toast.type === 'error' ? "bg-red-500/10 border-red-500/20 text-red-200" :
-                "bg-blue-500/10 border-blue-500/20 text-blue-200"
-              )}
-            >
-              {toast.type === 'success' ? <Check className="w-4 h-4" /> :
-               toast.type === 'error' ? <AlertCircle className="w-4 h-4" /> :
-               <AlertCircle className="w-4 h-4" />}
-              <span className="text-sm font-medium">{toast.message}</span>
-            </motion.div>
-          ))}
-        </AnimatePresence>
-      </div>
+
 
       <div className="relative z-10 container mx-auto py-10 px-4">
         <div className="max-w-5xl mx-auto">
@@ -624,55 +980,7 @@ export default function GenerateBlogsPage() {
                     </CardContent>
                   </Card>
 
-                  {/* Generated Code Section */}
-                  {generatedJSX && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="rounded-xl border border-white/10 overflow-hidden bg-slate-900/80 backdrop-blur-sm"
-                    >
-                      <button
-                        onClick={() => setShowCode(!showCode)}
-                        className="w-full flex items-center justify-between p-4 bg-slate-800/50 hover:bg-slate-800 transition-colors text-slate-300"
-                      >
-                        <div className="flex items-center gap-2">
-                          <Terminal className="w-4 h-4 text-cyan-400" />
-                          <span className="text-sm font-mono font-medium">Generated JSX Source</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          {showCode ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                        </div>
-                      </button>
-                      
-                      <AnimatePresence>
-                        {showCode && (
-                          <motion.div
-                            initial={{ height: 0 }}
-                            animate={{ height: "auto" }}
-                            exit={{ height: 0 }}
-                            className="overflow-hidden"
-                          >
-                            <div className="relative group">
-                              <pre className="p-6 text-sm text-slate-400 font-mono overflow-x-auto max-h-[500px] custom-scrollbar">
-                                {generatedJSX}
-                              </pre>
-                              <Button
-                                size="icon"
-                                variant="ghost"
-                                className="absolute top-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity bg-slate-800 border border-white/10 hover:bg-slate-700"
-                                onClick={() => {
-                                  navigator.clipboard.writeText(generatedJSX);
-                                  showToast("Code copied to clipboard", "success");
-                                }}
-                              >
-                                <Copy className="w-4 h-4" />
-                              </Button>
-                            </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </motion.div>
-                  )}
+
                 </div>
               )}
 

@@ -19,3 +19,9 @@
 - **Naming**: kebab-case for files, PascalCase for components, camelCase for variables
 - **File Structure**: App Router in `src/app/`, components in `src/components/`, lib in `src/lib/`
 - **3D**: Use @react-three/fiber and @react-three/drei for 3D components
+
+## Git Workflow
+- **NEVER commit changes unless explicitly prompted by the user**
+- Only create commits when the user specifically asks for it
+- Wait for explicit user instruction before running `git commit` or `git push`
+- Always ask for confirmation before making git operations

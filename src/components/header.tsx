@@ -11,7 +11,7 @@ export function Header() {
 
   const toggleMenu = () => setIsMenuOpen(!isMenuOpen)
 
-  const navItems = ['Home', 'Services', 'About', 'Contact']
+  const navItems = ['Home', 'Services', 'Blogs', 'About', 'Contact']
 
   return (
     <header className="fixed top-0 w-full z-50 bg-slate-900/80 backdrop-blur-xl border-b border-white/10">
@@ -51,7 +51,7 @@ export function Header() {
           </nav>
 
           {/* Desktop CTA Button */}
-          <motion.button 
+          <motion.button
             className="hidden md:block bg-gradient-to-r from-purple-600 to-cyan-600 text-white px-3 lg:px-6 py-2 lg:py-3 rounded-xl hover:from-purple-700 hover:to-cyan-700 transition-all duration-300 font-medium shadow-lg hover:shadow-purple-500/25 text-xs lg:text-base"
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
@@ -105,7 +105,7 @@ export function Header() {
                   transition={{ duration: 0.3, delay: 0.4 }}
                   className="pt-4"
                 >
-                  <motion.button 
+                  <motion.button
                     className="w-full bg-gradient-to-r from-purple-600 to-cyan-600 text-white px-6 py-3 rounded-xl hover:from-purple-700 hover:to-cyan-700 transition-all duration-300 font-medium shadow-lg hover:shadow-purple-500/25"
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
