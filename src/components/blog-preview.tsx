@@ -18,7 +18,7 @@ export function BlogPreview({ jsx }: BlogPreviewProps) {
 
       // Remove any leading '<' artifacts that might appear in preview
       html = html.trim();
-      html = html.replace(/^[<]{2,}/, '<');
+      html = html.replace(/^[<]+/, '<');
 
       // Enhanced JSX comment removal
       html = html.replace(/{\/\*[\s\S]*?\*\/}/g, '');
