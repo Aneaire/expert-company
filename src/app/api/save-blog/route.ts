@@ -25,7 +25,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { jsx, title, description, author, image } = await request.json();
+    const { jsx, title, description, author, image, slug: existingSlug, updateExisting } = await request.json();
 
     if (!jsx || !title) {
       return NextResponse.json(
@@ -34,40 +34,59 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Generate a unique slug based on the title
-    const baseSlug = title
-      .toLowerCase()
-      .replace(/[^a-z0-9\s-]/g, "")
-      .replace(/\s+/g, "-")
-      .slice(0, 40); // Leave room for suffix
-
-    // Check if slug exists and make it unique
     const client = createClient({
       url: process.env.TURSO_DATABASE_URL!,
       authToken: process.env.TURSO_AUTH_TOKEN
     });
 
-    let slug = baseSlug;
-    let counter = 1;
+    let slug: string;
 
-    while (true) {
-      const existing = await client.execute({
+    if (updateExisting && existingSlug) {
+      // For updates, use the existing slug
+      slug = existingSlug;
+
+      // Verify the blog exists
+      const existingBlog = await client.execute({
         sql: `SELECT id FROM blogs WHERE slug = ? LIMIT 1`,
         args: [slug]
       });
 
-      if (existing.rows.length === 0) {
-        break; // Slug is unique
+      if (existingBlog.rows.length === 0) {
+        return NextResponse.json(
+          { error: "Blog not found for update" },
+          { status: 404 }
+        );
       }
+    } else {
+      // Generate a unique slug based on the title for new blogs
+      const baseSlug = title
+        .toLowerCase()
+        .replace(/[^a-z0-9\s-]/g, "")
+        .replace(/\s+/g, "-")
+        .slice(0, 40); // Leave room for suffix
 
-      // Add counter to make it unique
-      slug = `${baseSlug}-${counter}`;
-      counter++;
+      slug = baseSlug;
+      let counter = 1;
 
-      // Prevent infinite loop
-      if (counter > 100) {
-        slug = `${baseSlug}-${Date.now()}`;
-        break;
+      while (true) {
+        const existing = await client.execute({
+          sql: `SELECT id FROM blogs WHERE slug = ? LIMIT 1`,
+          args: [slug]
+        });
+
+        if (existing.rows.length === 0) {
+          break; // Slug is unique
+        }
+
+        // Add counter to make it unique
+        slug = `${baseSlug}-${counter}`;
+        counter++;
+
+        // Prevent infinite loop
+        if (counter > 100) {
+          slug = `${baseSlug}-${Date.now()}`;
+          break;
+        }
       }
     }
 
@@ -113,30 +132,56 @@ export async function POST(request: NextRequest) {
     const wordCount = validatedJSX.replace(/<[^>]*>/g, '').split(/\s+/).length;
     const readingTime = Math.max(1, Math.ceil(wordCount / 200));
 
-    // Save to database (client already created above)
+    const updatedAt = Math.floor(Date.now() / 1000); // Unix timestamp
 
-    const publishedAt = Math.floor(Date.now() / 1000); // Unix timestamp
-
-    console.log('Saving blog with slug:', slug);
+    console.log(`${updateExisting ? 'Updating' : 'Saving'} blog with slug:`, slug);
     console.log('Content length:', validatedJSX.length);
 
-    await client.execute({
-      sql: `INSERT INTO blogs (id, slug, title, description, content, author_id, featured_image, reading_time, published_at, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      args: [
-        uuidv4(),
-        slug,
-        title,
-        description || `AI-generated blog post about ${title}`,
-        validatedJSX,
-        author?.id || null,
-        image || null,
-        readingTime,
-        publishedAt,
-        publishedAt,
-        publishedAt
-      ]
-    });
+    if (updateExisting) {
+      // Update existing blog
+      await client.execute({
+        sql: `UPDATE blogs SET
+              title = ?,
+              description = ?,
+              content = ?,
+              author_id = ?,
+              featured_image = ?,
+              reading_time = ?,
+              updated_at = ?
+              WHERE slug = ?`,
+        args: [
+          title,
+          description || `AI-generated blog post about ${title}`,
+          validatedJSX,
+          author?.id || null,
+          image || null,
+          readingTime,
+          updatedAt,
+          slug
+        ]
+      });
+    } else {
+      // Create new blog
+      const publishedAt = updatedAt;
+
+      await client.execute({
+        sql: `INSERT INTO blogs (id, slug, title, description, content, author_id, featured_image, reading_time, published_at, created_at, updated_at)
+              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        args: [
+          uuidv4(),
+          slug,
+          title,
+          description || `AI-generated blog post about ${title}`,
+          validatedJSX,
+          author?.id || null,
+          image || null,
+          readingTime,
+          publishedAt,
+          publishedAt,
+          publishedAt
+        ]
+      });
+    }
 
     console.log('Blog saved successfully');
 
