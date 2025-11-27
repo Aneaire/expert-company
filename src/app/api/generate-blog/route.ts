@@ -458,7 +458,79 @@ export async function POST(request: NextRequest) {
 
     // Randomly fill missing fields
     if (!topic) {
-      const topics = ['AI Technology', 'Web Development', 'Data Science', 'Machine Learning', 'Cloud Computing', 'Cybersecurity', 'Mobile Development', 'DevOps', 'Blockchain', 'IoT'];
+      const topics = [
+        // Digital Marketing
+        'Maximizing ROAS with Advanced Digital Marketing Strategies',
+        'Multi-Platform Campaign Optimization for Better Conversions',
+        'Proven Growth Hacking Techniques for Startups',
+        'Data-Driven Advertising: From $0 to $1M Ad Spend',
+        'Conversion Rate Optimization: Turning Clicks into Customers',
+        'Social Media Marketing Automation and Scaling',
+        'Influencer Marketing ROI: Measuring and Maximizing Impact',
+        'Email Marketing Sequences That Drive 300% More Sales',
+        'PPC Campaign Management: Google Ads Mastery',
+        'Content Marketing Strategies for B2B Growth',
+
+        // Global Staffing
+        'Building High-Performance Remote Teams Across Borders',
+        'Cost-Effective Global Staffing Solutions for Businesses',
+        'Talent Acquisition in Emerging Markets: Best Practices',
+        'Managing Distributed Teams: Communication and Culture',
+        'Offshore Development Teams: Quality vs Cost Analysis',
+        'Staffing for Scale: From 10 to 1000 Employees',
+        'Workforce Optimization: Skills Matching and Productivity',
+        'International HR Compliance and Legal Considerations',
+        'Remote Work Culture: Building Trust and Accountability',
+        'Global Talent Pool: Accessing Top Skills Worldwide',
+
+        // Web Development
+        'Modern Web Development: React, Next.js, and Performance',
+        'E-commerce Platform Migration: Success Stories',
+        'Custom Web Applications: From Concept to Launch',
+        'Progressive Web Apps: The Future of Mobile Web',
+        'Headless CMS Implementation for Content Teams',
+        'API-First Development: Building Scalable Architectures',
+        'Web Performance Optimization: Core Web Vitals Mastery',
+        'Serverless Architecture: Benefits and Implementation',
+        'Microservices vs Monoliths: Choosing the Right Approach',
+        'DevOps for Web Development: CI/CD Pipelines',
+
+        // SEO Services
+        'Technical SEO: Crawling, Indexing, and Site Speed',
+        'Content SEO: Creating Search-Engine Optimized Articles',
+        'Local SEO Strategies for Brick-and-Mortar Businesses',
+        'E-commerce SEO: Product Pages and Category Optimization',
+        'Voice Search Optimization: Preparing for the Future',
+        'Mobile SEO: Responsive Design and Page Speed',
+        'Link Building Strategies: White Hat Techniques Only',
+        'SEO Analytics: Tracking Rankings and Traffic Growth',
+        'Schema Markup Implementation for Rich Snippets',
+        'International SEO: Multi-Language Site Optimization',
+
+        // Business Transformation
+        'Digital Transformation: Legacy Systems to Modern Platforms',
+        'Process Automation: Reducing Manual Work by 80%',
+        'SAP Integration: Streamlining Enterprise Operations',
+        'Workflow Optimization: Lean Principles in Practice',
+        'Business Intelligence: Data-Driven Decision Making',
+        'Change Management: Leading Teams Through Transformation',
+        'Operational Excellence: Kaizen and Continuous Improvement',
+        'Supply Chain Optimization: End-to-End Efficiency',
+        'Financial Process Automation: Accounts Payable Digitization',
+        'Customer Experience Transformation: Journey Mapping',
+
+        // E-commerce Solutions
+        'E-commerce Growth: From $5K to $500K Monthly Revenue',
+        'Shopify Store Optimization: Conversion Rate Hacking',
+        'Amazon FBA Success: Product Launch and Scaling',
+        'Dropshipping Automation: Systems That Scale',
+        'E-commerce Marketing: Customer Acquisition Channels',
+        'Product Photography and Listing Optimization',
+        'Inventory Management Systems for Online Stores',
+        'Payment Processing Optimization: Reducing Cart Abandonment',
+        'Customer Retention Strategies for E-commerce',
+        'Marketplace Selling: eBay, Walmart, and Beyond'
+      ];
       topic = topics[Math.floor(Math.random() * topics.length)];
     }
 
