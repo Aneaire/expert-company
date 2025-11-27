@@ -1,27 +1,28 @@
 # Agent Guidelines
 
 ## Commands
-- `bun dev` - Start development server
-- `bun run build` - Build for production  
-- `bun run lint` - Run ESLint
+- `bun dev` - Start development server (Turbopack)
+- `bun run build` - Build for production (runs TypeScript check)
+- `bun run lint` - Run ESLint (Next.js config)
 - `bun start` - Start production server
-- No test framework configured - add tests if needed
+- No test framework configured - add Vitest/Jest if needed for running single tests
 
 ## Code Style
-- **Framework**: Next.js 16 with App Router, React 19, TypeScript
-- **Styling**: Tailwind CSS v4 with shadcn/ui components (new-york style, lucide icons)
-- **Imports**: Use `@/*` path aliases, group external imports first, then internal imports
-- **Components**: Use shadcn/ui patterns with class-variance-authority, follow new-york style
-- **Utilities**: Use `cn()` from `@/lib/utils` for className merging
-- **TypeScript**: Strict mode enabled, prefer explicit types, use Zod for validation
-- **Database**: Drizzle ORM with libsql client, schema in `src/lib/db/schema.ts`
-- **Error Handling**: Use try-catch blocks, return proper error responses in API routes
-- **Naming**: kebab-case for files, PascalCase for components, camelCase for variables
-- **File Structure**: App Router in `src/app/`, components in `src/components/`, lib in `src/lib/`
-- **3D**: Use @react-three/fiber and @react-three/drei for 3D components
+- **Framework**: Next.js 16 App Router, React 19, TypeScript (strict mode)
+- **Styling**: Tailwind CSS v4, shadcn/ui (new-york), lucide icons, class-variance-authority
+- **Imports**: `@/*` aliases, external imports first, then internal (blank line separator)
+- **Formatting**: ESLint (no Prettier), 2-space indentation, single quotes for JSX
+- **Components**: PascalCase, functional with hooks, use `cn()` for class merging
+- **Types**: Explicit types preferred, Zod for validation, avoid `any`
+- **Database**: Drizzle ORM with Turso (libsql), schema in `src/lib/db/schema.ts`
+- **API Routes**: try-catch blocks, NextResponse.json with status codes, console.error for logging
+- **Error Handling**: Descriptive error messages, proper HTTP status codes
+- **Naming**: kebab-case files, PascalCase components/functions, camelCase variables
+- **File Structure**: `src/app/` (App Router), `src/components/`, `src/lib/`, `src/components/ui/`
+- **3D**: @react-three/fiber + @react-three/drei for 3D components
 
 ## Git Workflow
-- **NEVER commit changes unless explicitly prompted by the user**
-- Only create commits when the user specifically asks for it
-- Wait for explicit user instruction before running `git commit` or `git push`
-- Always ask for confirmation before making git operations
+- **NEVER commit unless explicitly prompted by the user**
+- Only create commits when user specifically asks
+- Wait for explicit instruction before `git commit` or `git push`
+- Always ask for confirmation before git operations

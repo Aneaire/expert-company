@@ -80,7 +80,7 @@ export async function POST(request: NextRequest) {
 
     // Convert file to buffer and process
     const bytes = await file.arrayBuffer();
-    const originalBuffer = Buffer.from(bytes);
+    const originalBuffer = Buffer.from(bytes) as Buffer;
     
     // Compress if image is larger than 3MB
     const compressionThreshold = 3 * 1024 * 1024; // 3MB
