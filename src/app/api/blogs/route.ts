@@ -11,12 +11,10 @@ export async function GET(request: Request) {
       authToken: process.env.TURSO_AUTH_TOKEN
     });
 
-    // Check if archived column exists, fallback to showing all blogs if not
-    let query: string;
-    let args: any[] = [];
-
+    // Try query with archived column first, fallback if column doesn't exist
+    let result;
     try {
-      query = `
+      const query = `
         SELECT
           b.slug,
           b.title,
@@ -31,9 +29,10 @@ export async function GET(request: Request) {
         ${includeArchived ? '' : 'WHERE b.archived = 0'}
         ORDER BY b.created_at DESC
       `;
+      result = await client.execute({ sql: query, args: [] });
     } catch (error) {
       // Fallback query without archived field
-      query = `
+      const fallbackQuery = `
         SELECT
           b.slug,
           b.title,
@@ -46,16 +45,15 @@ export async function GET(request: Request) {
         LEFT JOIN authors a ON b.author_id = a.id
         ORDER BY b.created_at DESC
       `;
+      result = await client.execute({ sql: fallbackQuery, args: [] });
     }
-
-    const result = await client.execute({ sql: query, args });
 
     const blogPosts = result.rows.map(row => ({
       slug: row.slug as string,
       title: row.title as string,
       description: row.description as string,
       createdAt: new Date((row.createdAt as number) * 1000).toISOString(),
-      archived: row.archived !== undefined ? Boolean(row.archived) : false,
+      archived: (row as any).archived !== undefined ? Boolean((row as any).archived) : false,
       author: row.author as string,
       featuredImage: row.featuredImage as string,
       readingTime: row.readingTime as number,
