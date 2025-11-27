@@ -16,6 +16,12 @@ export function BlogPreview({ jsx }: BlogPreviewProps) {
       // Create a more sophisticated JSX to HTML converter
       let html = jsx;
 
+      // Remove any leading '<' artifacts that might appear in preview
+      html = html.trim();
+      while (html.startsWith('<') && html.charAt(1) === '<') {
+        html = html.substring(1);
+      }
+
       // Enhanced JSX comment removal
       html = html.replace(/{\/\*[\s\S]*?\*\/}/g, '');
       html = html.replace(/{\/\*[^}]*\*\/}/g, '');
