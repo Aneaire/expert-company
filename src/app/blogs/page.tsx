@@ -9,6 +9,8 @@ import { Search, Calendar, User, Eye, Sparkles, Plus, CheckSquare, Square, Archi
 import { motion, AnimatePresence } from "framer-motion";
 import { Header } from "@/components/header";
 import { useUser } from '@clerk/nextjs';
+import { toast } from "sonner";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 
 interface BlogInfo {
   slug: string;
@@ -29,6 +31,17 @@ export default function BlogsPage() {
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectedBlogs, setSelectedBlogs] = useState<Set<string>>(new Set());
   const [bulkActionLoading, setBulkActionLoading] = useState(false);
+  const [confirmDialog, setConfirmDialog] = useState<{
+    isOpen: boolean;
+    action: 'archive' | 'unarchive' | 'delete' | null;
+    title: string;
+    message: string;
+  }>({
+    isOpen: false,
+    action: null,
+    title: '',
+    message: ''
+  });
 
   const isAdmin = user?.publicMetadata?.role === 'admin';
 
@@ -91,16 +104,31 @@ export default function BlogsPage() {
     }
   };
 
-  const handleBulkAction = async (action: 'archive' | 'delete') => {
+  const handleBulkAction = (action: 'archive' | 'unarchive' | 'delete') => {
     if (selectedBlogs.size === 0) return;
 
-    const confirmMessage = action === 'delete'
+    const title = action === 'delete' ? 'Delete Blogs' : action === 'archive' ? 'Archive Blogs' : 'Unarchive Blogs';
+    const message = action === 'delete'
       ? `Are you sure you want to delete ${selectedBlogs.size} blog(s)? This action cannot be undone.`
-      : `Are you sure you want to archive ${selectedBlogs.size} blog(s)?`;
+      : action === 'archive'
+      ? `Are you sure you want to archive ${selectedBlogs.size} blog(s)? They will be hidden from public view.`
+      : `Are you sure you want to unarchive ${selectedBlogs.size} blog(s)? They will become visible to the public.`;
 
-    if (!confirm(confirmMessage)) return;
+    setConfirmDialog({
+      isOpen: true,
+      action,
+      title,
+      message
+    });
+  };
+
+  const executeBulkAction = async () => {
+    const { action } = confirmDialog;
+    if (!action) return;
 
     setBulkActionLoading(true);
+    setConfirmDialog(prev => ({ ...prev, isOpen: false }));
+
     try {
       const response = await fetch('/api/blogs', {
         method: action === 'delete' ? 'DELETE' : 'PATCH',
@@ -125,13 +153,22 @@ export default function BlogsPage() {
       setSelectedBlogs(new Set());
 
       // Show success message
-      alert(`${selectedBlogs.size} blog(s) ${action}d successfully`);
+      toast.success(`${selectedBlogs.size} blog(s) ${action}d successfully`);
     } catch (error) {
       console.error(`Error ${action}ing blogs:`, error);
-      alert(`Failed to ${action} blogs. Please try again.`);
+      toast.error(`Failed to ${action} blogs. Please try again.`);
     } finally {
       setBulkActionLoading(false);
     }
+  };
+
+  const closeConfirmDialog = () => {
+    setConfirmDialog({
+      isOpen: false,
+      action: null,
+      title: '',
+      message: ''
+    });
   };
 
   const exitSelectionMode = () => {
@@ -223,16 +260,28 @@ export default function BlogsPage() {
                      )}
                      {selectedBlogs.size === filteredBlogs.length ? 'Deselect All' : 'Select All'}
                    </Button>
-                   <Button
-                     onClick={() => handleBulkAction('archive')}
-                     disabled={selectedBlogs.size === 0 || bulkActionLoading}
-                     className="bg-orange-600 hover:bg-orange-700 text-white"
-                   >
-                     <Archive className="w-4 h-4 mr-2" />
-                     Archive ({selectedBlogs.size})
-                   </Button>
-                   <Button
-                     onClick={() => handleBulkAction('delete')}
+                    <Button
+                      onClick={() => handleBulkAction('archive')}
+                      disabled={selectedBlogs.size === 0 || bulkActionLoading}
+                      className="bg-orange-600 hover:bg-orange-700 text-white"
+                    >
+                      <Archive className="w-4 h-4 mr-2" />
+                      Archive ({selectedBlogs.size})
+                    </Button>
+                    {selectedBlogs.size > 0 && blogs.some(blog => selectedBlogs.has(blog.slug) && blog.archived) && (
+                      <Button
+                        onClick={() => handleBulkAction('unarchive')}
+                        disabled={bulkActionLoading}
+                        className="bg-green-600 hover:bg-green-700 text-white"
+                      >
+                        <Archive className="w-4 h-4 mr-2" />
+                        Unarchive ({Array.from(selectedBlogs).filter(slug =>
+                          blogs.find(blog => blog.slug === slug)?.archived
+                        ).length})
+                      </Button>
+                    )}
+                    <Button
+                      onClick={() => handleBulkAction('delete')}
                      disabled={selectedBlogs.size === 0 || bulkActionLoading}
                      className="bg-red-600 hover:bg-red-700 text-white"
                    >
@@ -432,6 +481,17 @@ export default function BlogsPage() {
           )}
         </div>
       </div>
+
+      {/* Confirmation Dialog */}
+      <ConfirmDialog
+        isOpen={confirmDialog.isOpen}
+        onClose={closeConfirmDialog}
+        onConfirm={executeBulkAction}
+        title={confirmDialog.title}
+        message={confirmDialog.message}
+        confirmText={confirmDialog.action === 'delete' ? 'Delete' : 'Confirm'}
+        isLoading={bulkActionLoading}
+      />
     </div>
   );
 }
