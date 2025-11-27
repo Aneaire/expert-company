@@ -20,7 +20,7 @@ interface PageProps {
 // Note: Metadata is handled client-side for dynamic content
 
 export default function BlogPage({ params }: PageProps) {
-  const { user } = useUser();
+  const { user, isLoaded } = useUser();
   const [blog, setBlog] = useState<{ content: string; title: string } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -33,7 +33,9 @@ export default function BlogPage({ params }: PageProps) {
   const [isSaving, setIsSaving] = useState(false);
   const [slug, setSlug] = useState<string>('');
 
-  const isAdmin = user?.publicMetadata?.role === 'admin';
+  const isAdmin = isLoaded && user?.publicMetadata?.role === 'admin';
+
+  console.log('User loaded:', isLoaded, 'User:', user, 'User metadata:', user?.publicMetadata, 'Is admin:', isAdmin);
 
   useEffect(() => {
     async function loadBlog() {
@@ -457,15 +459,20 @@ IMPROVEMENT REQUIREMENTS:
       <Header />
       {/* Edit Button for Admins */}
       {isAdmin && (
-        <div className="fixed top-4 right-4 z-40">
-          <Button
-            onClick={() => setEditMode(true)}
-            className="bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-700 hover:to-cyan-700 text-white shadow-lg shadow-purple-500/20"
-          >
-            <Edit className="w-4 h-4 mr-2" />
-            Edit Blog
-          </Button>
-        </div>
+        <>
+          <div className="fixed top-20 right-4 z-50 bg-red-500 text-white p-2 rounded">
+            DEBUG: Admin button should be visible
+          </div>
+          <div className="fixed top-32 right-4 z-50">
+            <Button
+              onClick={() => setEditMode(true)}
+              className="bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-700 hover:to-cyan-700 text-white shadow-lg shadow-purple-500/20"
+            >
+              <Edit className="w-4 h-4 mr-2" />
+              Edit Blog
+            </Button>
+          </div>
+        </>
       )}
       <div dangerouslySetInnerHTML={{ __html: blog.content }} />
     </div>
