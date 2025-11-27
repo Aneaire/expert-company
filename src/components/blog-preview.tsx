@@ -16,9 +16,9 @@ export function BlogPreview({ jsx }: BlogPreviewProps) {
       // Create a more sophisticated JSX to HTML converter
       let html = jsx;
 
-      // Remove any leading '<' artifacts that might appear in preview
+      // Remove any leading artifacts before the first HTML tag
       html = html.trim();
-      html = html.replace(/^[<]+/, '<');
+      html = html.replace(/^.*?(<)/, '$1');
 
       // Enhanced JSX comment removal
       html = html.replace(/{\/\*[\s\S]*?\*\/}/g, '');
@@ -59,6 +59,7 @@ export function BlogPreview({ jsx }: BlogPreviewProps) {
           // More robust style object to CSS string conversion
           const styles = styleContent
             .replace(/['"]/g, '')
+            .replace(/`/g, '') // remove backticks
             .split(',')
             .map((style: string) => style.trim())
             .map((style: string) => {
