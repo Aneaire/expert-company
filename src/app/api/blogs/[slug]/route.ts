@@ -34,3 +34,41 @@ export async function GET(request: Request, { params }: RouteParams) {
     return NextResponse.json({ error: "Failed to load blog" }, { status: 500 });
   }
 }
+
+export async function PUT(request: Request, { params }: RouteParams) {
+  try {
+    const { slug } = await params;
+    const body = await request.json();
+    const { content } = body;
+
+    if (!content || typeof content !== 'string') {
+      return NextResponse.json({ error: "Content is required and must be a string" }, { status: 400 });
+    }
+
+    const client = createClient({
+      url: process.env.TURSO_DATABASE_URL!,
+      authToken: process.env.TURSO_AUTH_TOKEN
+    });
+
+    // First check if blog exists
+    const checkResult = await client.execute({
+      sql: `SELECT id FROM blogs WHERE slug = ? LIMIT 1`,
+      args: [slug]
+    });
+
+    if (checkResult.rows.length === 0) {
+      return NextResponse.json({ error: "Blog not found" }, { status: 404 });
+    }
+
+    // Update the blog content
+    await client.execute({
+      sql: `UPDATE blogs SET content = ?, updated_at = CURRENT_TIMESTAMP WHERE slug = ?`,
+      args: [content, slug]
+    });
+
+    return NextResponse.json({ success: true, message: "Blog updated successfully" });
+  } catch (error) {
+    console.error("Error updating blog:", error);
+    return NextResponse.json({ error: "Failed to update blog" }, { status: 500 });
+  }
+}
