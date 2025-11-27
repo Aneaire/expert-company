@@ -99,6 +99,7 @@ export default function GenerateBlogsPage() {
   const [editedCode, setEditedCode] = useState('');
   const [extraPrompt, setExtraPrompt] = useState('');
   const [isSaved, setIsSaved] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
   // Generate improvement prompt for external AI platforms
   const generateImprovementPrompt = () => {
@@ -474,6 +475,7 @@ Return ONLY the improved JSX content starting with <article> and ending with </a
       return;
     }
 
+    setIsSaving(true);
     try {
       const response = await fetch("/api/save-blog", {
         method: "POST",
@@ -495,6 +497,8 @@ Return ONLY the improved JSX content starting with <article> and ending with </a
       showToast(`Blog saved: "${generatedTitle}"`, "success");
     } catch {
       showToast('Failed to save blog', 'error');
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -537,9 +541,18 @@ Return ONLY the improved JSX content starting with <article> and ending with </a
              >
                <Terminal className="w-4 h-4 mr-2" /> View Code
              </Button>
-             <Button onClick={saveBlog} className="bg-emerald-600 hover:bg-emerald-700 text-white">
-               <Save className="w-4 h-4 mr-2" /> Save
-             </Button>
+              <Button
+                onClick={saveBlog}
+                disabled={isSaving || isSaved}
+                className="bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {isSaving ? (
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                ) : (
+                  <Save className="w-4 h-4 mr-2" />
+                )}
+                {isSaving ? "Saving..." : isSaved ? "Saved" : "Save"}
+              </Button>
              <Button variant="ghost" onClick={() => setPreviewMode(false)} className="text-slate-400 hover:text-white">
                <X className="w-5 h-5" />
              </Button>
@@ -974,9 +987,15 @@ IMPROVEMENT REQUIREMENTS:
                             </Button>
                             <Button
                               onClick={saveBlog}
-                              className="h-12 px-6 bg-emerald-600 text-white hover:bg-emerald-700"
+                              disabled={isSaving || isSaved}
+                              className="h-12 px-6 bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed"
                             >
-                              <Save className="w-5 h-5 mr-2" /> Save
+                              {isSaving ? (
+                                <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                              ) : (
+                                <Save className="w-5 h-5 mr-2" />
+                              )}
+                              {isSaving ? "Saving..." : isSaved ? "Saved" : "Save"}
                             </Button>
                           </>
                         )}

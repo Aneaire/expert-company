@@ -26,3 +26,4 @@
 - Only create commits when user specifically asks
 - Wait for explicit instruction before `git commit` or `git push`
 - Always ask for confirmation before git operations
+- Do not commit or push if not prompted to

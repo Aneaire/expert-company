@@ -833,6 +833,17 @@ Include this image at the very top of the blog post using the specified image di
       .replace(/^\s*\{[\s\S]*?\}\s*$/gm, "") // Remove any remaining JSON lines
       .trim();
 
+    // Additional robust cleaning to ensure no metadata artifacts remain
+    // Find the actual start of JSX content (first HTML tag)
+    const jsxStartMatch = cleanedJSX.match(/<(article|div|section)/i);
+    if (jsxStartMatch) {
+      const jsxStartIndex = cleanedJSX.indexOf(jsxStartMatch[0]);
+      cleanedJSX = cleanedJSX.substring(jsxStartIndex).trim();
+    }
+
+    // Remove any remaining non-HTML content before the first tag
+    cleanedJSX = cleanedJSX.replace(/^[^<]*/, '').trim();
+
     // If the response contains a full component function, extract just the JSX part
     if (cleanedJSX.includes('return (') && cleanedJSX.includes(')')) {
       const returnMatch = cleanedJSX.match(/return\s*\(([\s\S]*)\)/);

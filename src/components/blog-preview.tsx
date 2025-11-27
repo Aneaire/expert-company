@@ -18,7 +18,12 @@ export function BlogPreview({ jsx }: BlogPreviewProps) {
 
       // Remove any leading artifacts before the first HTML tag
       html = html.trim();
-      html = html.replace(/^.*?(<)/, '$1');
+      // More specific: remove everything before <article (case-insensitive)
+      html = html.replace(/^.*?(<article)/i, '$1');
+      // Fallback: if no article found, remove everything before any HTML tag
+      if (!html.startsWith('<article') && !html.startsWith('<div')) {
+        html = html.replace(/^.*?(<)/, '$1');
+      }
 
       // Decode HTML entities that might be in the JSX
       html = html.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&quot;/g, '"');
@@ -94,6 +99,13 @@ export function BlogPreview({ jsx }: BlogPreviewProps) {
       // Validate basic HTML structure
       if (!html.includes('<') || !html.includes('>')) {
         throw new Error('Invalid JSX structure - no HTML tags found');
+      }
+
+      // Additional validation for expected structure
+      const hasValidStructure = html.includes('<article') || html.includes('<div');
+      if (!hasValidStructure) {
+        console.warn('BlogPreview: Invalid JSX structure detected, content may not render correctly');
+        return '<div class="p-4 border border-red-500/30 rounded-lg bg-red-500/10 text-red-400"><div class="font-semibold mb-2">Content Structure Warning</div><div class="text-sm">The generated content may have formatting issues. If you see extra symbols, please regenerate the blog.</div></div>';
       }
 
       // Debug: Log if img tags are found
