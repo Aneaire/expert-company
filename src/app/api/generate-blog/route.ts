@@ -69,7 +69,7 @@ MANDATORY BOILERPLATE STRUCTURE:
 
       <section className="space-y-8">
         <h2 className="text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-bold text-white">Key Highlights</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 lg:gap-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 lg:gap-10">
           <div className="text-center p-6 md:p-8 lg:p-10 xl:p-12 bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10">
             <div className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold text-white mb-4">
               <span className="bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent">[ICON_1]</span>
