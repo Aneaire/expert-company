@@ -98,6 +98,7 @@ export default function GenerateBlogsPage() {
   const [showCodeModal, setShowCodeModal] = useState(false);
   const [editedCode, setEditedCode] = useState('');
   const [extraPrompt, setExtraPrompt] = useState('');
+  const [isSaved, setIsSaved] = useState(false);
 
   // Generate improvement prompt for external AI platforms
   const generateImprovementPrompt = () => {
@@ -349,6 +350,7 @@ Return ONLY the improved JSX content starting with <article> and ending with </a
       setGeneratedJSX(data.jsx);
       setGeneratedTitle(data.title || topic);
       setGeneratedDescription(data.description || `AI-generated blog post about ${topic}`);
+      setIsSaved(false);
       showToast("Blog generated successfully!", "success");
     } catch (error) {
       showToast(error instanceof Error ? error.message : "Unknown error", "error");
@@ -466,6 +468,12 @@ Return ONLY the improved JSX content starting with <article> and ending with </a
 
   const saveBlog = async () => {
     if (!generatedJSX.trim()) return;
+
+    if (isSaved) {
+      showToast("Blog already saved", "info");
+      return;
+    }
+
     try {
       const response = await fetch("/api/save-blog", {
         method: "POST",
@@ -482,10 +490,11 @@ Return ONLY the improved JSX content starting with <article> and ending with </a
 
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Failed to save");
-      
+
+      setIsSaved(true);
       showToast(`Blog saved: "${generatedTitle}"`, "success");
     } catch {
-      showToast('Failed to upload image', 'error');
+      showToast('Failed to save blog', 'error');
     }
   };
 
