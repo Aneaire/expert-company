@@ -369,10 +369,7 @@ export default function BlogsPage() {
                                {blog.author}
                              </div>
                            )}
-                           <div className="flex items-center text-sm text-slate-500">
-                             <Eye className="w-4 h-4 mr-1" />
-                             Read Article
-                           </div>
+
                          </div>
                          {selectionMode ? (
                            <Button
