@@ -84,17 +84,28 @@ export async function PATCH(request: Request) {
       authToken: process.env.TURSO_AUTH_TOKEN
     });
 
-    // Check if archived column exists
+    // Update each blog individually to ensure it works
     try {
       const archivedValue = action === 'archive' ? 1 : 0;
-      const placeholders = slugs.map(() => '?').join(',');
-      const args = [...slugs, archivedValue];
+      let updatedCount = 0;
 
-      await client.execute({
-        sql: `UPDATE blogs SET archived = ?, updated_at = CURRENT_TIMESTAMP WHERE slug IN (${placeholders})`,
-        args
-      });
+      for (const slug of slugs) {
+        const result = await client.execute({
+          sql: `UPDATE blogs SET archived = ?, updated_at = CURRENT_TIMESTAMP WHERE slug = ?`,
+          args: [archivedValue, slug]
+        });
+        if (result.rowsAffected && result.rowsAffected > 0) {
+          updatedCount++;
+        }
+      }
+
+      if (updatedCount === 0) {
+        return NextResponse.json({
+          error: "No blogs were updated. Please check the slugs."
+        }, { status: 400 });
+      }
     } catch (error) {
+      console.error('Archive error:', error);
       // If archived column doesn't exist, return error for archive operations
       return NextResponse.json({
         error: "Archive functionality not available. Please run database migrations."
