@@ -20,6 +20,9 @@ export function BlogPreview({ jsx }: BlogPreviewProps) {
       html = html.trim();
       html = html.replace(/^.*?(<)/, '$1');
 
+      // Decode HTML entities that might be in the JSX
+      html = html.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&quot;/g, '"');
+
       // Enhanced JSX comment removal
       html = html.replace(/{\/\*[\s\S]*?\*\/}/g, '');
       html = html.replace(/{\/\*[^}]*\*\/}/g, '');
