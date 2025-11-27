@@ -454,7 +454,7 @@ export async function POST(request: NextRequest) {
         { status: 403 }
       );
     }
-    const { topic, author, image } = await request.json();
+    let { topic, author, image } = await request.json();
 
     // Randomly fill missing fields
     if (!topic) {
