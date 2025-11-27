@@ -242,6 +242,20 @@ export default function BlogPage({ params }: PageProps) {
         </div>
       )}
       <div dangerouslySetInnerHTML={{ __html: blog.content }} />
+
+      {/* Edit Modal Component */}
+      <BlogEditorModal
+        isOpen={editMode && !!blog}
+        onClose={() => setEditMode(false)}
+        jsx={blog?.content || ''}
+        title={blog?.title || 'Blog'}
+        onSave={saveBlog}
+        isSaving={isSaving}
+        isSaved={false}
+        onEnhance={handleEnhance}
+        isEnhancing={isEnhancing}
+        mode="edit"
+      />
     </div>
   );
 }
