@@ -32,7 +32,7 @@ const SYSTEM_PROMPT = `You are an expert React/Next.js developer and SEO special
 
   {/* Hero Section with Image - ALWAYS INCLUDE IF IMAGE PROVIDED */}
   \${image ? \`<div className="relative">
-    <img src="\${image}" alt="Blog header" className="w-full h-64 md:h-96 object-cover" />
+    <img src="\${image}" alt="Blog header" className="w-full h-64 md:h-96 xl:h-[600px] 2xl:h-[800px] object-cover" />
     <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
   </div>\` : ''}
 
