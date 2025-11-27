@@ -335,11 +335,6 @@ Return ONLY the improved JSX content starting with <article> and ending with </a
 
   // Generation Handlers
   const generateBlog = async () => {
-    if (!topic.trim()) {
-      showToast("Please enter a topic first", "error");
-      return;
-    }
-
     setIsGenerating(true);
     try {
       const response = await fetch("/api/generate-blog", {
@@ -914,10 +909,10 @@ IMPROVEMENT REQUIREMENTS:
                           <Lightbulb className="w-4 h-4 text-yellow-400" /> Topic
                         </label>
                         <div className="relative">
-                          <textarea
+                           <textarea
                             value={topic}
                             onChange={(e) => setTopic(e.target.value)}
-                            placeholder="What would you like to write about today?"
+                            placeholder="Enter a topic or leave blank for random selection"
                             className="w-full min-h-[120px] p-4 rounded-xl bg-slate-800/50 border border-white/10 text-white placeholder:text-slate-500 focus:border-purple-500/50 focus:ring-2 focus:ring-purple-500/20 outline-none resize-none transition-all"
                           />
                           <div className="absolute bottom-3 right-3 text-xs text-slate-500 font-mono bg-slate-900/80 px-2 py-1 rounded-md">
@@ -941,9 +936,9 @@ IMPROVEMENT REQUIREMENTS:
 
                       {/* Actions */}
                       <div className="pt-4 flex flex-col md:flex-row gap-4">
-                        <Button
+                         <Button
                           onClick={generateBlog}
-                          disabled={isGenerating || !topic.trim()}
+                          disabled={isGenerating}
                           className="flex-1 h-12 text-base bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-700 hover:to-cyan-700 text-white shadow-lg shadow-purple-500/20"
                         >
                           {isGenerating ? (
