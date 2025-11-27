@@ -37,16 +37,19 @@ export default function BlogsPage() {
     fetch(url)
       .then(res => res.json())
       .then((blogFiles: BlogInfo[]) => {
-        setBlogs(blogFiles);
+        setBlogs(Array.isArray(blogFiles) ? blogFiles : []);
         setLoading(false);
       })
       .catch(error => {
         console.error('Error loading blogs:', error);
+        setBlogs([]);
         setLoading(false);
       });
   }, [isAdmin]);
 
   const filteredBlogs = useMemo(() => {
+    if (!Array.isArray(blogs)) return [];
+
     return blogs.filter(blog => {
       // Filter out archived blogs for non-admin users
       if (!isAdmin && blog.archived) return false;

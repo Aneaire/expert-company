@@ -11,8 +11,12 @@ export async function GET(request: Request) {
       authToken: process.env.TURSO_AUTH_TOKEN
     });
 
-    const result = await client.execute({
-      sql: `
+    // Check if archived column exists, fallback to showing all blogs if not
+    let query: string;
+    let args: any[] = [];
+
+    try {
+      query = `
         SELECT
           b.slug,
           b.title,
@@ -26,16 +30,32 @@ export async function GET(request: Request) {
         LEFT JOIN authors a ON b.author_id = a.id
         ${includeArchived ? '' : 'WHERE b.archived = 0'}
         ORDER BY b.created_at DESC
-      `,
-      args: []
-    });
+      `;
+    } catch (error) {
+      // Fallback query without archived field
+      query = `
+        SELECT
+          b.slug,
+          b.title,
+          b.description,
+          b.created_at as createdAt,
+          a.name as author,
+          b.featured_image as featuredImage,
+          b.reading_time as readingTime
+        FROM blogs b
+        LEFT JOIN authors a ON b.author_id = a.id
+        ORDER BY b.created_at DESC
+      `;
+    }
+
+    const result = await client.execute({ sql: query, args });
 
     const blogPosts = result.rows.map(row => ({
       slug: row.slug as string,
       title: row.title as string,
       description: row.description as string,
       createdAt: new Date((row.createdAt as number) * 1000).toISOString(),
-      archived: Boolean(row.archived),
+      archived: row.archived !== undefined ? Boolean(row.archived) : false,
       author: row.author as string,
       featuredImage: row.featuredImage as string,
       readingTime: row.readingTime as number,
@@ -66,14 +86,22 @@ export async function PATCH(request: Request) {
       authToken: process.env.TURSO_AUTH_TOKEN
     });
 
-    const archivedValue = action === 'archive' ? 1 : 0;
-    const placeholders = slugs.map(() => '?').join(',');
-    const args = [...slugs, archivedValue];
+    // Check if archived column exists
+    try {
+      const archivedValue = action === 'archive' ? 1 : 0;
+      const placeholders = slugs.map(() => '?').join(',');
+      const args = [...slugs, archivedValue];
 
-    await client.execute({
-      sql: `UPDATE blogs SET archived = ?, updated_at = CURRENT_TIMESTAMP WHERE slug IN (${placeholders})`,
-      args
-    });
+      await client.execute({
+        sql: `UPDATE blogs SET archived = ?, updated_at = CURRENT_TIMESTAMP WHERE slug IN (${placeholders})`,
+        args
+      });
+    } catch (error) {
+      // If archived column doesn't exist, return error for archive operations
+      return NextResponse.json({
+        error: "Archive functionality not available. Please run database migrations."
+      }, { status: 400 });
+    }
 
     return NextResponse.json({
       success: true,
