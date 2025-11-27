@@ -15,6 +15,13 @@
       "when": 1763790569209,
       "tag": "0001_motionless_shockwave",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1764255273288,
+      "tag": "0002_redundant_thunderbolt",
+      "breakpoints": true
     }
   ]
 }

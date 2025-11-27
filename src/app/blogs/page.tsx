@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
 import { useState, useEffect, useMemo } from "react";
-import { Search, Calendar, User, Eye, Sparkles, Plus } from "lucide-react";
+import { Search, Calendar, User, Eye, Sparkles, Plus, CheckSquare, Square, Archive, Trash2, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Header } from "@/components/header";
 import { useUser } from '@clerk/nextjs';
@@ -15,6 +15,7 @@ interface BlogInfo {
   title: string;
   description?: string;
   createdAt: string;
+  archived?: boolean;
   author?: string;
   featuredImage?: string;
   readingTime?: number;
@@ -25,11 +26,15 @@ export default function BlogsPage() {
   const [blogs, setBlogs] = useState<BlogInfo[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(true);
+  const [selectionMode, setSelectionMode] = useState(false);
+  const [selectedBlogs, setSelectedBlogs] = useState<Set<string>>(new Set());
+  const [bulkActionLoading, setBulkActionLoading] = useState(false);
 
   const isAdmin = user?.publicMetadata?.role === 'admin';
 
   useEffect(() => {
-    fetch('/api/blogs')
+    const url = isAdmin ? '/api/blogs?includeArchived=true' : '/api/blogs';
+    fetch(url)
       .then(res => res.json())
       .then((blogFiles: BlogInfo[]) => {
         setBlogs(blogFiles);
@@ -39,14 +44,18 @@ export default function BlogsPage() {
         console.error('Error loading blogs:', error);
         setLoading(false);
       });
-  }, []);
+  }, [isAdmin]);
 
   const filteredBlogs = useMemo(() => {
-    return blogs.filter(blog =>
-      blog.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      blog.slug.toLowerCase().includes(searchTerm.toLowerCase())
-    );
-  }, [blogs, searchTerm]);
+    return blogs.filter(blog => {
+      // Filter out archived blogs for non-admin users
+      if (!isAdmin && blog.archived) return false;
+
+      // Apply search filter
+      return blog.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+             blog.slug.toLowerCase().includes(searchTerm.toLowerCase());
+    });
+  }, [blogs, searchTerm, isAdmin]);
 
   const formatDate = (dateString: string) => {
     return new Intl.DateTimeFormat('en-US', {
@@ -59,6 +68,72 @@ export default function BlogsPage() {
   const formatReadingTime = (minutes?: number) => {
     if (!minutes) return '';
     return `${minutes} min read`;
+  };
+
+  const handleSelectBlog = (slug: string) => {
+    const newSelected = new Set(selectedBlogs);
+    if (newSelected.has(slug)) {
+      newSelected.delete(slug);
+    } else {
+      newSelected.add(slug);
+    }
+    setSelectedBlogs(newSelected);
+  };
+
+  const handleSelectAll = () => {
+    if (selectedBlogs.size === filteredBlogs.length) {
+      setSelectedBlogs(new Set());
+    } else {
+      setSelectedBlogs(new Set(filteredBlogs.map(blog => blog.slug)));
+    }
+  };
+
+  const handleBulkAction = async (action: 'archive' | 'delete') => {
+    if (selectedBlogs.size === 0) return;
+
+    const confirmMessage = action === 'delete'
+      ? `Are you sure you want to delete ${selectedBlogs.size} blog(s)? This action cannot be undone.`
+      : `Are you sure you want to archive ${selectedBlogs.size} blog(s)?`;
+
+    if (!confirm(confirmMessage)) return;
+
+    setBulkActionLoading(true);
+    try {
+      const response = await fetch('/api/blogs', {
+        method: action === 'delete' ? 'DELETE' : 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          slugs: Array.from(selectedBlogs),
+          action: action === 'delete' ? undefined : action
+        }),
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || `Failed to ${action} blogs`);
+      }
+
+      // Refresh the blogs list
+      const blogsResponse = await fetch('/api/blogs');
+      const updatedBlogs = await blogsResponse.json();
+      setBlogs(updatedBlogs);
+
+      // Clear selection
+      setSelectedBlogs(new Set());
+
+      // Show success message
+      alert(`${selectedBlogs.size} blog(s) ${action}d successfully`);
+    } catch (error) {
+      console.error(`Error ${action}ing blogs:`, error);
+      alert(`Failed to ${action} blogs. Please try again.`);
+    } finally {
+      setBulkActionLoading(false);
+    }
+  };
+
+  const exitSelectionMode = () => {
+    setSelectionMode(false);
+    setSelectedBlogs(new Set());
   };
 
   if (loading) {
@@ -112,34 +187,88 @@ export default function BlogsPage() {
             </motion.p>
           </div>
 
-          {/* Search and Actions */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-            className="flex flex-col md:flex-row gap-4 mb-12 items-center justify-between"
-          >
-            <div className="relative flex-1 max-w-md">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4" />
-              <Input
-                type="text"
-                placeholder="Search blogs..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 bg-slate-900/50 border-slate-700 text-white placeholder:text-slate-500 focus:border-purple-500/50 focus:ring-purple-500/20"
-              />
-            </div>
-            <div className="flex gap-3">
-              {isAdmin && (
-                <Button asChild className="bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-700 hover:to-cyan-700 text-white shadow-lg shadow-purple-500/20">
-                  <Link href="/admin/generate-blogs">
-                    <Plus className="w-4 h-4 mr-2" />
-                    Create New Blog
-                  </Link>
-                </Button>
-              )}
-            </div>
-          </motion.div>
+           {/* Search and Actions */}
+           <motion.div
+             initial={{ opacity: 0, y: 20 }}
+             animate={{ opacity: 1, y: 0 }}
+             transition={{ delay: 0.3 }}
+             className="flex flex-col md:flex-row gap-4 mb-12 items-center justify-between"
+           >
+             <div className="relative flex-1 max-w-md">
+               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4" />
+               <Input
+                 type="text"
+                 placeholder="Search blogs..."
+                 value={searchTerm}
+                 onChange={(e) => setSearchTerm(e.target.value)}
+                 className="pl-10 bg-slate-900/50 border-slate-700 text-white placeholder:text-slate-500 focus:border-purple-500/50 focus:ring-purple-500/20"
+                 disabled={selectionMode}
+               />
+             </div>
+             <div className="flex gap-3">
+               {selectionMode ? (
+                 <>
+                   <Button
+                     onClick={handleSelectAll}
+                     variant="outline"
+                     className="border-slate-600 text-slate-300 hover:bg-slate-800"
+                   >
+                     {selectedBlogs.size === filteredBlogs.length ? (
+                       <CheckSquare className="w-4 h-4 mr-2" />
+                     ) : (
+                       <Square className="w-4 h-4 mr-2" />
+                     )}
+                     {selectedBlogs.size === filteredBlogs.length ? 'Deselect All' : 'Select All'}
+                   </Button>
+                   <Button
+                     onClick={() => handleBulkAction('archive')}
+                     disabled={selectedBlogs.size === 0 || bulkActionLoading}
+                     className="bg-orange-600 hover:bg-orange-700 text-white"
+                   >
+                     <Archive className="w-4 h-4 mr-2" />
+                     Archive ({selectedBlogs.size})
+                   </Button>
+                   <Button
+                     onClick={() => handleBulkAction('delete')}
+                     disabled={selectedBlogs.size === 0 || bulkActionLoading}
+                     className="bg-red-600 hover:bg-red-700 text-white"
+                   >
+                     <Trash2 className="w-4 h-4 mr-2" />
+                     Delete ({selectedBlogs.size})
+                   </Button>
+                   <Button
+                     onClick={exitSelectionMode}
+                     variant="outline"
+                     className="border-slate-600 text-slate-300 hover:bg-slate-800"
+                   >
+                     <X className="w-4 h-4 mr-2" />
+                     Cancel
+                   </Button>
+                 </>
+               ) : (
+                 <>
+                   {isAdmin && (
+                     <Button
+                       onClick={() => setSelectionMode(true)}
+                       variant="outline"
+                       className="border-slate-600 text-slate-300 hover:bg-slate-800"
+                     >
+                       <CheckSquare className="w-4 h-4 mr-2" />
+                       Select Blogs
+                     </Button>
+                   )}
+                   {isAdmin && (
+                     <Button asChild className="bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-700 hover:to-cyan-700 text-white shadow-lg shadow-purple-500/20">
+                       <Link href="/admin/generate-blogs">
+                         <Plus className="w-4 h-4 mr-2" />
+                         Create New Blog
+                       </Link>
+                     </Button>
+                   )}
+                 </>
+               )}
+             </div>
+           </motion.div>
 
 
 
@@ -186,21 +315,42 @@ export default function BlogsPage() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.1 }}
                   >
-                     <Card className="bg-slate-900/50 backdrop-blur-sm border-white/10 hover:border-purple-500/30 transition-all duration-300 group h-full overflow-hidden flex flex-col">
-                       <CardHeader className="pb-4 flex-1">
-                        <div className="flex items-start justify-between mb-3">
-                           <div className="flex items-center text-xs text-slate-500 bg-slate-800/50 px-2 py-1 rounded-full">
-                             <Calendar className="w-3 h-3 mr-1" />
-                             {formatDate(blog.createdAt)}
-                           </div>
-                           {blog.readingTime && (
-                             <div className="flex items-center text-xs text-cyan-400 bg-cyan-500/10 px-2 py-1 rounded-full">
-                               <Eye className="w-3 h-3 mr-1" />
-                               {formatReadingTime(blog.readingTime)}
-                             </div>
-                           )}
+                      <Card className={`bg-slate-900/50 backdrop-blur-sm border-white/10 hover:border-purple-500/30 transition-all duration-300 group h-full overflow-hidden flex flex-col ${selectedBlogs.has(blog.slug) ? 'ring-2 ring-purple-500/50 border-purple-500/50' : ''}`}>
+                        <CardHeader className="pb-4 flex-1">
+                         <div className="flex items-start justify-between mb-3">
+                            {selectionMode && (
+                              <button
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  handleSelectBlog(blog.slug);
+                                }}
+                                className="flex items-center justify-center w-6 h-6 rounded border-2 border-slate-600 bg-slate-800 hover:bg-slate-700 transition-colors"
+                              >
+                                {selectedBlogs.has(blog.slug) && (
+                                  <CheckSquare className="w-4 h-4 text-purple-400" />
+                                )}
+                              </button>
+                            )}
+                            <div className="flex items-center text-xs text-slate-500 bg-slate-800/50 px-2 py-1 rounded-full">
+                              <Calendar className="w-3 h-3 mr-1" />
+                              {formatDate(blog.createdAt)}
+                            </div>
+                            <div className="flex gap-2">
+                              {blog.archived && isAdmin && (
+                                <div className="flex items-center text-xs text-orange-400 bg-orange-500/10 px-2 py-1 rounded-full">
+                                  <Archive className="w-3 h-3 mr-1" />
+                                  Archived
+                                </div>
+                              )}
+                              {blog.readingTime && (
+                                <div className="flex items-center text-xs text-cyan-400 bg-cyan-500/10 px-2 py-1 rounded-full">
+                                  <Eye className="w-3 h-3 mr-1" />
+                                  {formatReadingTime(blog.readingTime)}
+                                </div>
+                              )}
+                            </div>
 
-                        </div>
+                         </div>
                          <CardTitle className="text-xl text-white group-hover:text-purple-300 transition-colors line-clamp-3 leading-tight mb-3">
                            {blog.title}
                          </CardTitle>
@@ -221,12 +371,35 @@ export default function BlogsPage() {
                              Read Article
                            </div>
                          </div>
-                        <Button asChild className="w-full bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-700 hover:to-cyan-700 text-white shadow-lg shadow-purple-500/20 group-hover:shadow-purple-500/30 transition-all">
-                          <Link href={`/blogs/${blog.slug}`}>
-                            <Eye className="w-4 h-4 mr-2" />
-                            Read Full Article
-                          </Link>
-                        </Button>
+                         {selectionMode ? (
+                           <Button
+                             onClick={() => handleSelectBlog(blog.slug)}
+                             className={`w-full ${
+                               selectedBlogs.has(blog.slug)
+                                 ? 'bg-purple-600 hover:bg-purple-700'
+                                 : 'bg-slate-700 hover:bg-slate-600'
+                             } text-white shadow-lg transition-all`}
+                           >
+                             {selectedBlogs.has(blog.slug) ? (
+                               <>
+                                 <CheckSquare className="w-4 h-4 mr-2" />
+                                 Selected
+                               </>
+                             ) : (
+                               <>
+                                 <Square className="w-4 h-4 mr-2" />
+                                 Select
+                               </>
+                             )}
+                           </Button>
+                         ) : (
+                           <Button asChild className="w-full bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-700 hover:to-cyan-700 text-white shadow-lg shadow-purple-500/20 group-hover:shadow-purple-500/30 transition-all">
+                             <Link href={`/blogs/${blog.slug}`}>
+                               <Eye className="w-4 h-4 mr-2" />
+                               Read Full Article
+                             </Link>
+                           </Button>
+                         )}
                       </CardContent>
                     </Card>
                   </motion.div>

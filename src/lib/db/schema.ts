@@ -19,6 +19,7 @@ export const blogs = sqliteTable('blogs', {
   featuredImage: text('featured_image'),
   readingTime: integer('reading_time'),
   publishedAt: integer('published_at', { mode: 'timestamp' }),
+  archived: integer('archived', { mode: 'boolean' }).notNull().default(false),
   createdAt: integer('created_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
   updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
 });
