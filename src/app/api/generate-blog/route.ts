@@ -1,7 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth, clerkClient } from '@clerk/nextjs/server';
+import { db } from '@/lib/db';
+import { authors } from '@/lib/db/schema';
+import { readdir } from 'fs/promises';
+import { join } from 'path';
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+const IMAGES_DIR = join(process.cwd(), 'public', 'images');
+const BLOG_DIR = join(IMAGES_DIR, 'blog');
 
 const SYSTEM_PROMPT = `You are an expert React/Next.js developer and SEO specialist. Generate a complete blog post with optimized title and description, then create JSX blog components using this EXACT boilerplate structure and styling:
 
@@ -450,11 +456,29 @@ export async function POST(request: NextRequest) {
     }
     const { topic, author, image } = await request.json();
 
+    // Randomly fill missing fields
     if (!topic) {
-      return NextResponse.json(
-        { error: "Topic is required" },
-        { status: 400 }
-      );
+      const topics = ['AI Technology', 'Web Development', 'Data Science', 'Machine Learning', 'Cloud Computing', 'Cybersecurity', 'Mobile Development', 'DevOps', 'Blockchain', 'IoT'];
+      topic = topics[Math.floor(Math.random() * topics.length)];
+    }
+
+    if (!author) {
+      const allAuthors = await db.select().from(authors);
+      if (allAuthors.length > 0) {
+        author = allAuthors[Math.floor(Math.random() * allAuthors.length)];
+      }
+    }
+
+    if (!image) {
+      try {
+        const blogFiles = await readdir(BLOG_DIR);
+        if (blogFiles.length > 0) {
+          const randomImage = blogFiles[Math.floor(Math.random() * blogFiles.length)];
+          image = `/images/blog/${randomImage}`;
+        }
+      } catch (e) {
+        // No images available
+      }
     }
 
     if (!GEMINI_API_KEY || GEMINI_API_KEY === "your_gemini_api_key_here") {
