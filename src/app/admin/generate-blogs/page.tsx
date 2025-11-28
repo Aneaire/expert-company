@@ -826,31 +826,15 @@ if (previewMode && generatedJSX) {
                       <Lightbulb className="w-4 h-4" />
                       AI Improvement Prompt
                     </h4>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => {
-                        navigator.clipboard.writeText(`Please improve this React JSX blog component based on the following requirements:
-
-ORIGINAL JSX CODE: [pasted below]
-
-CRITICAL OUTPUT REQUIREMENTS:
-• DO NOT include any React imports (import statements)
-• DO NOT create function components or export statements
-• DO NOT wrap in React component syntax
-• Start directly with the <article> tag
-• Return ONLY the inner JSX content that replaces the original code
-• Maintain identical HTML structure and className attributes
-
-IMPROVEMENT REQUIREMENTS:
-• Keep all className attributes and styling unchanged
-• Preserve the article wrapper and all semantic structure
-• Only modify text content, examples, and descriptions
-• Ensure the component remains fully functional`);
-                        showToast("Improvement prompt copied to clipboard", "success");
-                      }}
-                      className="text-slate-400 hover:text-slate-600 text-xs"
-                    >
+                     <Button
+                       size="sm"
+                       variant="ghost"
+                       onClick={() => {
+                         navigator.clipboard.writeText(generateImprovementPrompt());
+                         showToast("Improvement prompt copied to clipboard", "success");
+                       }}
+                       className="text-slate-400 hover:text-slate-600 text-xs"
+                     >
                       <Copy className="w-3 h-3 mr-1" />
                       Copy Prompt
                     </Button>
