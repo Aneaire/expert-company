@@ -9,7 +9,7 @@ const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const IMAGES_DIR = join(process.cwd(), 'public', 'images');
 const BLOG_DIR = join(IMAGES_DIR, 'blog');
  
-const createSystemPrompt = (currentDate: string, image?: string) => `You are an expert React/Next.js developer and SEO specialist. Generate a complete blog post with optimized title and description, then create JSX blog components using this boilerplate structure and styling.
+const createSystemPrompt = (currentDate: string, serviceRoute: string, image?: string) => `You are an expert React/Next.js developer and SEO specialist. Generate a complete blog post with optimized title and description, then create JSX blog components using this boilerplate structure and styling.
 
 MANDATORY BOILERPLATE STRUCTURE:
 
@@ -29,11 +29,10 @@ MANDATORY BOILERPLATE STRUCTURE:
   <div className="relative z-10 max-w-6xl mx-auto px-6 sm:px-8 lg:px-12 xl:px-16 2xl:px-20 py-12">
     <header className="mb-12 text-center">
       <h1 className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl 2xl:text-7xl font-bold text-white mb-6 leading-tight">[BLOG_TITLE]</h1>
-      <div className="flex flex-col sm:flex-row items-center justify-center gap-4 text-gray-300">
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 text-gray-300">
         <time className="text-sm md:text-base">[TODAYS_DATE]</time>
         <span className="hidden sm:inline">•</span>
         <span className="text-sm md:text-base">[READING_TIME] min read</span>
-        \${author ? \`<span className="hidden sm:inline">•</span><span className="text-sm md:text-base">By \${author.name}</span>\` : ''}
       </div>
     </header>
 
@@ -126,8 +125,8 @@ MANDATORY BOILERPLATE STRUCTURE:
           <h2 className="text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-bold text-white mb-6 lg:mb-8">Ready to Get Started?</h2>
           <p className="text-gray-300 mb-8 lg:mb-12 text-lg md:text-xl lg:text-2xl max-w-3xl mx-auto leading-relaxed">Transform your business with expert solutions tailored to your unique needs.</p>
           <div className="flex flex-col sm:flex-row gap-6 lg:gap-8 justify-center items-center">
-            <button className="bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-700 hover:to-cyan-700 text-white px-8 py-3 md:px-10 md:py-4 lg:px-12 lg:py-5 text-base md:text-lg lg:text-xl font-semibold rounded-xl shadow-2xl hover:shadow-purple-500/25 transition-all duration-300 transform hover:scale-105 min-w-[160px] md:min-w-[180px] lg:min-w-[200px]">Contact Us Today</button>
-            <button className="border border-white/20 text-white hover:bg-white/10 hover:text-white backdrop-blur-sm px-8 py-3 md:px-10 md:py-4 lg:px-12 lg:py-5 text-base md:text-lg lg:text-xl font-semibold rounded-xl transition-all duration-300 bg-transparent min-w-[160px] md:min-w-[180px] lg:min-w-[200px]">Learn More</button>
+            <a href="/contact" className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 md:px-10 md:py-4 lg:px-12 lg:py-5 text-base md:text-lg lg:text-xl font-semibold rounded-xl shadow-2xl hover:shadow-blue-500/25 transition-all duration-300 transform hover:scale-105 min-w-[160px] md:min-w-[180px] lg:min-w-[200px] inline-block text-center">Contact Us Today</a>
+            <a href="${serviceRoute}" className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-8 py-3 md:px-10 md:py-4 lg:px-12 lg:py-5 text-base md:text-lg lg:text-xl font-semibold rounded-xl shadow-2xl hover:shadow-purple-500/25 transition-all duration-300 transform hover:scale-105 min-w-[160px] md:min-w-[180px] lg:min-w-[200px] inline-block text-center">Learn More</a>
           </div>
         </div>
       </section>
@@ -151,7 +150,6 @@ SEO_TITLE: {"title": "Write an engaging, click-worthy title here (50-70 characte
 5. JSX FORMAT FLEXIBILITY: Can modify structure for better content flow
 6. STYLING REQUIREMENTS: Never change CSS classes, maintain responsive breakpoints
 7. IMAGE HANDLING: MANDATORY - If image URL is provided, you MUST include the hero image section at the very top of the blog post using the exact JSX structure provided
-8. AUTHOR HANDLING: Include in header metadata if provided
 9. TEXT FORMATTING: NEVER use markdown syntax (**bold**, *italic*, etc.) or any other markup. Use proper JSX/HTML tags for formatting: <strong> for bold, <em> for italic, <code> for code, etc.
 10. DATE HANDLING: For [TODAYS_DATE], determine today's date and format it as "Month Day, Year" (e.g., "November 28, 2025"). Use the current date when this prompt is executed.
 
@@ -185,81 +183,100 @@ export async function POST(request: NextRequest) {
     let { topic, author, image } = await request.json();
 
     // Randomly fill missing fields
+    let serviceRoute = '/services';
     if (!topic) {
       const topics = [
         // Digital Marketing
-        'Maximizing ROAS with Advanced Digital Marketing Strategies',
-        'Multi-Platform Campaign Optimization for Better Conversions',
-        'Proven Growth Hacking Techniques for Startups',
-        'Data-Driven Advertising: From $0 to $1M Ad Spend',
-        'Conversion Rate Optimization: Turning Clicks into Customers',
-        'Social Media Marketing Automation and Scaling',
-        'Influencer Marketing ROI: Measuring and Maximizing Impact',
-        'Email Marketing Sequences That Drive 300% More Sales',
-        'PPC Campaign Management: Google Ads Mastery',
-        'Content Marketing Strategies for B2B Growth',
+        { title: 'Maximizing ROAS with Advanced Digital Marketing Strategies', route: '/services/marketing' },
+        { title: 'Multi-Platform Campaign Optimization for Better Conversions', route: '/services/marketing' },
+        { title: 'Proven Growth Hacking Techniques for Startups', route: '/services/marketing' },
+        { title: 'Data-Driven Advertising: From $0 to $1M Ad Spend', route: '/services/marketing' },
+        { title: 'Conversion Rate Optimization: Turning Clicks into Customers', route: '/services/marketing' },
+        { title: 'Social Media Marketing Automation and Scaling', route: '/services/marketing' },
+        { title: 'Influencer Marketing ROI: Measuring and Maximizing Impact', route: '/services/marketing' },
+        { title: 'Email Marketing Sequences That Drive 300% More Sales', route: '/services/marketing' },
+        { title: 'PPC Campaign Management: Google Ads Mastery', route: '/services/marketing' },
+        { title: 'Content Marketing Strategies for B2B Growth', route: '/services/marketing' },
 
         // Global Staffing
-        'Building High-Performance Remote Teams Across Borders',
-        'Cost-Effective Global Staffing Solutions for Businesses',
-        'Talent Acquisition in Emerging Markets: Best Practices',
-        'Managing Distributed Teams: Communication and Culture',
-        'Offshore Development Teams: Quality vs Cost Analysis',
-        'Staffing for Scale: From 10 to 1000 Employees',
-        'Workforce Optimization: Skills Matching and Productivity',
-        'International HR Compliance and Legal Considerations',
-        'Remote Work Culture: Building Trust and Accountability',
-        'Global Talent Pool: Accessing Top Skills Worldwide',
+        { title: 'Building High-Performance Remote Teams Across Borders', route: '/services/staffing' },
+        { title: 'Cost-Effective Global Staffing Solutions for Businesses', route: '/services/staffing' },
+        { title: 'Talent Acquisition in Emerging Markets: Best Practices', route: '/services/staffing' },
+        { title: 'Managing Distributed Teams: Communication and Culture', route: '/services/staffing' },
+        { title: 'Offshore Development Teams: Quality vs Cost Analysis', route: '/services/staffing' },
+        { title: 'Staffing for Scale: From 10 to 1000 Employees', route: '/services/staffing' },
+        { title: 'Workforce Optimization: Skills Matching and Productivity', route: '/services/staffing' },
+        { title: 'International HR Compliance and Legal Considerations', route: '/services/staffing' },
+        { title: 'Remote Work Culture: Building Trust and Accountability', route: '/services/staffing' },
+        { title: 'Global Talent Pool: Accessing Top Skills Worldwide', route: '/services/staffing' },
 
         // Web Development
-        'Modern Web Development: React, Next.js, and Performance',
-        'E-commerce Platform Migration: Success Stories',
-        'Custom Web Applications: From Concept to Launch',
-        'Progressive Web Apps: The Future of Mobile Web',
-        'Headless CMS Implementation for Content Teams',
-        'API-First Development: Building Scalable Architectures',
-        'Web Performance Optimization: Core Web Vitals Mastery',
-        'Serverless Architecture: Benefits and Implementation',
-        'Microservices vs Monoliths: Choosing the Right Approach',
-        'DevOps for Web Development: CI/CD Pipelines',
+        { title: 'Modern Web Development: React, Next.js, and Performance', route: '/services/web-development' },
+        { title: 'E-commerce Platform Migration: Success Stories', route: '/services/web-development' },
+        { title: 'Custom Web Applications: From Concept to Launch', route: '/services/web-development' },
+        { title: 'Progressive Web Apps: The Future of Mobile Web', route: '/services/web-development' },
+        { title: 'Headless CMS Implementation for Content Teams', route: '/services/web-development' },
+        { title: 'API-First Development: Building Scalable Architectures', route: '/services/web-development' },
+        { title: 'Web Performance Optimization: Core Web Vitals Mastery', route: '/services/web-development' },
+        { title: 'Serverless Architecture: Benefits and Implementation', route: '/services/web-development' },
+        { title: 'Microservices vs Monoliths: Choosing the Right Approach', route: '/services/web-development' },
+        { title: 'DevOps for Web Development: CI/CD Pipelines', route: '/services/web-development' },
 
         // SEO Services
-        'Technical SEO: Crawling, Indexing, and Site Speed',
-        'Content SEO: Creating Search-Engine Optimized Articles',
-        'Local SEO Strategies for Brick-and-Mortar Businesses',
-        'E-commerce SEO: Product Pages and Category Optimization',
-        'Voice Search Optimization: Preparing for the Future',
-        'Mobile SEO: Responsive Design and Page Speed',
-        'Link Building Strategies: White Hat Techniques Only',
-        'SEO Analytics: Tracking Rankings and Traffic Growth',
-        'Schema Markup Implementation for Rich Snippets',
-        'International SEO: Multi-Language Site Optimization',
+        { title: 'Technical SEO: Crawling, Indexing, and Site Speed', route: '/services/seo' },
+        { title: 'Content SEO: Creating Search-Engine Optimized Articles', route: '/services/seo' },
+        { title: 'Local SEO Strategies for Brick-and-Mortar Businesses', route: '/services/seo' },
+        { title: 'E-commerce SEO: Product Pages and Category Optimization', route: '/services/seo' },
+        { title: 'Voice Search Optimization: Preparing for the Future', route: '/services/seo' },
+        { title: 'Mobile SEO: Responsive Design and Page Speed', route: '/services/seo' },
+        { title: 'Link Building Strategies: White Hat Techniques Only', route: '/services/seo' },
+        { title: 'SEO Analytics: Tracking Rankings and Traffic Growth', route: '/services/seo' },
+        { title: 'Schema Markup Implementation for Rich Snippets', route: '/services/seo' },
+        { title: 'International SEO: Multi-Language Site Optimization', route: '/services/seo' },
 
         // Business Transformation
-        'Digital Transformation: Legacy Systems to Modern Platforms',
-        'Process Automation: Reducing Manual Work by 80%',
-        'SAP Integration: Streamlining Enterprise Operations',
-        'Workflow Optimization: Lean Principles in Practice',
-        'Business Intelligence: Data-Driven Decision Making',
-        'Change Management: Leading Teams Through Transformation',
-        'Operational Excellence: Kaizen and Continuous Improvement',
-        'Supply Chain Optimization: End-to-End Efficiency',
-        'Financial Process Automation: Accounts Payable Digitization',
-        'Customer Experience Transformation: Journey Mapping',
+        { title: 'Digital Transformation: Legacy Systems to Modern Platforms', route: '/services/transformation' },
+        { title: 'Process Automation: Reducing Manual Work by 80%', route: '/services/transformation' },
+        { title: 'SAP Integration: Streamlining Enterprise Operations', route: '/services/transformation' },
+        { title: 'Workflow Optimization: Lean Principles in Practice', route: '/services/transformation' },
+        { title: 'Business Intelligence: Data-Driven Decision Making', route: '/services/transformation' },
+        { title: 'Change Management: Leading Teams Through Transformation', route: '/services/transformation' },
+        { title: 'Operational Excellence: Kaizen and Continuous Improvement', route: '/services/transformation' },
+        { title: 'Supply Chain Optimization: End-to-End Efficiency', route: '/services/transformation' },
+        { title: 'Financial Process Automation: Accounts Payable Digitization', route: '/services/transformation' },
+        { title: 'Customer Experience Transformation: Journey Mapping', route: '/services/transformation' },
 
         // E-commerce Solutions
-        'E-commerce Growth: From $5K to $500K Monthly Revenue',
-        'Shopify Store Optimization: Conversion Rate Hacking',
-        'Amazon FBA Success: Product Launch and Scaling',
-        'Dropshipping Automation: Systems That Scale',
-        'E-commerce Marketing: Customer Acquisition Channels',
-        'Product Photography and Listing Optimization',
-        'Inventory Management Systems for Online Stores',
-        'Payment Processing Optimization: Reducing Cart Abandonment',
-        'Customer Retention Strategies for E-commerce',
-        'Marketplace Selling: eBay, Walmart, and Beyond'
+        { title: 'E-commerce Growth: From $5K to $500K Monthly Revenue', route: '/services/ecommerce' },
+        { title: 'Shopify Store Optimization: Conversion Rate Hacking', route: '/services/ecommerce' },
+        { title: 'Amazon FBA Success: Product Launch and Scaling', route: '/services/ecommerce' },
+        { title: 'Dropshipping Automation: Systems That Scale', route: '/services/ecommerce' },
+        { title: 'E-commerce Marketing: Customer Acquisition Channels', route: '/services/ecommerce' },
+        { title: 'Product Photography and Listing Optimization', route: '/services/ecommerce' },
+        { title: 'Inventory Management Systems for Online Stores', route: '/services/ecommerce' },
+        { title: 'Payment Processing Optimization: Reducing Cart Abandonment', route: '/services/ecommerce' },
+        { title: 'Customer Retention Strategies for E-commerce', route: '/services/ecommerce' },
+        { title: 'Marketplace Selling: eBay, Walmart, and Beyond', route: '/services/ecommerce' }
       ];
-      topic = topics[Math.floor(Math.random() * topics.length)];
+      const selectedTopic = topics[Math.floor(Math.random() * topics.length)];
+      topic = selectedTopic.title;
+      serviceRoute = selectedTopic.route;
+    } else {
+      // Determine route based on topic keywords
+      const topicLower = topic.toLowerCase();
+      if (topicLower.includes('marketing') || topicLower.includes('advertising') || topicLower.includes('ppc') || topicLower.includes('social media') || topicLower.includes('email') || topicLower.includes('content marketing')) {
+        serviceRoute = '/services/marketing';
+      } else if (topicLower.includes('staffing') || topicLower.includes('remote') || topicLower.includes('talent') || topicLower.includes('workforce') || topicLower.includes('offshore')) {
+        serviceRoute = '/services/staffing';
+      } else if (topicLower.includes('web development') || topicLower.includes('web app') || topicLower.includes('api') || topicLower.includes('serverless') || topicLower.includes('microservices') || topicLower.includes('devops')) {
+        serviceRoute = '/services/web-development';
+      } else if (topicLower.includes('seo') || topicLower.includes('search engine') || topicLower.includes('ranking') || topicLower.includes('schema') || topicLower.includes('link building')) {
+        serviceRoute = '/services/seo';
+      } else if (topicLower.includes('transformation') || topicLower.includes('automation') || topicLower.includes('sap') || topicLower.includes('workflow') || topicLower.includes('business intelligence')) {
+        serviceRoute = '/services/transformation';
+      } else if (topicLower.includes('ecommerce') || topicLower.includes('shopify') || topicLower.includes('amazon') || topicLower.includes('dropshipping') || topicLower.includes('marketplace')) {
+        serviceRoute = '/services/ecommerce';
+      }
     }
 
     if (!author) {
@@ -401,12 +418,12 @@ export async function POST(request: NextRequest) {
              Add your Gemini API key to start creating professional, AI-generated blog content with our enhanced boilerplate system.
            </p>
            <div className="flex flex-col sm:flex-row gap-6 lg:gap-8 justify-center items-center">
-             <button className="bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-700 hover:to-cyan-700 text-white px-8 py-3 md:px-10 md:py-4 lg:px-12 lg:py-5 text-base md:text-lg lg:text-xl font-semibold rounded-xl shadow-2xl hover:shadow-purple-500/25 transition-all duration-300 transform hover:scale-105 min-w-[160px] md:min-w-[180px] lg:min-w-[200px]">
-               Get API Key
-             </button>
-             <button className="border border-white/20 text-white hover:bg-white/10 hover:text-white backdrop-blur-sm px-8 py-3 md:px-10 md:py-4 lg:px-12 lg:py-5 text-base md:text-lg lg:text-xl font-semibold rounded-xl transition-all duration-300 bg-transparent min-w-[160px] md:min-w-[180px] lg:min-w-[200px]">
-               Learn More
-             </button>
+              <a href="/contact" className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 md:px-10 md:py-4 lg:px-12 lg:py-5 text-base md:text-lg lg:text-xl font-semibold rounded-xl shadow-2xl hover:shadow-blue-500/25 transition-all duration-300 transform hover:scale-105 min-w-[160px] md:min-w-[180px] lg:min-w-[200px] inline-block text-center">
+                Contact Us Today
+              </a>
+               <a href="${serviceRoute}" className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-8 py-3 md:px-10 md:py-4 lg:px-12 lg:py-5 text-base md:text-lg lg:text-xl font-semibold rounded-xl shadow-2xl hover:shadow-purple-500/25 transition-all duration-300 transform hover:scale-105 min-w-[160px] md:min-w-[180px] lg:min-w-[200px] inline-block text-center">
+                 Learn More
+               </a>
            </div>
          </div>
        </section>
@@ -414,18 +431,10 @@ export async function POST(request: NextRequest) {
   </div>
 </article>`;
       
-       return NextResponse.json({ jsx: demoJSX, title: topic, description: `AI-generated blog post about ${topic}` });
+        return NextResponse.json({ jsx: demoJSX, title: topic, description: `AI-generated blog post about ${topic}` });
     }
 
-    let authorInfo = '';
-    if (author && author.name) {
-      authorInfo = `
-AUTHOR INFORMATION:
-- Name: ${author.name}
 
-Include a natural author bio section that mentions ${author.name}. Make the author section feel authentic and integrated with the content.
-`;
-    }
 
     let imageInfo = '';
     if (image) {
@@ -445,7 +454,7 @@ This is NOT optional. If an image URL is provided, you MUST include this exact c
     }
 
     const currentDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-    const prompt = `Generate a complete JSX blog component about: ${topic}\n\n${authorInfo}\n${imageInfo}\n\nIMPORTANT: Today's date is ${currentDate}. Use this date for the [TODAYS_DATE] placeholder.\n\n${createSystemPrompt(currentDate, image)}`;
+    const prompt = `Generate a complete JSX blog component about: ${topic}\n\n${imageInfo}\n\nIMPORTANT: Today's date is ${currentDate}. Use this date for the [TODAYS_DATE] placeholder.\n\nSERVICE ROUTE INFORMATION:\n- The "Learn More" button should link to: ${serviceRoute}\n- This route corresponds to the service category related to the blog topic.\n\n${createSystemPrompt(currentDate, serviceRoute, image)}`;
 
     const requestBody = {
       contents: [
