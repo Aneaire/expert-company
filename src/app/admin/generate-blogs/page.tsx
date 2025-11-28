@@ -102,9 +102,75 @@ export default function GenerateBlogsPage() {
   const [editedCode, setEditedCode] = useState('');
   const [showEnhanceInput, setShowEnhanceInput] = useState(false);
 
+  // Cache management for unsaved blogs
+  const CACHE_KEY = 'unsaved-blog-draft';
+
+  const saveToCache = (data: {
+    topic: string;
+    generatedJSX: string;
+    generatedTitle: string;
+    generatedDescription: string;
+    selectedImage: string;
+    selectedAuthor?: Author;
+  }) => {
+    try {
+      localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+    } catch (error) {
+      console.warn('Failed to save blog draft to cache:', error);
+    }
+  };
+
+  const loadFromCache = () => {
+    try {
+      const cached = localStorage.getItem(CACHE_KEY);
+      return cached ? JSON.parse(cached) : null;
+    } catch (error) {
+      console.warn('Failed to load blog draft from cache:', error);
+      return null;
+    }
+  };
+
+  const clearCache = () => {
+    try {
+      localStorage.removeItem(CACHE_KEY);
+    } catch (error) {
+      console.warn('Failed to clear blog draft cache:', error);
+    }
+  };
+
 
 
   const [previewKey, setPreviewKey] = useState(Date.now());
+
+  // Load cached draft on component mount
+  useEffect(() => {
+    const cachedDraft = loadFromCache();
+    if (cachedDraft) {
+      setTopic(cachedDraft.topic || '');
+      setGeneratedJSX(cachedDraft.generatedJSX || '');
+      setGeneratedTitle(cachedDraft.generatedTitle || '');
+      setGeneratedDescription(cachedDraft.generatedDescription || '');
+      setSelectedImage(cachedDraft.selectedImage || '');
+      if (cachedDraft.selectedAuthor) {
+        setSelectedAuthor(cachedDraft.selectedAuthor);
+      }
+      showToast("Restored unsaved blog draft", "info");
+    }
+  }, []);
+
+  // Save to cache whenever blog content changes
+  useEffect(() => {
+    if (generatedJSX || generatedTitle || topic) {
+      saveToCache({
+        topic,
+        generatedJSX,
+        generatedTitle,
+        generatedDescription,
+        selectedImage,
+        selectedAuthor
+      });
+    }
+  }, [generatedJSX, generatedTitle, generatedDescription, topic, selectedImage, selectedAuthor]);
 
   // Simple JSX formatter for better readability
   const formatJSX = (jsx: string): string => {
@@ -469,8 +535,9 @@ export default function GenerateBlogsPage() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Failed to save");
 
-      setIsSaved(true);
-      showToast(`Blog saved: "${generatedTitle}"`, "success");
+       setIsSaved(true);
+       clearCache(); // Clear the cached draft since it's now saved
+       showToast(`Blog saved: "${generatedTitle}"`, "success");
     } catch {
       showToast('Failed to save blog', 'error');
     } finally {
