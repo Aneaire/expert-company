@@ -159,14 +159,6 @@ export default function GenerateBlogsPage() {
     }
   }, []);
 
-  // Handle pending toast notifications
-  useEffect(() => {
-    if (pendingToast) {
-      showToast(pendingToast.message, pendingToast.type);
-      setPendingToast(null);
-    }
-  }, [pendingToast]);
-
   // Save to cache whenever blog content changes
   useEffect(() => {
     if (generatedJSX || generatedTitle || topic) {
@@ -335,6 +327,14 @@ export default function GenerateBlogsPage() {
         break;
     }
   };
+
+  // Handle pending toast notifications
+  useEffect(() => {
+    if (pendingToast) {
+      showToast(pendingToast.message, pendingToast.type);
+      setPendingToast(null);
+    }
+  }, [pendingToast]);
 
 
 
