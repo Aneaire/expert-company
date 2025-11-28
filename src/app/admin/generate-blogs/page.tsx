@@ -159,14 +159,6 @@ export default function GenerateBlogsPage() {
     }
   }, []);
 
-  // Show toast when content is restored from cache
-  useEffect(() => {
-    if (restoredFromCache) {
-      showToast("Restored unsaved blog draft", "info");
-      setRestoredFromCache(false);
-    }
-  }, [restoredFromCache]);
-
   // Save to cache whenever blog content changes
   useEffect(() => {
     if (generatedJSX || generatedTitle || topic) {
@@ -335,6 +327,14 @@ export default function GenerateBlogsPage() {
         break;
     }
   };
+
+  // Show toast when content is restored from cache
+  useEffect(() => {
+    if (restoredFromCache) {
+      showToast("Restored unsaved blog draft", "info");
+      setRestoredFromCache(false);
+    }
+  }, [restoredFromCache]);
 
 
 
