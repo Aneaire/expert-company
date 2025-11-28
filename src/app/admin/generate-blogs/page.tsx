@@ -101,6 +101,7 @@ export default function GenerateBlogsPage() {
   const [showCodeModal, setShowCodeModal] = useState(false);
   const [editedCode, setEditedCode] = useState('');
   const [showEnhanceInput, setShowEnhanceInput] = useState(false);
+  const [restoredFromCache, setRestoredFromCache] = useState(false);
 
   // Cache management for unsaved blogs
   const CACHE_KEY = 'unsaved-blog-draft';
@@ -154,9 +155,17 @@ export default function GenerateBlogsPage() {
       if (cachedDraft.selectedAuthor) {
         setSelectedAuthor(cachedDraft.selectedAuthor);
       }
-      showToast("Restored unsaved blog draft", "info");
+      setRestoredFromCache(true);
     }
   }, []);
+
+  // Show toast when content is restored from cache
+  useEffect(() => {
+    if (restoredFromCache) {
+      showToast("Restored unsaved blog draft", "info");
+      setRestoredFromCache(false);
+    }
+  }, [restoredFromCache]);
 
   // Save to cache whenever blog content changes
   useEffect(() => {
