@@ -101,6 +101,7 @@ export default function GenerateBlogsPage() {
   const [showCodeModal, setShowCodeModal] = useState(false);
   const [editedCode, setEditedCode] = useState('');
   const [showEnhanceInput, setShowEnhanceInput] = useState(false);
+  const [pendingToast, setPendingToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
 
   // Cache management for unsaved blogs
   const CACHE_KEY = 'unsaved-blog-draft';
@@ -154,12 +155,17 @@ export default function GenerateBlogsPage() {
       if (cachedDraft.selectedAuthor) {
         setSelectedAuthor(cachedDraft.selectedAuthor);
       }
-      // Delay toast to ensure showToast is available
-      setTimeout(() => {
-        showToast("Restored unsaved blog draft", "info");
-      }, 100);
+      setPendingToast({ message: "Restored unsaved blog draft", type: "info" });
     }
   }, []);
+
+  // Handle pending toast notifications
+  useEffect(() => {
+    if (pendingToast) {
+      showToast(pendingToast.message, pendingToast.type);
+      setPendingToast(null);
+    }
+  }, [pendingToast]);
 
   // Save to cache whenever blog content changes
   useEffect(() => {
