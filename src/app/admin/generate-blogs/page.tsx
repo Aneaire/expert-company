@@ -553,20 +553,47 @@ export default function GenerateBlogsPage() {
     }
   };
 
-// Preview Modal Component
-<BlogEditorModal
-  isOpen={false}
-  onClose={() => setPreviewMode(false)}
-  jsx={generatedJSX}
-  title={generatedTitle || "Generated Blog"}
-  description={generatedDescription}
-  onSave={saveBlog}
-  isSaving={isSaving}
-  isSaved={isSaved}
-  onEnhance={handleEnhance}
-  isEnhancing={isEnhancing}
-  mode="preview"
-/>
+  // Generate improvement prompt for external AI platforms
+  const generateImprovementPrompt = () => {
+    return `Please improve this React JSX blog component based on the following requirements:
+
+ORIGINAL JSX CODE:
+${generatedJSX}
+
+CRITICAL OUTPUT REQUIREMENTS:
+• DO NOT include any React imports (import statements)
+• DO NOT create function components or export statements
+• DO NOT wrap in React component syntax
+• Start directly with the <article> tag
+• Return ONLY the inner JSX content that replaces the original code
+• Maintain identical HTML structure and className attributes
+
+IMPROVEMENT REQUIREMENTS:
+• Keep all className attributes and styling unchanged
+• Preserve the article wrapper and all semantic structure
+• Only modify text content, examples, and descriptions
+• Ensure the component remains fully functional
+
+EXTRA PROMPT: ${extraPrompt}
+
+Return ONLY the improved JSX code, no explanations or markdown formatting.`;
+  };
+
+  // Preview Modal Component
+  <BlogEditorModal
+    isOpen={false}
+    onClose={() => setPreviewMode(false)}
+    jsx={generatedJSX}
+    title={generatedTitle || "Generated Blog"}
+    description={generatedDescription}
+    onSave={saveBlog}
+    isSaving={isSaving}
+    isSaved={isSaved}
+    onEnhance={handleEnhance}
+    isEnhancing={isEnhancing}
+    mode="preview"
+    generateImprovementPrompt={generateImprovementPrompt}
+  />
 
 // Custom Preview Mode
 if (previewMode && generatedJSX) {
