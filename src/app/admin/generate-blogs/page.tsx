@@ -102,6 +102,22 @@ export default function GenerateBlogsPage() {
   const [editedCode, setEditedCode] = useState('');
   const [showEnhanceInput, setShowEnhanceInput] = useState(false);
 
+  // Toast Helper using Sonner
+  const showToast = (message: string, type: 'success' | 'error' | 'info' = 'info') => {
+    switch (type) {
+      case 'success':
+        toast.success(message);
+        break;
+      case 'error':
+        toast.error(message);
+        break;
+      case 'info':
+      default:
+        toast.info(message);
+        break;
+    }
+  };
+
   // Cache management for unsaved blogs
   const CACHE_KEY = 'unsaved-blog-draft';
 
@@ -314,22 +330,6 @@ export default function GenerateBlogsPage() {
   if (!user || user.publicMetadata?.role !== 'admin') {
     return null;
   }
-
-  // Toast Helper using Sonner
-  const showToast = (message: string, type: 'success' | 'error' | 'info' = 'info') => {
-    switch (type) {
-      case 'success':
-        toast.success(message);
-        break;
-      case 'error':
-        toast.error(message);
-        break;
-      case 'info':
-      default:
-        toast.info(message);
-        break;
-    }
-  };
 
 
 

@@ -9,7 +9,7 @@ const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const IMAGES_DIR = join(process.cwd(), 'public', 'images');
 const BLOG_DIR = join(IMAGES_DIR, 'blog');
  
-const SYSTEM_PROMPT = `You are an expert React/Next.js developer and SEO specialist. Generate a complete blog post with optimized title and description, then create JSX blog components using this EXACT boilerplate structure and styling.
+const createSystemPrompt = (currentDate: string) => `You are an expert React/Next.js developer and SEO specialist. Generate a complete blog post with optimized title and description, then create JSX blog components using this EXACT boilerplate structure and styling.
 
 MANDATORY BOILERPLATE STRUCTURE:
 
@@ -36,7 +36,7 @@ MANDATORY BOILERPLATE STRUCTURE:
     <header className="mb-12 text-center">
       <h1 className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl 2xl:text-7xl font-bold text-white mb-6 leading-tight">[BLOG_TITLE]</h1>
       <div className="flex flex-col sm:flex-row items-center justify-center gap-4 text-gray-300">
-        <time className="text-sm md:text-base">\${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</time>
+        <time className="text-sm md:text-base">${currentDate}</time>
         <span className="hidden sm:inline">•</span>
         <span className="text-sm md:text-base">[READING_TIME] min read</span>
         \${author ? \`<span className="hidden sm:inline">•</span><span className="text-sm md:text-base">By \${author.name}</span>\` : ''}
@@ -436,7 +436,8 @@ Include this image at the very top of the blog post using the specified image di
 `;
     }
 
-    const prompt = `Generate a complete JSX blog component about: ${topic}\n\n${authorInfo}\n${imageInfo}\n\n${SYSTEM_PROMPT}`;
+    const currentDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    const prompt = `Generate a complete JSX blog component about: ${topic}\n\n${authorInfo}\n${imageInfo}\n\n${createSystemPrompt(currentDate)}`;
 
     const requestBody = {
       contents: [
