@@ -313,7 +313,11 @@ export function BlogEditorModal({
 
                     {/* Template Text */}
                     <div className="text-xs text-slate-400 bg-slate-900/50 p-3 rounded border border-slate-600/30 font-mono whitespace-pre-wrap mb-3 max-h-32 overflow-y-auto custom-scrollbar">
-{`Please improve this React JSX blog component based on the following requirements:
+{generateImprovementPrompt ? (() => {
+  const fullPrompt = generateImprovementPrompt();
+  // Show first 300 chars of the prompt with JSX code included
+  return fullPrompt.length > 300 ? fullPrompt.substring(0, 300) + '...' : fullPrompt;
+})() : `Please improve this React JSX blog component based on the following requirements:
 
 ORIGINAL JSX CODE: [pasted below]
 
