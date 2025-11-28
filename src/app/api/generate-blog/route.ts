@@ -30,7 +30,7 @@ MANDATORY BOILERPLATE STRUCTURE:
     <header className="mb-12 text-center">
       <h1 className="text-3xl md:text-4xl lg:text-5xl xl:text-6xl 2xl:text-7xl font-bold text-white mb-6 leading-tight">[BLOG_TITLE]</h1>
       <div className="flex flex-col sm:flex-row items-center justify-center gap-4 text-gray-300">
-        <time className="text-sm md:text-base">[CURRENT_DATE]</time>
+        <time className="text-sm md:text-base">[TODAYS_DATE]</time>
         <span className="hidden sm:inline">•</span>
         <span className="text-sm md:text-base">[READING_TIME] min read</span>
         \${author ? \`<span className="hidden sm:inline">•</span><span className="text-sm md:text-base">By \${author.name}</span>\` : ''}
@@ -153,12 +153,12 @@ SEO_TITLE: {"title": "Write an engaging, click-worthy title here (50-70 characte
 7. IMAGE HANDLING: MANDATORY - If image URL is provided, you MUST include the hero image section at the very top of the blog post using the exact JSX structure provided
 8. AUTHOR HANDLING: Include in header metadata if provided
 9. TEXT FORMATTING: NEVER use markdown syntax (**bold**, *italic*, etc.) or any other markup. Use proper JSX/HTML tags for formatting: <strong> for bold, <em> for italic, <code> for code, etc.
-10. DATE HANDLING: For [CURRENT_DATE], determine today's date and format it as "Month Day, Year" (e.g., "November 28, 2025"). Use the current date when this prompt is executed.
+10. DATE HANDLING: For [TODAYS_DATE], determine today's date and format it as "Month Day, Year" (e.g., "November 28, 2025"). Use the current date when this prompt is executed.
 
 Generate ONLY JSX markup without function wrappers, imports, or markdown formatting. Replace ALL placeholders with relevant, engaging content based on the given topic.
 
 FINAL REMINDERS:
-- For [CURRENT_DATE], use today's date: ${currentDate}
+- For [TODAYS_DATE], use today's date: ${currentDate}
 - If an image URL was provided in the IMAGE INFORMATION section above, you MUST include the hero image section at the very top of your JSX output.`;
 
 export async function POST(request: NextRequest) {
@@ -445,7 +445,7 @@ This is NOT optional. If an image URL is provided, you MUST include this exact c
     }
 
     const currentDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-    const prompt = `Generate a complete JSX blog component about: ${topic}\n\n${authorInfo}\n${imageInfo}\n\nIMPORTANT: Today's date is ${currentDate}. Use this date for the [CURRENT_DATE] placeholder.\n\n${createSystemPrompt(currentDate, image)}`;
+    const prompt = `Generate a complete JSX blog component about: ${topic}\n\n${authorInfo}\n${imageInfo}\n\nIMPORTANT: Today's date is ${currentDate}. Use this date for the [TODAYS_DATE] placeholder.\n\n${createSystemPrompt(currentDate, image)}`;
 
     const requestBody = {
       contents: [
