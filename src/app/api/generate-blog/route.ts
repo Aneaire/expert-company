@@ -9,7 +9,7 @@ const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const IMAGES_DIR = join(process.cwd(), 'public', 'images');
 const BLOG_DIR = join(IMAGES_DIR, 'blog');
  
-const createSystemPrompt = (image?: string) => `You are an expert React/Next.js developer and SEO specialist. Generate a complete blog post with optimized title and description, then create JSX blog components using this boilerplate structure and styling.
+const createSystemPrompt = (currentDate: string, image?: string) => `You are an expert React/Next.js developer and SEO specialist. Generate a complete blog post with optimized title and description, then create JSX blog components using this boilerplate structure and styling.
 
 MANDATORY BOILERPLATE STRUCTURE:
 
@@ -445,7 +445,7 @@ This is NOT optional. If an image URL is provided, you MUST include this exact c
     }
 
     const currentDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-    const prompt = `Generate a complete JSX blog component about: ${topic}\n\n${authorInfo}\n${imageInfo}\n\nIMPORTANT: Today's date is ${currentDate}. Use this date for the [CURRENT_DATE] placeholder.\n\n${createSystemPrompt(image)}`;
+    const prompt = `Generate a complete JSX blog component about: ${topic}\n\n${authorInfo}\n${imageInfo}\n\nIMPORTANT: Today's date is ${currentDate}. Use this date for the [CURRENT_DATE] placeholder.\n\n${createSystemPrompt(currentDate, image)}`;
 
     const requestBody = {
       contents: [
