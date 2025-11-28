@@ -9,7 +9,7 @@ const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const IMAGES_DIR = join(process.cwd(), 'public', 'images');
 const BLOG_DIR = join(IMAGES_DIR, 'blog');
  
-const createSystemPrompt = (currentDate: string) => `You are an expert React/Next.js developer and SEO specialist. Generate a complete blog post with optimized title and description, then create JSX blog components using this EXACT boilerplate structure and styling.
+const createSystemPrompt = (currentDate: string, image?: string) => `You are an expert React/Next.js developer and SEO specialist. Generate a complete blog post with optimized title and description, then create JSX blog components using this boilerplate structure and styling.
 
 MANDATORY BOILERPLATE STRUCTURE:
 
@@ -19,12 +19,6 @@ MANDATORY BOILERPLATE STRUCTURE:
 
   {/* Grain layer */}
   <div className="absolute inset-0 opacity-20 mix-blend-overlay pointer-events-none overflow-hidden" style={{backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=\\'0 0 200 200\\' xmlns=\\'http://www.w3.org/2000/svg\\'%3E%3Cfilter id=\\'grainFilter\\'%3E%3CfeTurbulence type=\\'turbulence\\' baseFrequency=\\'0.9\\' numOctaves=\\'4\\' result=\\'turbulence\\'/%3E%3CfeColorMatrix in=\\'turbulence\\' type=\\'saturate\\' values=\\'0\\'/%3E%3C/filter%3E%3Crect width=\\'100%25\\' height=\\'100%25\\' filter=\\'url(%23grainFilter)\\' opacity=\\'0.4\\'/%3E%3C/svg%3E")', backgroundSize: '250px 250px', animation: 'grain 4s ease-in-out infinite'}} />
-
-  {/* Hero Section - conditional */}
-  \${image ? \`<div className="relative">
-    <img src="\${image}" alt="Blog header" className="w-full h-64 md:h-96 xl:h-[600px] 2xl:h-[800px] object-cover" />
-    <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
-  </div>\` : ''}
 
   {/* Ambient lighting */}
   <div className="absolute inset-0 pointer-events-none">
@@ -147,17 +141,22 @@ SEO_TITLE: {"title": "Write an engaging, click-worthy title here (50-70 characte
 
 2. Then, generate the complete JSX blog component using the boilerplate structure above. Use the EXACT title from step 1 in the [BLOG_TITLE] placeholder.
 
-CONTENT GENERATION RULES:
+3. MANDATORY: If an image URL was provided, you MUST include the hero image section at the very top of the article, immediately after <article className="min-h-screen bg-black relative overflow-hidden isolate">
+
+ CONTENT GENERATION RULES:
 1. SEO OPTIMIZATION: Create compelling, keyword-rich titles (50-70 characters) and detailed meta descriptions (150-160 characters)
 2. CONTENT AMOUNT & DEPTH: Generate substantial content (1500-3000 words) with detailed explanations
 3. REPLACE ALL PLACEHOLDERS with topic-specific content
 4. CONTENT ADAPTATION: Customize content based on topic while maintaining structure
 5. JSX FORMAT FLEXIBILITY: Can modify structure for better content flow
 6. STYLING REQUIREMENTS: Never change CSS classes, maintain responsive breakpoints
-7. IMAGE HANDLING: Include hero section only if image provided
+7. IMAGE HANDLING: MANDATORY - If image URL is provided, you MUST include the hero image section at the very top of the blog post using the exact JSX structure provided
 8. AUTHOR HANDLING: Include in header metadata if provided
+9. TEXT FORMATTING: NEVER use markdown syntax (**bold**, *italic*, etc.) or any other markup. Use proper JSX/HTML tags for formatting: <strong> for bold, <em> for italic, <code> for code, etc.
 
-Generate ONLY JSX markup without function wrappers, imports, or markdown formatting. Replace ALL placeholders with relevant, engaging content based on the given topic.`;
+Generate ONLY JSX markup without function wrappers, imports, or markdown formatting. Replace ALL placeholders with relevant, engaging content based on the given topic.
+
+FINAL REMINDER: If an image URL was provided in the IMAGE INFORMATION section above, you MUST include the hero image section at the very top of your JSX output.`;
 
 export async function POST(request: NextRequest) {
   try {
@@ -274,47 +273,46 @@ export async function POST(request: NextRequest) {
           const randomImage = blogFiles[Math.floor(Math.random() * blogFiles.length)];
           image = `/images/blog/${randomImage}`;
         }
-      } catch (e) {
-        // No images available
-      }
+    } catch {
+      // No images available
+    }
     }
 
     if (!GEMINI_API_KEY || GEMINI_API_KEY === "your_gemini_api_key_here") {
       // Return a demo response using the new boilerplate
-      const demoJSX = `<article className="min-h-screen bg-black relative overflow-hidden isolate">
-  {/* Noise texture overlay - matching main page */}
-  <div 
-    className="absolute inset-0 opacity-15 mix-blend-screen pointer-events-none overflow-hidden"
-    style={{
-      backgroundImage: \`url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")\`,
-      backgroundSize: '300px 300px',
-      backgroundPosition: 'center',
-      animation: 'noise 3s ease-in-out infinite'
-    }}
-  />
-  
-  {/* Subtle grain layer */}
-  <div 
-    className="absolute inset-0 opacity-20 mix-blend-overlay pointer-events-none overflow-hidden"
-    style={{
-      backgroundImage: \`url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grainFilter'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.9' numOctaves='4' result='turbulence'/%3E%3CfeColorMatrix in='turbulence' type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grainFilter)' opacity='0.4'/%3E%3C/svg%3E")\`,
-      backgroundSize: '250px 250px',
-      backgroundPosition: 'center',
-      animation: 'grain 4s ease-in-out infinite'
-    }}
-  />
+       const demoJSX = `<article className="min-h-screen bg-black relative overflow-hidden isolate">
+   {/* Noise texture overlay - matching main page */}
+   <div
+     className="absolute inset-0 opacity-15 mix-blend-screen pointer-events-none overflow-hidden"
+     style={{
+       backgroundImage: \`url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")\`,
+       backgroundSize: '300px 300px',
+       backgroundPosition: 'center',
+       animation: 'noise 3s ease-in-out infinite'
+     }}
+   />
 
-  {/* Hero Section with Image */}
-  <div className="relative">
-    <img src="/images/3ca3a068-20a6-4224-a554-b36712d2579e.png" alt="Blog header" className="w-full h-64 md:h-96 object-cover" />
-    <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
-  </div>
+   {/* Subtle grain layer */}
+   <div
+     className="absolute inset-0 opacity-20 mix-blend-overlay pointer-events-none overflow-hidden"
+     style={{
+       backgroundImage: \`url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grainFilter'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.9' numOctaves='4' result='turbulence'/%3E%3CfeColorMatrix in='turbulence' type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grainFilter)' opacity='0.4'/%3E%3C/svg%3E")\`,
+       backgroundSize: '250px 250px',
+       backgroundPosition: 'center',
+       animation: 'grain 4s ease-in-out infinite'
+     }}
+   />
 
-  {/* Subtle ambient lighting - matching main page */}
-  <div className="absolute inset-0 pointer-events-none">
-    <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-purple-500/10 rounded-full filter blur-3xl animate-pulse"></div>
-    <div className="absolute bottom-1/4 right-1/4 w-72 h-72 bg-cyan-500/10 rounded-full filter blur-3xl animate-pulse" style={{ animationDelay: '2s' }}></div>
-  </div>
+   ${image ? `<div className="relative">
+     <img src="${image}" alt="Blog header" className="w-full h-64 md:h-96 xl:h-[600px] 2xl:h-[800px] object-cover" />
+     <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
+   </div>` : ''}
+
+   {/* Subtle ambient lighting - matching main page */}
+   <div className="absolute inset-0 pointer-events-none">
+     <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-purple-500/10 rounded-full filter blur-3xl animate-pulse"></div>
+     <div className="absolute bottom-1/4 right-1/4 w-72 h-72 bg-cyan-500/10 rounded-full filter blur-3xl animate-pulse" style={{ animationDelay: '2s' }}></div>
+   </div>
 
    <div className="relative z-10 max-w-6xl mx-auto px-6 sm:px-8 lg:px-12 xl:px-16 2xl:px-20 py-12">
      <header className="mb-12 text-center">
@@ -413,7 +411,7 @@ export async function POST(request: NextRequest) {
   </div>
 </article>`;
       
-      return NextResponse.json({ jsx: demoJSX });
+       return NextResponse.json({ jsx: demoJSX, title: topic, description: `AI-generated blog post about ${topic}` });
     }
 
     let authorInfo = '';
@@ -429,15 +427,22 @@ Include a natural author bio section that mentions ${author.name}. Make the auth
     let imageInfo = '';
     if (image) {
       imageInfo = `
-IMAGE INFORMATION:
+MANDATORY HERO IMAGE REQUIREMENT:
 - Image URL: ${image}
 
-Include this image at the very top of the blog post using the specified image display pattern.
+CRITICAL: You MUST include this exact hero image section at the very beginning of your JSX output, immediately after the opening <article> tag:
+
+<div className="relative">
+  <img src="${image}" alt="Blog header" className="w-full h-64 md:h-96 xl:h-[600px] 2xl:h-[800px] object-cover" />
+  <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
+</div>
+
+This is NOT optional. If an image URL is provided, you MUST include this exact code. The hero image goes at the top of the blog post, before the header section.
 `;
     }
 
     const currentDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-    const prompt = `Generate a complete JSX blog component about: ${topic}\n\n${authorInfo}\n${imageInfo}\n\n${createSystemPrompt(currentDate)}`;
+    const prompt = `Generate a complete JSX blog component about: ${topic}\n\n${authorInfo}\n${imageInfo}\n\n${createSystemPrompt(currentDate, image)}`;
 
     const requestBody = {
       contents: [

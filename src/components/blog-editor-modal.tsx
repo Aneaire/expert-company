@@ -7,7 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import {
-  Eye, Save, X, Monitor, Tablet, Smartphone, Terminal, Copy, Loader2, Edit
+  Eye, Save, X, Monitor, Tablet, Smartphone, Terminal, Copy, Loader2, Edit, Sparkles, Wand2
 } from "lucide-react";
 
 interface BlogEditorModalProps {
@@ -15,6 +15,7 @@ interface BlogEditorModalProps {
   onClose: () => void;
   jsx: string;
   title: string;
+  description?: string;
   onSave: (editedJsx?: string) => Promise<void>;
   isSaving: boolean;
   isSaved: boolean;
@@ -29,6 +30,7 @@ export function BlogEditorModal({
   onClose,
   jsx,
   title,
+  description,
   onSave,
   isSaving,
   isSaved,
@@ -41,6 +43,7 @@ export function BlogEditorModal({
   const [showCodeModal, setShowCodeModal] = useState(false);
   const [editedCode, setEditedCode] = useState(jsx);
   const [extraPrompt, setExtraPrompt] = useState('');
+  const [showEnhanceInput, setShowEnhanceInput] = useState(false);
 
   const showToast = (message: string, type: 'success' | 'error' | 'info' = 'info') => {
     switch (type) {
@@ -143,9 +146,93 @@ export function BlogEditorModal({
             "max-w-7xl rounded-lg border border-slate-800 min-h-screen"
           )}
         >
+          {/* SEO Metadata Preview - only in preview mode */}
+          {mode === 'preview' && (title || description) && (
+            <div className="p-6">
+              <div className="max-w-4xl mx-auto">
+                <div className="bg-gradient-to-r from-slate-900/95 to-slate-800/95 backdrop-blur-sm rounded-xl border border-slate-700/50 shadow-2xl p-6 mb-6">
+                  <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                    <Sparkles className="w-5 h-5 text-purple-400" />
+                    Generated SEO Metadata
+                  </h3>
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    {title && (
+                      <div className="bg-slate-800/60 backdrop-blur-sm rounded-lg p-4 border border-purple-500/30 shadow-lg">
+                        <div className="text-sm font-medium text-purple-300 mb-2 flex items-center gap-2">
+                          <div className="w-2 h-2 bg-purple-400 rounded-full"></div>
+                          Title ({title.length} chars)
+                        </div>
+                        <div className="text-white font-medium leading-tight text-lg">{title}</div>
+                      </div>
+                    )}
+                    {description && (
+                      <div className="bg-slate-800/60 backdrop-blur-sm rounded-lg p-4 border border-cyan-500/30 shadow-lg">
+                        <div className="text-sm font-medium text-cyan-300 mb-2 flex items-center gap-2">
+                          <div className="w-2 h-2 bg-cyan-400 rounded-full"></div>
+                          Description ({description.length} chars)
+                        </div>
+                        <div className="text-slate-200 leading-relaxed">{description}</div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
           <BlogPreview jsx={editedCode} />
         </div>
       </div>
+
+      {/* Floating Enhance Button - only in preview mode */}
+      {mode === 'preview' && onEnhance && (
+        <div className="absolute bottom-6 right-6">
+          <AnimatePresence>
+            {showEnhanceInput ? (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.9, y: 20 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.9, y: 20 }}
+                className="bg-slate-900/95 border border-white/10 p-4 rounded-2xl shadow-2xl w-96 backdrop-blur-xl"
+              >
+                <div className="flex justify-between items-center mb-3">
+                  <h3 className="text-sm font-medium text-white flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-purple-400" />
+                    AI Enhancement
+                  </h3>
+                  <button onClick={() => setShowEnhanceInput(false)} className="text-slate-400 hover:text-white">
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+                <textarea
+                  value={extraPrompt}
+                  onChange={(e) => setExtraPrompt(e.target.value)}
+                  placeholder="How should I improve this?"
+                  className="w-full h-20 text-sm text-slate-300 bg-slate-800/50 border border-slate-600/30 rounded px-3 py-2 resize-none focus:outline-none focus:border-purple-500/50 placeholder:text-slate-500"
+                  onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && handleEnhance()}
+                />
+                <Button
+                  onClick={handleEnhance}
+                  disabled={isEnhancing}
+                  className="w-full mt-3 bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-700 hover:to-cyan-700"
+                >
+                  {isEnhancing ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Wand2 className="w-4 h-4 mr-2" />}
+                  Enhance
+                </Button>
+              </motion.div>
+            ) : (
+              <motion.button
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                whileHover={{ scale: 1.05 }}
+                onClick={() => setShowEnhanceInput(true)}
+                className="bg-gradient-to-r from-purple-600 to-cyan-600 p-4 rounded-full shadow-lg text-white shadow-purple-500/25"
+              >
+                <Sparkles className="w-6 h-6" />
+              </motion.button>
+            )}
+          </AnimatePresence>
+        </div>
+      )}
 
       {/* Code Modal */}
       <AnimatePresence>
@@ -154,14 +241,14 @@ export function BlogEditorModal({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+            className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[60] flex items-center justify-center p-4"
             onClick={() => setShowCodeModal(false)}
           >
             <motion.div
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
-              className="bg-slate-900 border border-white/10 rounded-xl shadow-2xl w-full max-w-6xl h-[95vh] flex flex-col"
+              className="bg-slate-900 border border-white/10 rounded-xl shadow-2xl w-full max-w-6xl h-[95vh] flex flex-col relative z-[70]"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Fixed Header */}
