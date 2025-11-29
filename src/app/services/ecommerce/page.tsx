@@ -7,6 +7,7 @@ import { motion } from "framer-motion"
 import { CheckCircle, ShoppingCart, TrendingUp, Globe, Package, BarChart } from "lucide-react"
 import Link from "next/link"
 import { AnimatedCounter } from "@/components/animated-counter"
+import { BlogCarousel } from "@/components/blog-carousel"
 
 const ecommerceStats = [
   { value: "120", label: "Ecommerce Brands", icon: ShoppingCart },
@@ -301,16 +302,16 @@ export default function EcommerceSolutions() {
             </p>
           </motion.div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-8 xl:gap-10 2xl:gap-12">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 xl:gap-8">
              {platforms.map((platform, index) => (
                <motion.div
-                 key={index}
-                 className="bg-slate-900/50 backdrop-blur-sm rounded-2xl p-8 xl:p-10 2xl:p-12 border border-white/10 hover:border-emerald-500/30 transition-colors duration-300"
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, ease: "easeOut", delay: 0.2 + index * 0.05 }}
-              >
-                <div className="bg-gradient-to-r from-emerald-600/20 to-pink-600/20 rounded-2xl p-8 xl:p-10 2xl:p-12 border border-emerald-500/30 h-full">
+                  key={index}
+                  className="bg-slate-900/50 backdrop-blur-sm rounded-2xl p-4 xl:p-6 border border-white/10 hover:border-emerald-500/30 transition-colors duration-300"
+                 initial={{ opacity: 0, y: 30 }}
+                 animate={{ opacity: 1, y: 0 }}
+                 transition={{ duration: 0.5, ease: "easeOut", delay: 0.2 + index * 0.05 }}
+               >
+                 <div className="bg-gradient-to-r from-emerald-600/20 to-pink-600/20 rounded-xl p-4 xl:p-6 border border-emerald-500/30 h-full">
                   <div className="text-5xl xl:text-6xl mb-4">{platform.icon}</div>
                   <h3 className="text-xl xl:text-2xl font-bold text-white mb-4">{platform.name}</h3>
                   <p className="text-gray-300 leading-relaxed">{platform.description}</p>
@@ -404,6 +405,12 @@ export default function EcommerceSolutions() {
           </motion.div>
         </div>
       </section>
+
+      <BlogCarousel 
+        limit={4} 
+        title="Related Insights" 
+        subtitle="Learn about e-commerce success strategies and growth tactics"
+      />
 
       <Footer />
     </div>

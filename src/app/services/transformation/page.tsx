@@ -7,6 +7,7 @@ import { motion } from "framer-motion"
 import { CheckCircle, Clock, Zap, Globe, TrendingUp } from "lucide-react"
 import Link from "next/link"
 import { AnimatedCounter } from "@/components/animated-counter"
+import { BlogCarousel } from "@/components/blog-carousel"
 
 const transformationStats = [
   { value: "147+", label: "Businesses Transformed", icon: TrendingUp },
@@ -334,6 +335,12 @@ export default function BusinessTransformation() {
           </motion.div>
         </div>
       </section>
+
+      <BlogCarousel 
+        limit={4} 
+        title="Related Insights" 
+        subtitle="Discover business transformation strategies and case studies"
+      />
 
       <Footer />
     </div>

@@ -7,6 +7,7 @@ import { motion } from "framer-motion"
 import { CheckCircle, TrendingUp, Globe, BarChart, Target, DollarSign } from "lucide-react"
 import Link from "next/link"
 import { AnimatedCounter } from "@/components/animated-counter"
+import { BlogCarousel } from "@/components/blog-carousel"
 
 const marketingStats = [
   { value: "$220M+", label: "Ad Spend Managed", icon: DollarSign },
@@ -326,6 +327,12 @@ export default function DigitalMarketing() {
           </motion.div>
         </div>
       </section>
+
+      <BlogCarousel 
+        limit={4} 
+        title="Related Insights" 
+        subtitle="Discover how our marketing services are transforming businesses worldwide"
+      />
 
       <Footer />
     </div>

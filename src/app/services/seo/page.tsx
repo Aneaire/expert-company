@@ -7,6 +7,7 @@ import { motion } from "framer-motion"
 import { Search, TrendingUp, Globe } from "lucide-react"
 import Link from "next/link"
 import { AnimatedCounter } from "@/components/animated-counter"
+import { BlogCarousel } from "@/components/blog-carousel"
 
 const seoStats = [
   { value: "732", label: "Websites Optimized", icon: Globe },
@@ -340,6 +341,12 @@ export default function SEOServices() {
           </motion.div>
         </div>
       </section>
+
+      <BlogCarousel 
+        limit={4} 
+        title="Related Insights" 
+        subtitle="Master SEO strategies and digital marketing insights"
+      />
 
       <Footer />
     </div>

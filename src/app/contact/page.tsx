@@ -1,12 +1,15 @@
 "use client"
 
 import { useState } from "react"
+import { motion } from "framer-motion"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Badge } from "@/components/ui/badge"
-import { Calendar, Clock, Users, Target, Zap, TrendingUp, Award, CheckCircle, Mail, Phone, MessageSquare } from "lucide-react"
+import { Calendar, Clock, Users, Target, Zap, TrendingUp, Award, CheckCircle, Mail, Phone, MessageSquare, ArrowRight } from "lucide-react"
+import { Header } from "@/components/header"
+import { Footer } from "@/components/footer"
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({
@@ -97,73 +100,126 @@ export default function ContactPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 pt-20">
+    <div className="min-h-screen bg-gradient-to-b from-slate-900 via-indigo-950/40 to-slate-900">
+      <Header />
+      
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-r from-blue-600 to-indigo-700 text-white">
-        <div className="absolute inset-0 bg-black/10"></div>
+      <section className="relative overflow-hidden pt-20 bg-slate-900">
+        <div className="absolute inset-0">
+          <div className="absolute top-1/3 left-1/3 w-96 h-96 bg-indigo-500/8 rounded-full filter blur-3xl"></div>
+          <div className="absolute bottom-1/3 right-1/3 w-96 h-96 bg-purple-500/8 rounded-full filter blur-3xl"></div>
+        </div>
         <div className="relative container mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24">
-          <div className="max-w-4xl mx-auto text-center">
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-4 sm:mb-6">Schedule Your Free Consultation</h1>
-            <p className="text-lg sm:text-xl mb-6 sm:mb-8 text-blue-100 leading-relaxed">
-              Book a personalized strategy session with our experts and discover how our proprietary 
-              frameworks can transform your business.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
-              <div className="flex items-center gap-2">
-                <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-green-300" />
-                <span className="text-sm sm:text-base">Free Strategy Session</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-green-300" />
-                <span className="text-sm sm:text-base">No Obligation</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-green-300" />
-                <span className="text-sm sm:text-base">Immediate ROI Insights</span>
-              </div>
+          <motion.div 
+            className="max-w-4xl mx-auto text-center"
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+          >
+            <div className="inline-flex items-center px-3 sm:px-4 py-2 mb-4 sm:mb-6 text-xs sm:text-sm font-medium text-white bg-white/10 backdrop-blur-sm rounded-full border border-white/20">
+              <span className="w-2 h-2 bg-indigo-400 rounded-full mr-2"></span>
+              Free Consultation
             </div>
-          </div>
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-bold mb-6 bg-gradient-to-r from-white via-indigo-200 to-purple-200 bg-clip-text text-transparent">
+              Schedule Your
+              <span className="block bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
+                Strategy Session
+              </span>
+            </h1>
+            <p className="text-base sm:text-lg md:text-xl text-gray-300 mb-8 sm:mb-12 leading-relaxed max-w-3xl mx-auto">
+              Book a personalized consultation with our experts and discover how our proprietary 
+              frameworks can transform your business and drive measurable results.
+            </p>
+            <motion.div 
+              className="flex flex-col sm:flex-row gap-4 sm:gap-6 justify-center"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.3 }}
+            >
+              <div className="flex items-center gap-2">
+                <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-green-400" />
+                <span className="text-sm sm:text-base text-gray-300">Free Strategy Session</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-green-400" />
+                <span className="text-sm sm:text-base text-gray-300">No Obligation</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-green-400" />
+                <span className="text-sm sm:text-base text-gray-300">Immediate ROI Insights</span>
+              </div>
+            </motion.div>
+          </motion.div>
         </div>
       </section>
 
       {/* Consultation Types */}
-      <section className="py-12 sm:py-16 lg:py-20">
+      <section className="py-12 sm:py-16 lg:py-24 bg-slate-900/95">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12 sm:mb-16">
-            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">Choose Your Consultation Type</h2>
-            <p className="text-lg sm:text-xl text-gray-600">
-              Select the consultation that best matches your business needs
+          <motion.div 
+            className="text-center mb-12 sm:mb-16 lg:mb-20"
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            transition={{ duration: 0.8 }}
+            viewport={{ once: true, amount: 0.3 }}
+          >
+            <div className="inline-flex items-center px-3 sm:px-4 py-2 mb-4 sm:mb-6 text-xs sm:text-sm font-medium text-white bg-white/10 backdrop-blur-sm rounded-full border border-white/20">
+              <span className="w-2 h-2 bg-indigo-400 rounded-full mr-2"></span>
+              Consultation Types
+            </div>
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-4 sm:mb-6 bg-gradient-to-r from-white via-indigo-200 to-purple-200 bg-clip-text text-transparent">
+              Choose Your
+              <span className="block bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
+                Expert Consultation
+              </span>
+            </h2>
+            <p className="text-base sm:text-lg md:text-xl text-gray-300 max-w-2xl mx-auto">
+              Select the consultation that best matches your business needs and goals
             </p>
-          </div>
+          </motion.div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 max-w-6xl mx-auto">
-            {consultationTypes.map((consultation) => (
-              <Card key={consultation.id} className="shadow-lg hover:shadow-xl transition-all hover:scale-105 cursor-pointer">
-                <CardHeader className="pb-3 sm:pb-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2">
-                    <Badge className="bg-blue-600 text-xs sm:text-sm">{consultation.framework}</Badge>
-                    <span className="text-xs sm:text-sm text-gray-500">{consultation.duration}</span>
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 max-w-7xl mx-auto">
+            {consultationTypes.map((consultation, index) => (
+              <motion.div
+                key={consultation.id}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ 
+                  duration: 0.6, 
+                  delay: index * 0.1,
+                  ease: [0.25, 0.46, 0.45, 0.94]
+                }}
+                viewport={{ once: true, amount: 0.2 }}
+              >
+                <div className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 backdrop-blur-sm rounded-2xl border border-white/10 hover:border-indigo-500/30 transition-all p-6 sm:p-8 h-full group cursor-pointer">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+                    <Badge className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs sm:text-sm px-3 py-1">
+                      {consultation.framework}
+                    </Badge>
+                    <span className="text-xs sm:text-sm text-indigo-400 font-medium">{consultation.duration}</span>
                   </div>
-                  <CardTitle className="text-lg sm:text-xl">{consultation.title}</CardTitle>
-                </CardHeader>
-                <CardContent className="pt-0">
-                  <p className="text-gray-600 mb-4 text-sm sm:text-base">{consultation.description}</p>
+                  <h3 className="text-lg sm:text-xl font-semibold text-white mb-3 group-hover:text-indigo-300 transition-colors">
+                    {consultation.title}
+                  </h3>
+                  <p className="text-gray-300 mb-6 text-sm sm:text-base leading-relaxed">{consultation.description}</p>
                   
-                  <div className="mb-4">
-                    <h4 className="font-semibold text-gray-900 mb-2 text-sm sm:text-base">Ideal For:</h4>
-                    <div className="flex flex-wrap gap-1">
-                      {consultation.idealFor.map((item, index) => (
-                        <Badge key={index} variant="outline" className="text-xs">{item}</Badge>
+                  <div className="mb-6">
+                    <h4 className="font-semibold text-white mb-3 text-sm sm:text-base">Ideal For:</h4>
+                    <div className="flex flex-wrap gap-2">
+                      {consultation.idealFor.map((item, itemIndex) => (
+                        <Badge key={itemIndex} variant="outline" className="border-indigo-500/30 text-indigo-300 text-xs px-2 py-1">
+                          {item}
+                        </Badge>
                       ))}
                     </div>
                   </div>
 
-                  <div className="mb-4">
-                    <h4 className="font-semibold text-gray-900 mb-2 text-sm sm:text-base">You&apos;ll Get:</h4>
-                    <ul className="space-y-1">
-                      {consultation.outcomes.map((outcome, index) => (
-                        <li key={index} className="flex items-center gap-2 text-xs sm:text-sm text-gray-600">
-                          <CheckCircle className="w-3 h-3 text-green-500" />
+                  <div className="mb-6">
+                    <h4 className="font-semibold text-white mb-3 text-sm sm:text-base">You&apos;ll Get:</h4>
+                    <ul className="space-y-2">
+                      {consultation.outcomes.map((outcome, outcomeIndex) => (
+                        <li key={outcomeIndex} className="flex items-center gap-2 text-xs sm:text-sm text-gray-300">
+                          <CheckCircle className="w-3 h-3 text-green-400 flex-shrink-0" />
                           {outcome}
                         </li>
                       ))}
@@ -171,244 +227,351 @@ export default function ContactPage() {
                   </div>
 
                   <Button 
-                    className="w-full text-sm sm:text-base" 
+                    className="w-full text-sm sm:text-base bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 border-0 group-hover:scale-105 transition-transform" 
                     onClick={() => setFormData({...formData, service: consultation.id})}
                   >
                     Select This Consultation
                   </Button>
-                </CardContent>
-              </Card>
+                </div>
+              </motion.div>
             ))}
           </div>
         </div>
       </section>
 
       {/* Booking Form */}
-      <section className="py-12 sm:py-16 lg:py-20 bg-white">
+      <section className="py-12 sm:py-16 lg:py-24">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-4xl mx-auto">
-            <div className="text-center mb-8 sm:mb-12">
-              <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">Book Your Session</h2>
-              <p className="text-lg sm:text-xl text-gray-600">
-                Fill in your details and select your preferred time slot
+          <motion.div 
+            className="max-w-4xl mx-auto"
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            transition={{ duration: 0.8 }}
+            viewport={{ once: true, amount: 0.3 }}
+          >
+            <div className="text-center mb-12 sm:mb-16">
+              <div className="inline-flex items-center px-3 sm:px-4 py-2 mb-4 sm:mb-6 text-xs sm:text-sm font-medium text-white bg-white/10 backdrop-blur-sm rounded-full border border-white/20">
+                <span className="w-2 h-2 bg-indigo-400 rounded-full mr-2"></span>
+                Book Your Session
+              </div>
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-4 sm:mb-6 bg-gradient-to-r from-white via-indigo-200 to-purple-200 bg-clip-text text-transparent">
+                Schedule Your
+                <span className="block bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
+                  Free Consultation
+                </span>
+              </h2>
+              <p className="text-base sm:text-lg md:text-xl text-gray-300 max-w-2xl mx-auto">
+                Fill in your details and select your preferred time slot to get started
               </p>
             </div>
 
-            <Card className="shadow-xl">
-              <CardContent className="p-6 sm:p-8">
-                <form onSubmit={handleSubmit} className="space-y-6">
-                  <div className="grid md:grid-cols-2 gap-4 sm:gap-6">
-                    <div>
-                      <Label htmlFor="name">Full Name *</Label>
-                      <Input
-                        id="name"
-                        name="name"
-                        value={formData.name}
-                        onChange={handleInputChange}
-                        required
-                        placeholder="John Doe"
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="email">Email Address *</Label>
-                      <Input
-                        id="email"
-                        name="email"
-                        type="email"
-                        value={formData.email}
-                        onChange={handleInputChange}
-                        required
-                        placeholder="john@company.com"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid md:grid-cols-2 gap-4 sm:gap-6">
-                    <div>
-                      <Label htmlFor="company">Company Name</Label>
-                      <Input
-                        id="company"
-                        name="company"
-                        value={formData.company}
-                        onChange={handleInputChange}
-                        placeholder="Acme Corporation"
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="phone">Phone Number</Label>
-                      <Input
-                        id="phone"
-                        name="phone"
-                        value={formData.phone}
-                        onChange={handleInputChange}
-                        placeholder="+1 (555) 123-4567"
-                      />
-                    </div>
-                  </div>
-
+            <motion.div 
+              className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 backdrop-blur-sm rounded-3xl border border-white/10 p-6 sm:p-8 lg:p-12"
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.2 }}
+              viewport={{ once: true, amount: 0.3 }}
+            >
+              <form onSubmit={handleSubmit} className="space-y-6 sm:space-y-8">
+                <div className="grid md:grid-cols-2 gap-4 sm:gap-6">
                   <div>
-                    <Label htmlFor="service">Consultation Type *</Label>
-                    <select
-                      id="service"
-                      name="service"
-                      value={formData.service}
+                    <Label htmlFor="name" className="text-white">Full Name *</Label>
+                    <Input
+                      id="name"
+                      name="name"
+                      value={formData.name}
                       onChange={handleInputChange}
                       required
-                      className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm sm:text-base"
+                      placeholder="John Doe"
+                      className="bg-slate-800/50 border-white/10 text-white placeholder-gray-400 focus:border-indigo-500 focus:ring-indigo-500"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="email" className="text-white">Email Address *</Label>
+                    <Input
+                      id="email"
+                      name="email"
+                      type="email"
+                      value={formData.email}
+                      onChange={handleInputChange}
+                      required
+                      placeholder="john@company.com"
+                      className="bg-slate-800/50 border-white/10 text-white placeholder-gray-400 focus:border-indigo-500 focus:ring-indigo-500"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid md:grid-cols-2 gap-4 sm:gap-6">
+                  <div>
+                    <Label htmlFor="company" className="text-white">Company Name</Label>
+                    <Input
+                      id="company"
+                      name="company"
+                      value={formData.company}
+                      onChange={handleInputChange}
+                      placeholder="Acme Corporation"
+                      className="bg-slate-800/50 border-white/10 text-white placeholder-gray-400 focus:border-indigo-500 focus:ring-indigo-500"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="phone" className="text-white">Phone Number</Label>
+                    <Input
+                      id="phone"
+                      name="phone"
+                      value={formData.phone}
+                      onChange={handleInputChange}
+                      placeholder="+1 (555) 123-4567"
+                      className="bg-slate-800/50 border-white/10 text-white placeholder-gray-400 focus:border-indigo-500 focus:ring-indigo-500"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <Label htmlFor="service" className="text-white">Consultation Type *</Label>
+                  <select
+                    id="service"
+                    name="service"
+                    value={formData.service}
+                    onChange={handleInputChange}
+                    required
+                    className="w-full p-3 sm:p-4 bg-slate-800/50 border border-white/10 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-white text-sm sm:text-base"
+                  >
+                    <option value="" className="bg-slate-800">Select a consultation type</option>
+                    {consultationTypes.map((type) => (
+                      <option key={type.id} value={type.id} className="bg-slate-800">
+                        {type.title} - {type.framework}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="grid md:grid-cols-2 gap-4 sm:gap-6">
+                  <div>
+                    <Label htmlFor="date" className="text-white">Preferred Date *</Label>
+                    <Input
+                      id="date"
+                      name="date"
+                      type="date"
+                      value={selectedDate}
+                      onChange={(e) => setSelectedDate(e.target.value)}
+                      required
+                      min={new Date().toISOString().split('T')[0]}
+                      className="bg-slate-800/50 border-white/10 text-white placeholder-gray-400 focus:border-indigo-500 focus:ring-indigo-500"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="time" className="text-white">Preferred Time *</Label>
+                    <select
+                      id="time"
+                      name="time"
+                      value={selectedTime}
+                      onChange={(e) => setSelectedTime(e.target.value)}
+                      required
+                      className="w-full p-3 sm:p-4 bg-slate-800/50 border border-white/10 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-white text-sm sm:text-base"
                     >
-                      <option value="">Select a consultation type</option>
-                      {consultationTypes.map((type) => (
-                        <option key={type.id} value={type.id}>
-                          {type.title} - {type.framework}
-                        </option>
+                      <option value="" className="bg-slate-800">Select a time slot</option>
+                      {timeSlots.map((time) => (
+                        <option key={time} value={time} className="bg-slate-800">{time}</option>
                       ))}
                     </select>
                   </div>
+                </div>
 
-                  <div className="grid md:grid-cols-2 gap-4 sm:gap-6">
-                    <div>
-                      <Label htmlFor="date">Preferred Date *</Label>
-                      <Input
-                        id="date"
-                        name="date"
-                        type="date"
-                        value={selectedDate}
-                        onChange={(e) => setSelectedDate(e.target.value)}
-                        required
-                        min={new Date().toISOString().split('T')[0]}
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="time">Preferred Time *</Label>
-                      <select
-                        id="time"
-                        name="time"
-                        value={selectedTime}
-                        onChange={(e) => setSelectedTime(e.target.value)}
-                        required
-                        className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm sm:text-base"
-                      >
-                        <option value="">Select a time slot</option>
-                        {timeSlots.map((time) => (
-                          <option key={time} value={time}>{time}</option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
+                <div>
+                  <Label htmlFor="message" className="text-white">Tell us about your project/goals</Label>
+                  <textarea
+                    id="message"
+                    name="message"
+                    value={formData.message}
+                    onChange={handleInputChange}
+                    rows={4}
+                    className="w-full p-3 sm:p-4 bg-slate-800/50 border border-white/10 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-white placeholder-gray-400 text-sm sm:text-base"
+                    placeholder="Describe your current challenges and what you'd like to achieve..."
+                  />
+                </div>
 
-                  <div>
-                    <Label htmlFor="message">Tell us about your project/goals</Label>
-                    <textarea
-                      id="message"
-                      name="message"
-                      value={formData.message}
-                      onChange={handleInputChange}
-                      rows={4}
-                      className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm sm:text-base"
-                      placeholder="Describe your current challenges and what you'd like to achieve..."
-                    />
-                  </div>
-
-                  <Button type="submit" size="lg" className="w-full text-sm sm:text-base">
-                    Schedule Your Free Consultation
-                  </Button>
-                </form>
-              </CardContent>
-            </Card>
-          </div>
+                <Button 
+                  type="submit" 
+                  size="lg" 
+                  className="w-full text-sm sm:text-base bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 border-0 font-semibold shadow-lg hover:shadow-indigo-500/25 transition-all"
+                >
+                  Schedule Your Free Consultation
+                  <ArrowRight className="ml-2 w-4 h-4" />
+                </Button>
+              </form>
+            </motion.div>
+          </motion.div>
         </div>
       </section>
 
       {/* Alternative Contact Methods */}
-      <section className="py-12 sm:py-16 lg:py-20">
+      <section className="py-12 sm:py-16 lg:py-24 bg-slate-900/95">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-8 sm:mb-12">
-            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">Other Ways to Reach Us</h2>
-            <p className="text-lg sm:text-xl text-gray-600">
-              Prefer to connect directly? We&apos;re here to help
+          <motion.div 
+            className="text-center mb-12 sm:mb-16"
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            transition={{ duration: 0.8 }}
+            viewport={{ once: true, amount: 0.3 }}
+          >
+            <div className="inline-flex items-center px-3 sm:px-4 py-2 mb-4 sm:mb-6 text-xs sm:text-sm font-medium text-white bg-white/10 backdrop-blur-sm rounded-full border border-white/20">
+              <span className="w-2 h-2 bg-indigo-400 rounded-full mr-2"></span>
+              Contact Options
+            </div>
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-4 sm:mb-6 bg-gradient-to-r from-white via-indigo-200 to-purple-200 bg-clip-text text-transparent">
+              Other Ways to
+              <span className="block bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
+                Reach Us
+              </span>
+            </h2>
+            <p className="text-base sm:text-lg md:text-xl text-gray-300 max-w-2xl mx-auto">
+              Prefer to connect directly? We&apos;re here to help 24/7
             </p>
-          </div>
+          </motion.div>
 
-          <div className="grid md:grid-cols-3 gap-6 sm:gap-8 max-w-4xl mx-auto">
-            <Card className="text-center shadow-lg hover:shadow-xl transition-shadow">
-              <CardContent className="p-6 sm:p-8">
-                <Mail className="w-10 h-10 sm:w-12 sm:h-12 text-blue-600 mx-auto mb-4" />
-                <h3 className="text-lg sm:text-xl font-semibold text-gray-900 mb-2">Email Us</h3>
-                <p className="text-gray-600 mb-4 text-sm sm:text-base">Get a response within 24 hours</p>
-                <a href="mailto:hello@expertsolutionbpo.com" className="text-blue-600 hover:underline text-sm sm:text-base">
-                  hello@expertsolutionbpo.com
-                </a>
-              </CardContent>
-            </Card>
-
-            <Card className="text-center shadow-lg hover:shadow-xl transition-shadow">
-              <CardContent className="p-6 sm:p-8">
-                <Phone className="w-10 h-10 sm:w-12 sm:h-12 text-blue-600 mx-auto mb-4" />
-                <h3 className="text-lg sm:text-xl font-semibold text-gray-900 mb-2">Call Us</h3>
-                <p className="text-gray-600 mb-4 text-sm sm:text-base">Mon-Fri, 9AM-6PM EST</p>
-                <a href="tel:+1234567890" className="text-blue-600 hover:underline text-sm sm:text-base">
-                  +1 (555) 123-4567
-                </a>
-              </CardContent>
-            </Card>
-
-            <Card className="text-center shadow-lg hover:shadow-xl transition-shadow">
-              <CardContent className="p-6 sm:p-8">
-                <MessageSquare className="w-10 h-10 sm:w-12 sm:h-12 text-blue-600 mx-auto mb-4" />
-                <h3 className="text-lg sm:text-xl font-semibold text-gray-900 mb-2">Live Chat</h3>
-                <p className="text-gray-600 mb-4 text-sm sm:text-base">Instant support during business hours</p>
-                <Button variant="outline" className="text-sm sm:text-base">Start Chat</Button>
-              </CardContent>
-            </Card>
+          <div className="grid md:grid-cols-3 gap-6 sm:gap-8 max-w-5xl mx-auto">
+            {[
+              {
+                icon: Mail,
+                title: "Email Us",
+                description: "Get a response within 24 hours",
+                contact: "hello@expertsolutionbpo.com",
+                href: "mailto:hello@expertsolutionbpo.com",
+                gradient: "from-indigo-600 to-purple-600"
+              },
+              {
+                icon: Phone,
+                title: "Call Us",
+                description: "Mon-Fri, 9AM-6PM EST",
+                contact: "+1 (555) 123-4567",
+                href: "tel:+1234567890",
+                gradient: "from-purple-600 to-pink-600"
+              },
+              {
+                icon: MessageSquare,
+                title: "Live Chat",
+                description: "Instant support during business hours",
+                contact: "Start Chat",
+                href: "#",
+                gradient: "from-pink-600 to-red-600"
+              }
+            ].map((method, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ 
+                  duration: 0.6, 
+                  delay: index * 0.1,
+                  ease: [0.25, 0.46, 0.45, 0.94]
+                }}
+                viewport={{ once: true, amount: 0.2 }}
+              >
+                <div className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 backdrop-blur-sm rounded-2xl border border-white/10 hover:border-indigo-500/30 transition-all p-6 sm:p-8 lg:p-10 text-center h-full group">
+                  <div className={`w-16 h-16 sm:w-20 sm:h-20 mx-auto bg-gradient-to-br ${method.gradient} rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform`}>
+                    <method.icon className="w-8 h-8 sm:w-10 sm:h-10 text-white" />
+                  </div>
+                  <h3 className="text-lg sm:text-xl lg:text-2xl font-semibold text-white mb-3">{method.title}</h3>
+                  <p className="text-gray-300 mb-6 text-sm sm:text-base">{method.description}</p>
+                  {method.href.startsWith('mailto:') || method.href.startsWith('tel:') ? (
+                    <a 
+                      href={method.href} 
+                      className="text-indigo-400 hover:text-indigo-300 font-medium text-sm sm:text-base transition-colors"
+                    >
+                      {method.contact}
+                    </a>
+                  ) : (
+                    <Button 
+                      variant="outline" 
+                      className="border-indigo-500/30 text-indigo-300 hover:bg-indigo-500/10 hover:text-indigo-200 text-sm sm:text-base"
+                    >
+                      {method.contact}
+                    </Button>
+                  )}
+                </div>
+              </motion.div>
+            ))}
           </div>
         </div>
       </section>
 
       {/* What to Expect */}
-      <section className="py-12 sm:py-16 lg:py-20 bg-white">
+      <section className="py-12 sm:py-16 lg:py-24">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-8 sm:mb-12">
-            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">What to Expect</h2>
-            <p className="text-lg sm:text-xl text-gray-600">
-              Your consultation journey with us
+          <motion.div 
+            className="text-center mb-12 sm:mb-16"
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            transition={{ duration: 0.8 }}
+            viewport={{ once: true, amount: 0.3 }}
+          >
+            <div className="inline-flex items-center px-3 sm:px-4 py-2 mb-4 sm:mb-6 text-xs sm:text-sm font-medium text-white bg-white/10 backdrop-blur-sm rounded-full border border-white/20">
+              <span className="w-2 h-2 bg-indigo-400 rounded-full mr-2"></span>
+              Process
+            </div>
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-4 sm:mb-6 bg-gradient-to-r from-white via-indigo-200 to-purple-200 bg-clip-text text-transparent">
+              What to
+              <span className="block bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
+                Expect
+              </span>
+            </h2>
+            <p className="text-base sm:text-lg md:text-xl text-gray-300 max-w-2xl mx-auto">
+              Your consultation journey with our expert team
             </p>
-          </div>
+          </motion.div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 max-w-6xl mx-auto">
-            <div className="text-center">
-              <div className="w-12 h-12 sm:w-16 sm:h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Calendar className="w-6 h-6 sm:w-8 sm:h-8 text-blue-600" />
-              </div>
-              <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-2">1. Book Your Slot</h3>
-              <p className="text-gray-600 text-sm sm:text-base">Choose your consultation type and preferred time</p>
-            </div>
-
-            <div className="text-center">
-              <div className="w-12 h-12 sm:w-16 sm:h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Users className="w-6 h-6 sm:w-8 sm:h-8 text-blue-600" />
-              </div>
-              <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-2">2. Expert Consultation</h3>
-              <p className="text-gray-600 text-sm sm:text-base">Meet with our specialists for personalized strategy</p>
-            </div>
-
-            <div className="text-center">
-              <div className="w-12 h-12 sm:w-16 sm:h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Target className="w-6 h-6 sm:w-8 sm:h-8 text-blue-600" />
-              </div>
-              <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-2">3. Action Plan</h3>
-              <p className="text-gray-600 text-sm sm:text-base">Receive a detailed roadmap tailored to your goals</p>
-            </div>
-
-            <div className="text-center">
-              <div className="w-12 h-12 sm:w-16 sm:h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <TrendingUp className="w-6 h-6 sm:w-8 sm:h-8 text-blue-600" />
-              </div>
-              <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-2">4. Implementation</h3>
-              <p className="text-gray-600 text-sm sm:text-base">Execute the plan with our expert support</p>
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 max-w-7xl mx-auto">
+            {[
+              {
+                icon: Calendar,
+                title: "1. Book Your Slot",
+                description: "Choose your consultation type and preferred time",
+                gradient: "from-indigo-600 to-purple-600"
+              },
+              {
+                icon: Users,
+                title: "2. Expert Consultation",
+                description: "Meet with our specialists for personalized strategy",
+                gradient: "from-purple-600 to-pink-600"
+              },
+              {
+                icon: Target,
+                title: "3. Action Plan",
+                description: "Receive a detailed roadmap tailored to your goals",
+                gradient: "from-pink-600 to-red-600"
+              },
+              {
+                icon: TrendingUp,
+                title: "4. Implementation",
+                description: "Execute plan with our expert support",
+                gradient: "from-red-600 to-orange-600"
+              }
+            ].map((step, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ 
+                  duration: 0.6, 
+                  delay: index * 0.1,
+                  ease: [0.25, 0.46, 0.45, 0.94]
+                }}
+                viewport={{ once: true, amount: 0.2 }}
+              >
+                <div className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 backdrop-blur-sm rounded-2xl border border-white/10 hover:border-indigo-500/30 transition-all p-6 sm:p-8 text-center h-full">
+                  <div className={`w-16 h-16 sm:w-20 sm:h-20 mx-auto bg-gradient-to-br ${step.gradient} rounded-2xl flex items-center justify-center mb-6`}>
+                    <step.icon className="w-8 h-8 sm:w-10 sm:h-10 text-white" />
+                  </div>
+                  <h3 className="text-lg sm:text-xl font-semibold text-white mb-3">{step.title}</h3>
+                  <p className="text-gray-300 text-sm sm:text-base leading-relaxed">{step.description}</p>
+                </div>
+              </motion.div>
+            ))}
           </div>
         </div>
       </section>
+
+      <Footer />
     </div>
   )
 }

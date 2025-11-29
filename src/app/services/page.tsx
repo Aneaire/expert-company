@@ -8,6 +8,7 @@ import Link from "next/link"
 import { ArrowRight, TrendingUp, Users, Globe, Search, ShoppingCart, Code, Zap } from "lucide-react"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
+import { BlogCarousel } from "@/components/blog-carousel"
 import { AnimatedCounter } from "@/components/animated-counter"
 
 const services = [
@@ -311,36 +312,12 @@ export default function ServicesPage() {
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-12 sm:py-16 lg:py-24 bg-slate-900">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <motion.div
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            transition={{ duration: 0.8 }}
-            viewport={{ once: true, amount: 0.3 }}
-          >
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-6 bg-gradient-to-r from-white via-indigo-200 to-purple-200 bg-clip-text text-transparent">
-              Ready to Transform Your Business?
-            </h2>
-            <p className="text-base sm:text-lg md:text-xl text-gray-300 mb-8 sm:mb-12 max-w-2xl mx-auto leading-relaxed">
-              Join 147+ businesses that have already transformed their operations with our expert solutions and proprietary frameworks.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 justify-center">
-              <Link href="/contact">
-                <Button className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white px-6 sm:px-8 py-3 text-base sm:text-lg font-semibold rounded-xl shadow-2xl hover:shadow-indigo-500/25 transition-all duration-300 transform hover:scale-105 min-w-[160px] sm:min-w-[180px]">
-                  Start Your Project
-                </Button>
-              </Link>
-              <Link href="/portfolio">
-                <Button variant="outline" className="border-white/20 text-white hover:bg-white/10 hover:text-white backdrop-blur-sm px-6 sm:px-8 py-3 text-base sm:text-lg font-semibold rounded-xl transition-all duration-300 bg-transparent min-w-[160px] sm:min-w-[180px]">
-                  View Our Work
-                </Button>
-              </Link>
-            </div>
-          </motion.div>
-        </div>
-      </section>
+      {/* Blog Carousel */}
+      <BlogCarousel 
+        limit={4} 
+        title="Related Insights" 
+        subtitle="Discover how our services are transforming businesses worldwide"
+      />
 
       {/* Footer */}
       <Footer />

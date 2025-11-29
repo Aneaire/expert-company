@@ -7,6 +7,7 @@ import { motion } from "framer-motion"
 import { CheckCircle, Code, Globe, Zap, Monitor } from "lucide-react"
 import Link from "next/link"
 import { AnimatedCounter } from "@/components/animated-counter"
+import { BlogCarousel } from "@/components/blog-carousel"
 
 const webDevStats = [
   { value: "1,431", label: "Websites Built", icon: Globe },
@@ -446,6 +447,12 @@ export default function WebDevelopment() {
           </motion.div>
         </div>
       </section>
+
+      <BlogCarousel 
+        limit={4} 
+        title="Related Insights" 
+        subtitle="Explore web development trends and best practices"
+      />
 
       <Footer />
     </div>

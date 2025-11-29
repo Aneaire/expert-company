@@ -10,6 +10,7 @@ import { CheckCircle, Users, Globe, DollarSign, Award, Calculator } from "lucide
 import Link from "next/link"
 import { useState } from "react"
 import { AnimatedCounter } from "@/components/animated-counter"
+import { BlogCarousel } from "@/components/blog-carousel"
 
 const staffingStats = [
   { value: "3,201", label: "Employees Deployed", icon: Users },
@@ -447,6 +448,12 @@ export default function StaffingRPO() {
           </motion.div>
         </div>
       </section>
+
+      <BlogCarousel 
+        limit={4} 
+        title="Related Insights" 
+        subtitle="Learn about global staffing solutions and workforce optimization"
+      />
 
       <Footer />
     </div>
