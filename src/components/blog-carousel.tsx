@@ -12,6 +12,7 @@ interface BlogInfo {
   title: string
   description?: string
   createdAt: string
+  archived?: boolean
   author?: string
   featuredImage?: string
   readingTime?: number
