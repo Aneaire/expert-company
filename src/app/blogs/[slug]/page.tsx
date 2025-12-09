@@ -1,117 +1,134 @@
-'use client';
-
 import { notFound } from "next/navigation";
+import { Metadata } from "next";
 import { Header } from '@/components/header';
-import { useEffect, useState } from 'react';
-import { useUser } from '@clerk/nextjs';
-import { BlogEditor } from '@/components/blog-editor';
-import { Button } from '@/components/ui/button';
-import { Terminal } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { getBlogBySlug, getAllBlogSlugs } from '@/lib/db/build-utils';
+import { BlogAdmin } from '@/components/blog-admin';
 
 interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
+// Enable Incremental Static Regeneration (ISR)
+// Regenerate page every 1 hour (3600 seconds) after first request
+export const revalidate = 3600;
 
+// Generate static params for all blog pages at build time
+export async function generateStaticParams() {
+  try {
+    const slugs = await getAllBlogSlugs();
+    return slugs;
+  } catch (error) {
+    console.error('Error generating static params for blogs:', error);
+    // Return empty array if database is not available during build
+    return [];
+  }
+}
 
-// Note: Metadata is handled client-side for dynamic content
+// Generate metadata for SEO
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  try {
+    const { slug } = await params;
+    const blog = await getBlogBySlug(slug);
 
-export default function BlogPage({ params }: PageProps) {
-  const { user, isLoaded: isUserLoaded } = useUser();
-  const [blog, setBlog] = useState<{ content: string; title: string } | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
-  const [showEditor, setShowEditor] = useState(false);
-  const [currentSlug, setCurrentSlug] = useState<string>('');
-
-  useEffect(() => {
-    async function loadBlog() {
-      try {
-        const resolvedParams = await params;
-        const { slug } = resolvedParams;
-        setCurrentSlug(slug);
-
-        console.log('Loading blog with slug:', slug);
-
-        const response = await fetch(`/api/blogs/${slug}`);
-        if (!response.ok) {
-          if (response.status === 404) {
-            setError(true);
-            return;
-          }
-          throw new Error('Failed to load blog');
-        }
-
-        const blogData = await response.json();
-        setBlog(blogData);
-      } catch (err) {
-        console.error("Error loading blog:", err);
-        setError(true);
-      } finally {
-        setLoading(false);
-      }
+    if (!blog) {
+      return {
+        title: 'Blog Not Found',
+        description: 'The requested blog post could not be found.',
+      };
     }
 
-    loadBlog();
-  }, [params]);
+    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://expert-solution.vercel.app';
+    const blogUrl = `${baseUrl}/blogs/${slug}`;
 
-  if (loading) {
+    // Helper function to safely convert dates
+    const safeDateToISOString = (date: any): string | undefined => {
+      if (!date) return undefined;
+      try {
+        const d = new Date(date);
+        if (isNaN(d.getTime())) return undefined;
+        return d.toISOString();
+      } catch {
+        return undefined;
+      }
+    };
+
+    const publishedTime = safeDateToISOString(blog.publishedAt);
+    const modifiedTime = safeDateToISOString(blog.updatedAt);
+
+    return {
+      title: blog.title,
+      description: blog.description || `Read ${blog.title} - Expert Solution Outsourcing Blog`,
+      keywords: ['Expert Solution', 'Outsourcing', 'Business Solutions', blog.title],
+      authors: blog.author ? [{ name: blog.author.name }] : undefined,
+      openGraph: {
+        title: blog.title,
+        description: blog.description || `Read ${blog.title} - Expert Solution Outsourcing Blog`,
+        url: blogUrl,
+        siteName: 'Expert Solution Outsourcing',
+        images: blog.featuredImage ? [
+          {
+            url: blog.featuredImage,
+            width: 1200,
+            height: 630,
+            alt: blog.title,
+          }
+        ] : undefined,
+        locale: 'en_US',
+        type: 'article',
+        publishedTime,
+        modifiedTime,
+        authors: blog.author ? [blog.author.name] : undefined,
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title: blog.title,
+        description: blog.description || `Read ${blog.title} - Expert Solution Outsourcing Blog`,
+        images: blog.featuredImage ? [blog.featuredImage] : undefined,
+      },
+      alternates: {
+        canonical: blogUrl,
+      },
+      other: {
+        ...(publishedTime && { 'article:published_time': publishedTime }),
+        ...(modifiedTime && { 'article:modified_time': modifiedTime }),
+        ...(blog.author?.name && { 'article:author': blog.author.name }),
+        'article:section': 'Blog',
+        'article:tag': 'Business Solutions',
+      },
+    };
+  } catch (error) {
+    console.error('Error generating metadata:', error);
+    return {
+      title: 'Expert Solution Outsourcing - Blog',
+      description: 'Expert business solutions and outsourcing services.',
+    };
+  }
+}
+
+export default async function BlogPage({ params }: PageProps) {
+  try {
+    const { slug } = await params;
+    const blog = await getBlogBySlug(slug);
+
+    if (!blog) {
+      notFound();
+    }
+
     return (
-      <div className="min-h-screen bg-black flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-500 mx-auto mb-4"></div>
-          <p className="text-slate-400">Loading blog...</p>
-        </div>
+      <div className="min-h-screen bg-black">
+        <Header />
+        <div dangerouslySetInnerHTML={{ __html: blog.content }} />
+
+        {/* Admin functionality - client component */}
+        <BlogAdmin
+          blogSlug={slug}
+          blogTitle={blog.title}
+          blogContent={blog.content}
+        />
       </div>
     );
-  }
-
-  if (error || !blog) {
+  } catch (error) {
+    console.error('Error loading blog:', error);
     notFound();
   }
-
-  // Check if user is admin
-  const isAdmin = isUserLoaded && user && user.publicMetadata?.role === 'admin';
-
-  const handleContentUpdated = (newContent: string) => {
-    setBlog(prev => prev ? { ...prev, content: newContent } : null);
-  };
-
-  return (
-    <div className="min-h-screen bg-black">
-      <Header />
-      <div dangerouslySetInnerHTML={{ __html: blog.content }} />
-
-      {/* Admin Edit Button */}
-      {isAdmin && (
-        <motion.div
-          initial={{ scale: 0 }}
-          animate={{ scale: 1 }}
-          className="fixed top-24 right-6 z-50"
-        >
-          <Button
-            onClick={() => setShowEditor(true)}
-            className="bg-green-700 hover:bg-green-800 text-white shadow-lg shadow-green-500/25 p-4 rounded-full border-2 border-white/30 hover:scale-110 transition-transform"
-            size="icon"
-            title="Edit Blog Content (Admin Only)"
-          >
-            <Terminal className="w-6 h-6" />
-          </Button>
-        </motion.div>
-      )}
-
-      {/* Blog Editor Modal */}
-      {isAdmin && blog && (
-        <BlogEditor
-          isOpen={showEditor}
-          onClose={() => setShowEditor(false)}
-          htmlContent={blog.content}
-          blogSlug={currentSlug}
-          blogTitle={blog.title}
-          onContentUpdated={handleContentUpdated}
-        />
-      )}
-    </div>
-  );
 }
