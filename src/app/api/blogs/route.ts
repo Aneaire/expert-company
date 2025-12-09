@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from '@libsql/client';
+import { revalidatePath } from 'next/cache';
 
 export async function GET(request: Request) {
   try {
@@ -112,6 +113,12 @@ export async function PATCH(request: Request) {
       }, { status: 400 });
     }
 
+    // Revalidate blog pages to reflect changes immediately
+    slugs.forEach(slug => {
+      revalidatePath(`/blogs/${slug}`);
+    });
+    revalidatePath('/blogs');
+
     return NextResponse.json({
       success: true,
       message: `${slugs.length} blogs ${action}d successfully`,
@@ -144,6 +151,9 @@ export async function DELETE(request: Request) {
       sql: `DELETE FROM blogs WHERE slug IN (${placeholders})`,
       args
     });
+
+    // Revalidate blog pages to reflect deletions immediately
+    revalidatePath('/blogs');
 
     return NextResponse.json({
       success: true,

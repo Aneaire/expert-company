@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from '@libsql/client';
 import { v4 as uuidv4 } from "uuid";
 import { auth, clerkClient } from '@clerk/nextjs/server';
+import { revalidatePath } from 'next/cache';
 
 export async function POST(request: NextRequest) {
   try {
@@ -184,6 +185,10 @@ export async function POST(request: NextRequest) {
     }
 
     console.log('Blog saved successfully');
+
+    // Revalidate static pages to make new blog available immediately
+    revalidatePath(`/blogs/${slug}`);
+    revalidatePath('/blogs');
 
     return NextResponse.json({
       success: true,

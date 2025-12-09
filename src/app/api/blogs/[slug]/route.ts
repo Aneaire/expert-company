@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from '@libsql/client';
+import { revalidatePath } from 'next/cache';
 
 interface RouteParams {
   params: Promise<{ slug: string }>;
@@ -65,6 +66,9 @@ export async function PUT(request: Request, { params }: RouteParams) {
       sql: `UPDATE blogs SET content = ?, updated_at = CURRENT_TIMESTAMP WHERE slug = ?`,
       args: [content, slug]
     });
+
+    // Revalidate the specific blog page to reflect changes immediately
+    revalidatePath(`/blogs/${slug}`);
 
     return NextResponse.json({ success: true, message: "Blog updated successfully" });
   } catch (error) {
