@@ -5,6 +5,7 @@ import { LiveChat } from "@/components/live-chat";
 import { ClerkProvider } from '@clerk/nextjs';
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "next-themes";
+import { Analytics } from '@vercel/analytics/react';
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -45,6 +46,7 @@ export default function RootLayout({
             {children}
             <LiveChat />
             <Toaster />
+            <Analytics />
           </ThemeProvider>
         </body>
       </html>
