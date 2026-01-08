@@ -1,59 +1,119 @@
 "use client"
 
-import { useState, useEffect, useRef, useCallback } from "react"
+import { useState, useEffect, useRef, useCallback, ReactNode } from "react"
+import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { MessageSquare, X, Send, User, Sparkles } from "lucide-react"
 
-function parseMarkdown(text: string) {
-  let processed = text
+// Parse inline markdown (bold, italic, code, links) and return React elements
+function parseInlineMarkdown(text: string, keyPrefix: string = ''): ReactNode[] {
+  const elements: ReactNode[] = []
+  // Regex to match: **bold**, *italic*, `code`, [text](url)
+  const regex = /(\*\*.*?\*\*|\*.*?\*|`.*?`|\[.*?\]\(.*?\))/g
+  const parts = text.split(regex)
   
-  processed = processed
-    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-    .replace(/\*(.*?)\*/g, '<em>$1</em>')
-    .replace(/`(.*?)`/g, '<code class="bg-white/10 px-1 rounded">$1</code>')
-    .replace(/\[(.*?)\]\((.*?)\)/g, function(match, linkText, url) {
-      const isInternal = url.startsWith('/')
-      const targetAttr = isInternal ? '' : 'target="_blank" rel="noopener noreferrer"'
-      return `<a href="${url}" class="text-blue-400 hover:underline font-medium" ${targetAttr}>${linkText}</a>`
-    })
+  parts.forEach((part, index) => {
+    if (!part) return
+    
+    const key = `${keyPrefix}-${index}`
+    
+    // Bold: **text**
+    if (part.startsWith('**') && part.endsWith('**')) {
+      elements.push(<strong key={key}>{part.slice(2, -2)}</strong>)
+    }
+    // Italic: *text*
+    else if (part.startsWith('*') && part.endsWith('*') && !part.startsWith('**')) {
+      elements.push(<em key={key}>{part.slice(1, -1)}</em>)
+    }
+    // Code: `text`
+    else if (part.startsWith('`') && part.endsWith('`')) {
+      elements.push(<code key={key} className="bg-white/10 px-1 rounded">{part.slice(1, -1)}</code>)
+    }
+    // Link: [text](url)
+    else if (part.match(/^\[.*?\]\(.*?\)$/)) {
+      const linkMatch = part.match(/^\[(.*?)\]\((.*?)\)$/)
+      if (linkMatch) {
+        const [, linkText, url] = linkMatch
+        const isInternal = url.startsWith('/')
+        if (isInternal) {
+          elements.push(
+            <Link key={key} href={url} className="text-blue-400 hover:underline font-medium">
+              {linkText}
+            </Link>
+          )
+        } else {
+          elements.push(
+            <a key={key} href={url} target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline font-medium">
+              {linkText}
+            </a>
+          )
+        }
+      }
+    }
+    // Plain text
+    else {
+      elements.push(<span key={key}>{part}</span>)
+    }
+  })
   
-  const lines = processed.split('\n')
-  let result = []
-  let inList = false
+  return elements
+}
+
+// Parse full markdown text and return React elements
+function MarkdownContent({ text }: { text: string }) {
+  const lines = text.split('\n')
+  const elements: ReactNode[] = []
+  let listItems: ReactNode[] = []
+  let listType: 'ul' | 'ol' | null = null
+  let keyCounter = 0
   
-  lines.forEach(line => {
+  const flushList = () => {
+    if (listItems.length > 0 && listType) {
+      const ListTag = listType
+      elements.push(
+        <ListTag key={`list-${keyCounter++}`} className={`${listType === 'ul' ? 'list-disc' : 'list-decimal'} list-inside ml-4 my-1`}>
+          {listItems}
+        </ListTag>
+      )
+      listItems = []
+      listType = null
+    }
+  }
+  
+  lines.forEach((line, lineIndex) => {
     const trimmed = line.trim()
+    
+    // Unordered list item: * text
     if (trimmed.startsWith('* ')) {
-      if (!inList) {
-        result.push('<ul class="list-disc list-inside ml-4 my-1">')
-        inList = true
+      if (listType !== 'ul') {
+        flushList()
+        listType = 'ul'
       }
       const content = trimmed.substring(2)
-      result.push(`<li class="mb-1">${content}</li>`)
-    } else if (trimmed.match(/^\d+\. /)) {
-      if (!inList) {
-        result.push('<ol class="list-decimal list-inside ml-4 my-1">')
-        inList = true
+      listItems.push(<li key={`li-${lineIndex}`} className="mb-1">{parseInlineMarkdown(content, `li-${lineIndex}`)}</li>)
+    }
+    // Ordered list item: 1. text
+    else if (trimmed.match(/^\d+\. /)) {
+      if (listType !== 'ol') {
+        flushList()
+        listType = 'ol'
       }
       const content = trimmed.replace(/^\d+\. /, '')
-      result.push(`<li class="mb-1">${content}</li>`)
-    } else {
-      if (inList) {
-        result.push(inList && trimmed.startsWith('</') ? '</ol>' : '</ul>')
-        inList = false
-      }
+      listItems.push(<li key={`li-${lineIndex}`} className="mb-1">{parseInlineMarkdown(content, `li-${lineIndex}`)}</li>)
+    }
+    // Regular paragraph
+    else {
+      flushList()
       if (trimmed) {
-        result.push(`<p class="mb-1">${trimmed}</p>`)
+        elements.push(<p key={`p-${lineIndex}`} className="mb-1">{parseInlineMarkdown(trimmed, `p-${lineIndex}`)}</p>)
       }
     }
   })
   
-  if (inList) {
-    result.push('</ul>')
-  }
+  flushList()
   
-  return result.join('')
+  return <>{elements}</>
 }
 
 interface Message {
@@ -271,10 +331,9 @@ export function LiveChat() {
                           : 'bg-white/10 border border-white/20 text-gray-200 backdrop-blur-sm shadow-gray-100'
                       }`}
                     >
-                      <p 
-                        className="text-sm leading-relaxed" 
-                        dangerouslySetInnerHTML={{ __html: parseMarkdown(message.content) }}
-                      />
+                      <div className="text-sm leading-relaxed">
+                        <MarkdownContent text={message.content} />
+                      </div>
                     </div>
                   </div>
                 </div>
