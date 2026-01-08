@@ -4,6 +4,7 @@ import { v } from "convex/values";
 export default defineSchema({
   conversations: defineTable({
     sessionId: v.string(),
+    userEmail: v.optional(v.string()), // Optional email for notifications
     messages: v.array(
       v.object({
         id: v.string(),
@@ -18,7 +19,8 @@ export default defineSchema({
     updatedAt: v.number(),
   })
     .index("by_sessionId", ["sessionId"])
-    .index("by_createdAt", ["createdAt"]),
+    .index("by_createdAt", ["createdAt"])
+    .index("by_userEmail", ["userEmail"]),
 
   consultations: defineTable({
     // Consultation type info

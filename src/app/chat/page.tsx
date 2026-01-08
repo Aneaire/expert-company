@@ -3,11 +3,12 @@
 import { useState, useEffect, useRef, useCallback } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { MessageSquare, Send, User, Clock, ArrowLeft, Sparkles } from "lucide-react"
+import { Label } from "@/components/ui/label"
+import { MessageSquare, Send, User, Clock, ArrowLeft, Sparkles, Mail, X } from "lucide-react"
 import { useMutation, useQuery } from "convex/react"
 import { api } from "@/convex/_generated/api"
-import { useRouter } from "next/navigation"
 import Link from "next/link"
+import { AnimatePresence, motion } from "framer-motion"
 
 interface Message {
   id: string
@@ -17,16 +18,21 @@ interface Message {
 }
 
 export default function ChatPage() {
-  const router = useRouter()
   const [messages, setMessages] = useState<Message[]>([])
   const [inputValue, setInputValue] = useState("")
   const [isSending, setIsSending] = useState(false)
   const [sessionId, setSessionId] = useState<string | null>(null)
+  const [showEmailPrompt, setShowEmailPrompt] = useState(false)
+  const [emailInput, setEmailInput] = useState("")
+  const [emailError, setEmailError] = useState("")
+  const [hasShownPrompt, setHasShownPrompt] = useState(false)
+  const [isExistingConversation, setIsExistingConversation] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
   const conversation = useQuery(api.messages.getConversation, sessionId ? { sessionId } : "skip")
   const createConversation = useMutation(api.messages.createConversation)
   const addMessage = useMutation(api.messages.addMessage)
+  const updateUserEmail = useMutation(api.messages.updateUserEmail)
 
   const getOrCreateSessionId = useCallback(() => {
     let id = localStorage.getItem('chat_session_id')
@@ -40,13 +46,21 @@ export default function ChatPage() {
   useEffect(() => {
     const id = getOrCreateSessionId()
     setSessionId(id)
+    
+    // Check if we've already shown the email prompt
+    const promptShown = localStorage.getItem('chat_email_prompt_shown')
+    const savedEmail = localStorage.getItem('chat_user_email')
+    
+    if (promptShown || savedEmail) {
+      setHasShownPrompt(true)
+    }
   }, [getOrCreateSessionId])
 
   useEffect(() => {
     if (conversation && conversation.messages) {
       const loadedMessages: Message[] = []
       
-      conversation.messages.forEach((msg: any) => {
+      conversation.messages.forEach((msg: { id: string; type: string; content: string; timestamp: number }) => {
         loadedMessages.push({
           id: msg.id,
           type: msg.type as 'user' | 'admin',
@@ -60,31 +74,93 @@ export default function ChatPage() {
   }, [conversation])
 
   useEffect(() => {
-    if (sessionId && !conversation) {
-      const now = Date.now()
-      const welcomeMessage: Message = {
-        id: '1',
-        type: 'admin',
-        content: "Welcome to Expert Solution Outsourcing! Our support team is ready to assist you. Send us a message and we'll get back to you within 24 hours.",
-        timestamp: now
+    // Check if we should show email prompt
+    // Show prompt if: conversation exists WITHOUT email AND hasn't been shown
+    if (sessionId && conversation && !conversation.userEmail && !hasShownPrompt) {
+      setIsExistingConversation(true)
+      setShowEmailPrompt(true)
+    } else if (sessionId && !conversation && !hasShownPrompt) {
+      // No conversation exists, create new one without email
+      setIsExistingConversation(false)
+      setShowEmailPrompt(true)
+    } else if (sessionId && !conversation && hasShownPrompt) {
+      // Skip email prompt, create conversation without email
+      initializeConversation()
+    } else {
+      // Conversation exists with email or prompt shown, just load messages
+      setShowEmailPrompt(false)
+    }
+  }, [sessionId, conversation, hasShownPrompt])
+
+  const initializeConversation = async (email?: string) => {
+    if (!sessionId) return
+    
+    const now = Date.now()
+    const welcomeMessage: Message = {
+      id: '1',
+      type: 'admin',
+      content: "Welcome to Expert Solution Outsourcing! Our support team is ready to assist you. Send us a message and we'll get back to you within 24 hours.",
+      timestamp: now
+    }
+    
+    setMessages([welcomeMessage])
+    
+    try {
+      await createConversation({
+        sessionId,
+        userEmail: email || undefined,
+        initialMessage: {
+          id: '1',
+          type: 'admin',
+          content: welcomeMessage.content,
+          timestamp: now
+        },
+        isBusinessHours: true
+      })
+    } catch (error) {
+      console.error("Failed to create conversation:", error)
+    }
+  }
+
+  const handleEmailSubmit = async () => {
+    if (emailInput.trim()) {
+      // Validate email
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+      if (!emailRegex.test(emailInput)) {
+        setEmailError("Please enter a valid email address")
+        return
       }
       
-      setMessages([welcomeMessage])
+      localStorage.setItem('chat_user_email', emailInput)
+      localStorage.setItem('chat_email_prompt_shown', 'true')
+      setShowEmailPrompt(false)
+      setHasShownPrompt(true)
       
-      if (!conversation) {
-        createConversation({
-          sessionId,
-          initialMessage: {
-            id: '1',
-            type: 'admin',
-            content: welcomeMessage.content,
-            timestamp: now
-          },
-          isBusinessHours: true
-        })
+      if (isExistingConversation && sessionId) {
+        // Update existing conversation with email
+        try {
+          await updateUserEmail({
+            sessionId,
+            userEmail: emailInput
+          })
+        } catch (error) {
+          console.error("Failed to update email:", error)
+          setEmailError("Failed to add email. Please try again.")
+          return
+        }
+      } else {
+        // Create new conversation with email
+        await initializeConversation(emailInput)
       }
     }
-  }, [sessionId, conversation, createConversation])
+  }
+
+  const handleSkipEmail = async () => {
+    localStorage.setItem('chat_email_prompt_shown', 'true')
+    setShowEmailPrompt(false)
+    setHasShownPrompt(true)
+    await initializeConversation()
+  }
 
   const scrollToBottom = useCallback(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
@@ -138,7 +214,81 @@ export default function ChatPage() {
 
   return (
     <div className="min-h-screen bg-slate-900">
-      <header className="bg-white/5 backdrop-blur-sm border-b border-white/10 sticky top-0 z-50">
+      {/* Email Prompt Dialog */}
+      <AnimatePresence>
+        {showEmailPrompt && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              className="bg-gradient-to-br from-slate-800 to-slate-900 border border-white/10 rounded-3xl p-8 max-w-md w-full"
+            >
+                <div className="text-center mb-6">
+                <div className="w-16 h-16 mx-auto bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center mb-4 shadow-lg shadow-purple-500/25">
+                  <Mail className="w-8 h-8 text-white" />
+                </div>
+                <h2 className="text-2xl font-bold text-white mb-2">
+                  {isExistingConversation ? "Add Your Email" : "Stay Notified"}
+                </h2>
+                <p className="text-gray-400 text-sm leading-relaxed">
+                  {isExistingConversation 
+                    ? "We found your existing chat history. Add your email so you'll receive notifications when our support team responds to your messages."
+                    : "Enter your email to receive notifications when our support team responds to your messages. This is optional."
+                  }
+                </p>
+              </div>
+
+              <div className="space-y-4">
+                <div>
+                  <Label htmlFor="email" className="text-white pb-2">Email Address</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    value={emailInput}
+                    onChange={(e) => {
+                      setEmailInput(e.target.value)
+                      setEmailError("")
+                    }}
+                    placeholder="your@email.com"
+                    className={`bg-slate-800/50 border-white/10 text-white placeholder-gray-500 focus:border-purple-500 focus:ring-purple-500 ${emailError ? 'border-red-500' : ''}`}
+                    onKeyPress={(e) => e.key === 'Enter' && handleEmailSubmit()}
+                  />
+                  {emailError && <p className="text-red-400 text-sm mt-1">{emailError}</p>}
+                </div>
+
+                <div className="flex flex-col gap-3">
+                  <Button
+                    onClick={handleEmailSubmit}
+                    className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-medium"
+                  >
+                    <Mail className="w-4 h-4 mr-2" />
+                    {isExistingConversation ? "Add Email to Chat" : "Continue with Email"}
+                  </Button>
+                  <Button
+                    onClick={handleSkipEmail}
+                    variant="ghost"
+                    className="w-full text-gray-400 hover:text-white hover:bg-white/5"
+                  >
+                    {isExistingConversation ? "Continue Without Email" : "Skip for now"}
+                  </Button>
+                </div>
+
+                <p className="text-center text-xs text-gray-500">
+                  We&apos;ll only use your email to notify you about replies to your messages.
+                </p>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <header className="bg-white/5 backdrop-blur-sm border-b border-white/10 sticky top-0 z-40">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <Link href="/" className="flex items-center gap-2 group">
@@ -227,12 +377,12 @@ export default function ChatPage() {
                   onChange={(e) => setInputValue(e.target.value)}
                   placeholder="Type your message..."
                   onKeyPress={(e) => e.key === 'Enter' && !e.shiftKey && handleSendMessage()}
-                  disabled={isSending}
+                  disabled={isSending || showEmailPrompt}
                   className="flex-1 h-12 rounded-xl bg-white/10 border-white/20 hover:border-white/30 focus:border-purple-500/50 !outline-none !ring-offset-0 !ring-0 !shadow-none focus:!outline-none focus:!ring-0 focus:!ring-offset-0 focus:!shadow-none transition-all text-gray-200 placeholder:text-gray-500"
                 />
                 <Button
                   onClick={handleSendMessage}
-                  disabled={!inputValue.trim() || isSending || !sessionId}
+                  disabled={!inputValue.trim() || isSending || !sessionId || showEmailPrompt}
                   size="lg"
                   className="h-12 px-6 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 transition-all hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 shadow-lg"
                 >

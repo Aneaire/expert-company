@@ -14,7 +14,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
-import { MessageSquare, Check, Clock, User as UserIcon, Send, Trash2 } from "lucide-react"
+import { MessageSquare, Check, Clock, User as UserIcon, Send, Trash2, Search, Mail, X } from "lucide-react"
 import { useMutation, useQuery } from "convex/react"
 import { api } from "@/convex/_generated/api"
 import { Id } from "@/convex/_generated/dataModel"
@@ -28,6 +28,7 @@ export default function AdminChatPage() {
   const [isSending, setIsSending] = useState(false)
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [conversationToDelete, setConversationToDelete] = useState<Id<"conversations"> | null>(null)
+  const [searchQuery, setSearchQuery] = useState("")
 
   const conversations = useQuery(api.messages.getAllConversations)
   const addMessage = useMutation(api.messages.addMessage)
@@ -44,8 +45,20 @@ export default function AdminChatPage() {
     return () => window.removeEventListener('resize', checkMobile)
   }, [])
 
-  const sortedConversations = conversations
-    ?.sort((a: any, b: any) => {
+  // Filter and sort conversations
+  const filteredConversations = conversations
+    ?.filter((conv: { userEmail?: string; sessionId: string; messages: Array<{ content: string }> }) => {
+      if (!searchQuery.trim()) return true
+      const query = searchQuery.toLowerCase()
+      // Search by email, sessionId, or message content
+      const matchesEmail = conv.userEmail?.toLowerCase().includes(query)
+      const matchesSessionId = conv.sessionId.toLowerCase().includes(query)
+      const matchesContent = conv.messages.some((msg: { content: string }) => 
+        msg.content.toLowerCase().includes(query)
+      )
+      return matchesEmail || matchesSessionId || matchesContent
+    })
+    ?.sort((a: { messages: Array<{ timestamp?: number }>; updatedAt: number }, b: { messages: Array<{ timestamp?: number }>; updatedAt: number }) => {
       const aLastMsg = a.messages[a.messages.length - 1]
       const bLastMsg = b.messages[b.messages.length - 1]
       const aTime = aLastMsg?.timestamp || a.updatedAt
@@ -53,8 +66,8 @@ export default function AdminChatPage() {
       return bTime - aTime
     })
 
-  const selectedConv = conversations?.find(c => c._id === selectedConversation)
-  const hasAdminReply = selectedConv?.messages.slice(1).some((msg: any) => msg.type === 'admin')
+  const selectedConv = conversations?.find((c: { _id: string }) => c._id === selectedConversation)
+  const hasAdminReply = selectedConv?.messages.slice(1).some((msg: { type: string }) => msg.type === 'admin')
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -68,7 +81,7 @@ export default function AdminChatPage() {
     
     try {
       await addMessage({
-        sessionId: (selectedConv as any).sessionId,
+        sessionId: (selectedConv as { sessionId: string }).sessionId,
         message: {
           id: Date.now().toString(),
           type: 'admin',
@@ -108,6 +121,14 @@ export default function AdminChatPage() {
     }
   }
 
+  // Get display name for conversation (email or sessionId)
+  const getConversationName = (conv: { userEmail?: string; sessionId: string }) => {
+    if (conv.userEmail) {
+      return conv.userEmail
+    }
+    return conv.sessionId
+  }
+
   return (
     <div className="h-screen overflow-hidden bg-gradient-to-b from-slate-900 via-purple-950/20 to-slate-900 flex flex-col">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-4 flex-shrink-0">
@@ -131,16 +152,46 @@ export default function AdminChatPage() {
       </div>
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 pb-4 flex-1 min-h-0">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-full">
-          <div className="lg:col-span-1 h-full min-h-0">
-            <div className="space-y-3 h-full overflow-y-auto pr-2 pl-1">
-              {sortedConversations?.length === 0 ? (
+          <div className="lg:col-span-1 h-full min-h-0 flex flex-col">
+            {/* Search Bar */}
+            <div className="mb-4 flex-shrink-0">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <Input
+                  placeholder="Search by email, session, or message..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-10 pr-10 bg-slate-800/50 border-white/10 text-white placeholder-gray-500 focus:border-purple-500/50 focus:ring-purple-500/20"
+                />
+                {searchQuery && (
+                  <button
+                    onClick={() => setSearchQuery("")}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white transition-colors"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+              {searchQuery && (
+                <p className="text-xs text-gray-500 mt-2 px-1">
+                  Found {filteredConversations?.length || 0} conversation{filteredConversations?.length !== 1 ? 's' : ''}
+                </p>
+              )}
+            </div>
+
+            <div className="space-y-3 flex-1 overflow-y-auto pr-2 pl-1">
+              {filteredConversations?.length === 0 ? (
                 <div className="text-center py-8 text-gray-500 bg-slate-800/30 rounded-2xl border border-white/5">
                   <MessageSquare className="w-12 h-12 mx-auto mb-3 opacity-50" />
-                  <p className="text-sm">No conversations found</p>
+                  <p className="text-sm">
+                    {searchQuery ? "No conversations match your search" : "No conversations found"}
+                  </p>
                 </div>
               ) : (
-                sortedConversations?.map((conv: any) => {
-                  const hasAdminReply = conv.messages.slice(1).some((msg: any) => msg.type === 'admin')
+                filteredConversations?.map((conv: { _id: string; userEmail?: string; sessionId: string; messages: Array<{ type: string; content: string; timestamp?: number }>; isBusinessHours: boolean; updatedAt: number }) => {
+                  const convHasAdminReply = conv.messages.slice(1).some((msg: { type: string }) => msg.type === 'admin')
+                  const displayName = getConversationName(conv)
+                  const hasEmail = !!conv.userEmail
 
                   return (
                     <div
@@ -155,13 +206,17 @@ export default function AdminChatPage() {
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-2">
-                            <UserIcon className="w-4 h-4 text-purple-400" />
-                            <span className="text-xs font-mono text-gray-400 truncate">
-                              {conv.sessionId}
+                            {hasEmail ? (
+                              <Mail className="w-4 h-4 text-purple-400" />
+                            ) : (
+                              <UserIcon className="w-4 h-4 text-gray-400" />
+                            )}
+                            <span className={`text-sm font-medium truncate ${hasEmail ? 'text-purple-300' : 'text-gray-400 font-mono text-xs'}`}>
+                              {displayName}
                             </span>
                           </div>
                           <div className="flex items-center gap-2 mb-2">
-                            {hasAdminReply ? (
+                            {convHasAdminReply ? (
                               <span className="flex items-center gap-1 text-xs font-semibold text-emerald-400 bg-emerald-400/10 px-2 py-0.5 rounded-full border border-emerald-400/20">
                                 <Check className="w-3 h-3" />
                                 In Progress
@@ -170,6 +225,11 @@ export default function AdminChatPage() {
                               <span className="flex items-center gap-1 text-xs font-semibold text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded-full border border-amber-400/20">
                                 <Clock className="w-3 h-3" />
                                 Pending
+                              </span>
+                            )}
+                            {hasEmail && (
+                              <span className="text-xs text-green-400 bg-green-400/10 px-2 py-0.5 rounded-full border border-green-400/20">
+                                Has Email
                               </span>
                             )}
                           </div>
@@ -182,7 +242,7 @@ export default function AdminChatPage() {
                           size="sm"
                           onClick={(e) => {
                             e.stopPropagation()
-                            openDeleteDialog(conv._id)
+                            openDeleteDialog(conv._id as Id<"conversations">)
                           }}
                           className="text-red-400 hover:text-red-300 hover:bg-red-500/10"
                         >
@@ -205,14 +265,21 @@ export default function AdminChatPage() {
                       <h2 className="text-lg font-semibold text-white mb-1">
                         Conversation Details
                       </h2>
-                      <div className="flex items-center gap-4 text-sm">
-                        <span className="text-gray-400">
-                          Session: <span className="font-mono text-purple-400">{(selectedConv as any).sessionId}</span>
-                        </span>
-                        <span className={`flex items-center gap-1 ${
-                          (selectedConv as any).isBusinessHours ? 'text-emerald-400' : 'text-gray-500'
-                        }`}>
-                          {(selectedConv as any).isBusinessHours ? 'Online when started' : 'Offline when started'}
+                      <div className="flex flex-col gap-2 text-sm">
+                        {(selectedConv as { userEmail?: string }).userEmail ? (
+                          <div className="flex items-center gap-2">
+                            <Mail className="w-4 h-4 text-purple-400" />
+                            <span className="text-purple-300 font-medium">
+                              {(selectedConv as { userEmail: string }).userEmail}
+                            </span>
+                          </div>
+                        ) : (
+                          <span className="text-gray-400">
+                            No email provided
+                          </span>
+                        )}
+                        <span className="text-gray-500 text-xs">
+                          Session: <span className="font-mono text-gray-400">{(selectedConv as { sessionId: string }).sessionId}</span>
                         </span>
                       </div>
                     </div>
@@ -220,7 +287,7 @@ export default function AdminChatPage() {
                 </div>
 
                 <div className="flex-1 min-h-0 overflow-y-auto p-6 space-y-4 bg-gradient-to-b from-slate-900/30 to-slate-900/50 scrollbar-thin scrollbar-thumb-slate-700/50 scrollbar-track-transparent">
-                  {(selectedConv as any).messages.map((msg: any, index: number) => (
+                  {(selectedConv as { messages: Array<{ id: string; type: string; content: string; timestamp: number }> }).messages.map((msg: { id: string; type: string; content: string; timestamp: number }, index: number) => (
                     <div
                       key={`${msg.id}-${index}`}
                       className={`flex ${msg.type === 'user' ? 'justify-start' : 'justify-end'}`}

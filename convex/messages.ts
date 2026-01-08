@@ -4,6 +4,7 @@ import { v } from "convex/values";
 export const createConversation = mutation({
   args: {
     sessionId: v.string(),
+    userEmail: v.optional(v.string()),
     initialMessage: v.object({
       id: v.string(),
       type: v.string(),
@@ -16,6 +17,7 @@ export const createConversation = mutation({
     const now = Date.now();
     const conversationId = await ctx.db.insert("conversations", {
       sessionId: args.sessionId,
+      userEmail: args.userEmail,
       messages: [args.initialMessage],
       isBusinessHours: args.isBusinessHours,
       createdAt: now,
@@ -98,5 +100,30 @@ export const deleteConversation = mutation({
   },
   handler: async (ctx, args) => {
     await ctx.db.delete(args.conversationId);
+  },
+});
+
+// Update user email for a conversation
+export const updateUserEmail = mutation({
+  args: {
+    sessionId: v.string(),
+    userEmail: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const conversation = await ctx.db
+      .query("conversations")
+      .withIndex("by_sessionId", (q) => q.eq("sessionId", args.sessionId))
+      .first();
+
+    if (!conversation) {
+      throw new Error("Conversation not found");
+    }
+
+    await ctx.db.patch(conversation._id, {
+      userEmail: args.userEmail,
+      updatedAt: Date.now(),
+    });
+
+    return conversation._id;
   },
 });
