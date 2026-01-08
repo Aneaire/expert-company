@@ -1,30 +1,14 @@
 "use client"
 
-import { useState } from "react"
 import { motion } from "framer-motion"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import { Badge } from "@/components/ui/badge"
-import { Calendar, Clock, Users, Target, Zap, TrendingUp, Award, CheckCircle, Mail, Phone, MessageSquare, ArrowRight } from "lucide-react"
+import { Calendar, Clock, Users, Target, TrendingUp, CheckCircle, Mail, Phone, MessageSquare, ArrowRight } from "lucide-react"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import Link from "next/link"
 
 export default function ContactPage() {
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    company: "",
-    phone: "",
-    service: "",
-    message: ""
-  })
-
-  const [selectedTime, setSelectedTime] = useState("")
-  const [selectedDate, setSelectedDate] = useState("")
-
   const consultationTypes = [
     {
       id: "transformation",
@@ -81,24 +65,6 @@ export default function ContactPage() {
       outcomes: ["Tech stack review", "Development roadmap", "Security audit", "Performance analysis"]
     }
   ]
-
-  const timeSlots = [
-    "9:00 AM", "9:30 AM", "10:00 AM", "10:30 AM", "11:00 AM", "11:30 AM",
-    "2:00 PM", "2:30 PM", "3:00 PM", "3:30 PM", "4:00 PM", "4:30 PM"
-  ]
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    // Handle form submission
-    console.log("Form submitted:", formData, selectedDate, selectedTime)
-  }
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    })
-  }
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-900 via-indigo-950/40 to-slate-900">
@@ -192,7 +158,7 @@ export default function ContactPage() {
                 }}
                 viewport={{ once: true, amount: 0.2 }}
               >
-                <div className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 backdrop-blur-sm rounded-2xl border border-white/10 hover:border-indigo-500/30 transition-all p-6 sm:p-8 h-full group cursor-pointer">
+                <div className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 backdrop-blur-sm rounded-2xl border border-white/10 hover:border-indigo-500/30 transition-all p-6 sm:p-8 h-full group">
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
                     <Badge className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs sm:text-sm px-3 py-1">
                       {consultation.framework}
@@ -227,181 +193,18 @@ export default function ContactPage() {
                     </ul>
                   </div>
 
-                  <Button 
-                    className="w-full text-sm sm:text-base bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 border-0 group-hover:scale-105 transition-transform" 
-                    onClick={() => setFormData({...formData, service: consultation.id})}
-                  >
-                    Select This Consultation
-                  </Button>
+                  <Link href={`/contact/book/${consultation.id}`}>
+                    <Button 
+                      className="w-full text-sm sm:text-base text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 border-0 group-hover:scale-105 transition-transform"
+                    >
+                      Book This Consultation
+                      <ArrowRight className="ml-2 w-4 h-4" />
+                    </Button>
+                  </Link>
                 </div>
               </motion.div>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* Booking Form */}
-      <section className="py-12 sm:py-16 lg:py-24">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div 
-            className="max-w-4xl mx-auto"
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            transition={{ duration: 0.8 }}
-            viewport={{ once: true, amount: 0.3 }}
-          >
-            <div className="text-center mb-12 sm:mb-16">
-              <div className="inline-flex items-center px-3 sm:px-4 py-2 mb-4 sm:mb-6 text-xs sm:text-sm font-medium text-white bg-white/10 backdrop-blur-sm rounded-full border border-white/20">
-                <span className="w-2 h-2 bg-indigo-400 rounded-full mr-2"></span>
-                Book Your Session
-              </div>
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-4 sm:mb-6 bg-gradient-to-r from-white via-indigo-200 to-purple-200 bg-clip-text text-transparent">
-                Schedule Your
-                <span className="block bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
-                  Free Consultation
-                </span>
-              </h2>
-              <p className="text-base sm:text-lg md:text-xl text-gray-300 max-w-2xl mx-auto">
-                Fill in your details and select your preferred time slot to get started
-              </p>
-            </div>
-
-            <motion.div 
-              className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 backdrop-blur-sm rounded-3xl border border-white/10 p-6 sm:p-8 lg:p-12"
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              viewport={{ once: true, amount: 0.3 }}
-            >
-              <form onSubmit={handleSubmit} className="space-y-6 sm:space-y-8">
-                <div className="grid md:grid-cols-2 gap-4 sm:gap-6">
-                  <div>
-                    <Label htmlFor="name" className="text-white">Full Name *</Label>
-                    <Input
-                      id="name"
-                      name="name"
-                      value={formData.name}
-                      onChange={handleInputChange}
-                      required
-                      placeholder="John Doe"
-                      className="bg-slate-800/50 border-white/10 text-white placeholder-gray-400 focus:border-indigo-500 focus:ring-indigo-500"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="email" className="text-white">Email Address *</Label>
-                    <Input
-                      id="email"
-                      name="email"
-                      type="email"
-                      value={formData.email}
-                      onChange={handleInputChange}
-                      required
-                      placeholder="john@company.com"
-                      className="bg-slate-800/50 border-white/10 text-white placeholder-gray-400 focus:border-indigo-500 focus:ring-indigo-500"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid md:grid-cols-2 gap-4 sm:gap-6">
-                  <div>
-                    <Label htmlFor="company" className="text-white">Company Name</Label>
-                    <Input
-                      id="company"
-                      name="company"
-                      value={formData.company}
-                      onChange={handleInputChange}
-                      placeholder="Acme Corporation"
-                      className="bg-slate-800/50 border-white/10 text-white placeholder-gray-400 focus:border-indigo-500 focus:ring-indigo-500"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="phone" className="text-white">Phone Number</Label>
-                    <Input
-                      id="phone"
-                      name="phone"
-                      value={formData.phone}
-                      onChange={handleInputChange}
-                      placeholder="+1 (555) 123-4567"
-                      className="bg-slate-800/50 border-white/10 text-white placeholder-gray-400 focus:border-indigo-500 focus:ring-indigo-500"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <Label htmlFor="service" className="text-white">Consultation Type *</Label>
-                  <select
-                    id="service"
-                    name="service"
-                    value={formData.service}
-                    onChange={handleInputChange}
-                    required
-                    className="w-full p-3 sm:p-4 bg-slate-800/50 border border-white/10 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-white text-sm sm:text-base"
-                  >
-                    <option value="" className="bg-slate-800">Select a consultation type</option>
-                    {consultationTypes.map((type) => (
-                      <option key={type.id} value={type.id} className="bg-slate-800">
-                        {type.title} - {type.framework}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="grid md:grid-cols-2 gap-4 sm:gap-6">
-                  <div>
-                    <Label htmlFor="date" className="text-white">Preferred Date *</Label>
-                    <Input
-                      id="date"
-                      name="date"
-                      type="date"
-                      value={selectedDate}
-                      onChange={(e) => setSelectedDate(e.target.value)}
-                      required
-                      min={new Date().toISOString().split('T')[0]}
-                      className="bg-slate-800/50 border-white/10 text-white placeholder-gray-400 focus:border-indigo-500 focus:ring-indigo-500"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="time" className="text-white">Preferred Time *</Label>
-                    <select
-                      id="time"
-                      name="time"
-                      value={selectedTime}
-                      onChange={(e) => setSelectedTime(e.target.value)}
-                      required
-                      className="w-full p-3 sm:p-4 bg-slate-800/50 border border-white/10 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-white text-sm sm:text-base"
-                    >
-                      <option value="" className="bg-slate-800">Select a time slot</option>
-                      {timeSlots.map((time) => (
-                        <option key={time} value={time} className="bg-slate-800">{time}</option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                <div>
-                  <Label htmlFor="message" className="text-white">Tell us about your project/goals</Label>
-                  <textarea
-                    id="message"
-                    name="message"
-                    value={formData.message}
-                    onChange={handleInputChange}
-                    rows={4}
-                    className="w-full p-3 sm:p-4 bg-slate-800/50 border border-white/10 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-white placeholder-gray-400 text-sm sm:text-base"
-                    placeholder="Describe your current challenges and what you'd like to achieve..."
-                  />
-                </div>
-
-                <Button 
-                  type="submit" 
-                  size="lg" 
-                  className="w-full text-sm sm:text-base bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 border-0 font-semibold shadow-lg hover:shadow-indigo-500/25 transition-all"
-                >
-                  Schedule Your Free Consultation
-                  <ArrowRight className="ml-2 w-4 h-4" />
-                </Button>
-              </form>
-            </motion.div>
-          </motion.div>
         </div>
       </section>
 

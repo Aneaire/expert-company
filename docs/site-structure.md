@@ -145,8 +145,28 @@ Expert Solution Outsourcing provides business transformation services through pr
 ---
 
 ### 12. Contact (/contact)
-**Purpose**: Contact form and contact information
-**Content**: Contact form, email addresses (support@expertsolutionoutsourcingbpo.com), phone numbers, office locations
+**Purpose**: Select consultation type and contact information
+**Content**: 6 consultation types to choose from, email addresses (support@expertsolutionoutsourcingbpo.com), phone numbers, office locations
+**Navigation**: Click on a consultation type to go to booking page
+
+---
+
+### 12a. Book Consultation (/contact/book/[type])
+**Purpose**: Complete consultation booking form
+**Types Available**: transformation, marketing, ecommerce, staffing, seo, web
+**Form Fields**:
+- Full Name (required)
+- Email Address (required) - We will reply to this email
+- Company Name (optional)
+- Phone Number (optional)
+- Preferred Date (required)
+- Preferred Time (required) - User can choose any time
+- Timezone (required) - User selects their timezone
+- Message (required) - Describe project/goals
+**Features**: 
+- Shows consultation details (framework, duration, outcomes)
+- Success dialog after submission
+- Form resets after successful submission
 
 ---
 
@@ -176,11 +196,23 @@ Expert Solution Outsourcing provides business transformation services through pr
 **Purpose**: AI-powered blog content generation
 **Features**: Create blog posts using AI
 
+### 18. Admin - Consultation Manager (/admin/consultations)
+**Purpose**: Manage consultation bookings and schedule meetings
+**Features**:
+- View all consultation bookings
+- Filter by status (Pending, Confirmed, Completed, Cancelled)
+- Search by name, email, company
+- View client details (email, phone, company, message)
+- Update booking status
+- Add admin notes to bookings
+- Delete bookings
+- Statistics dashboard (Total, Pending, Confirmed, Completed, Cancelled)
+
 ---
 
 ## Account & Authentication
 
-### 18. Auth Pages (/auth)
+### 19. Auth Pages (/auth)
 **Purpose**: Authentication flows
 **Routes**: Sign up, sign in, forgot password
 **Provider**: Clerk authentication

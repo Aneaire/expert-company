@@ -105,12 +105,47 @@ For urgent matters outside business hours:
 
 ---
 
+## Free Consultation Booking
+
+All consultations are FREE and can be booked at /contact. After selecting a consultation type, visitors fill out a form and our team replies via email within 24 hours.
+
+### Available Consultation Types
+
+| Consultation | Framework | Duration | Booking URL |
+|-------------|-----------|----------|-------------|
+| Business Transformation Call | OPS Architect™ | 45 min | /contact/book/transformation |
+| Digital Marketing Strategy | GrowthEngine™ | 60 min | /contact/book/marketing |
+| E-commerce Strategy Call | EcomAscend™ | 45 min | /contact/book/ecommerce |
+| Talent Discovery Call | TeamBolt™ | 30 min | /contact/book/staffing |
+| Free SEO Audit | SEO Checkmate™ | 30 min | /contact/book/seo |
+| Free Tech Consultation | LaunchPad™ | 45 min | /contact/book/web |
+
+### Booking Form Fields
+- Full Name (required)
+- Email Address (required) - We reply to this email
+- Company Name (optional)
+- Phone Number (optional)
+- Preferred Date (required)
+- Preferred Time (required)
+- Timezone (required)
+- Message (required) - Describe project/goals
+
+### Booking Process
+1. Visit /contact to see all consultation types
+2. Click "Book This Consultation" on desired service
+3. Fill out the booking form at /contact/book/[type]
+4. Submit and receive confirmation dialog
+5. Our team replies via email within 24 hours
+
+---
+
 ## Additional Resources
 
 - **ROI Calculator**: /roi-calculator
 - **Portfolio**: /portfolio
 - **Blog**: /blogs
-- **Contact Form**: /contact
+- **Contact Page**: /contact
+- **Book Consultation**: /contact/book/[type]
 
 ---
 
