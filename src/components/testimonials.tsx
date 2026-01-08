@@ -150,13 +150,13 @@ export function Testimonials() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 xl:gap-6 justify-center">
               <a 
-                href="mailto:hello@expertsolutionbpo.com"
+                href="mailto:support@expertsolutionoutsourcingbpo.com"
                 className="bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-700 hover:to-cyan-700 text-white px-8 xl:px-10 py-3 xl:py-4 text-base xl:text-lg font-semibold rounded-xl shadow-2xl hover:shadow-purple-500/25 transition-all duration-300 transform hover:scale-105 text-center"
               >
                 Schedule Free Consultation
               </a>
               <a 
-                href="mailto:Support@expertsolutionbpo.com"
+                href="mailto:support@expertsolutionoutsourcingbpo.com"
                 className="border border-white/20 text-white hover:bg-white/10 backdrop-blur-sm px-8 xl:px-10 py-3 xl:py-4 text-base xl:text-lg font-semibold rounded-xl transition-all duration-300 text-center"
               >
                 Get Portfolio & Case Studies

@@ -1,146 +1,108 @@
 "use client"
 
 import { useState, useEffect, useRef, useCallback } from "react"
-import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
-import { MessageSquare, X, Send, Minimize2, Maximize2, User, Bot, Clock, CheckCircle } from "lucide-react"
+import { MessageSquare, X, Send, User, Sparkles } from "lucide-react"
+
+function parseMarkdown(text: string) {
+  let processed = text
+  
+  processed = processed
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+    .replace(/`(.*?)`/g, '<code class="bg-white/10 px-1 rounded">$1</code>')
+    .replace(/\[(.*?)\]\((.*?)\)/g, function(match, linkText, url) {
+      const isInternal = url.startsWith('/')
+      const targetAttr = isInternal ? '' : 'target="_blank" rel="noopener noreferrer"'
+      return `<a href="${url}" class="text-blue-400 hover:underline font-medium" ${targetAttr}>${linkText}</a>`
+    })
+  
+  const lines = processed.split('\n')
+  let result = []
+  let inList = false
+  
+  lines.forEach(line => {
+    const trimmed = line.trim()
+    if (trimmed.startsWith('* ')) {
+      if (!inList) {
+        result.push('<ul class="list-disc list-inside ml-4 my-1">')
+        inList = true
+      }
+      const content = trimmed.substring(2)
+      result.push(`<li class="mb-1">${content}</li>`)
+    } else if (trimmed.match(/^\d+\. /)) {
+      if (!inList) {
+        result.push('<ol class="list-decimal list-inside ml-4 my-1">')
+        inList = true
+      }
+      const content = trimmed.replace(/^\d+\. /, '')
+      result.push(`<li class="mb-1">${content}</li>`)
+    } else {
+      if (inList) {
+        result.push(inList && trimmed.startsWith('</') ? '</ol>' : '</ul>')
+        inList = false
+      }
+      if (trimmed) {
+        result.push(`<p class="mb-1">${trimmed}</p>`)
+      }
+    }
+  })
+  
+  if (inList) {
+    result.push('</ul>')
+  }
+  
+  return result.join('')
+}
 
 interface Message {
   id: string
-  type: 'user' | 'bot'
+  type: 'user' | 'ai'
   content: string
-  timestamp: Date
-  options?: string[]
-}
-
-interface ServiceRoute {
-  id: string
-  name: string
-  framework: string
-  questions: string[]
-  description: string
+  timestamp: number
 }
 
 export function LiveChat() {
   const [isOpen, setIsOpen] = useState(false)
-  const [isMinimized, setIsMinimized] = useState(false)
   const [messages, setMessages] = useState<Message[]>([])
   const [inputValue, setInputValue] = useState("")
-  const [isTyping, setIsTyping] = useState(false)
-  const [currentRoute, setCurrentRoute] = useState<string | null>(null)
+  const [isSending, setIsSending] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
-  const serviceRoutes: ServiceRoute[] = [
-    {
-      id: 'transformation',
-      name: 'Business Transformation',
-      framework: 'OPS Architect™',
-      questions: [
-        'What are your current operational challenges?',
-        'How many hours per week are spent on manual processes?',
-        'What systems are you currently using (SAP, Oracle, etc.)?'
-      ],
-      description: 'Process automation and business optimization'
-    },
-    {
-      id: 'ecommerce',
-      name: 'E-commerce Solutions',
-      framework: 'EcomAscend™',
-      questions: [
-        'What e-commerce platform are you using?',
-        'What are your current monthly revenues?',
-        'What are your conversion rates like?'
-      ],
-      description: 'Revenue growth and conversion optimization'
-    },
-    {
-      id: 'marketing',
-      name: 'Digital Marketing',
-      framework: 'GrowthEngine™',
-      questions: [
-        'What is your current marketing budget?',
-        'Which channels are you currently using?',
-        'What are your customer acquisition costs?'
-      ],
-      description: 'Customer acquisition and growth strategies'
-    },
-    {
-      id: 'staffing',
-      name: 'Staffing Solutions',
-      framework: 'TeamBolt™',
-      questions: [
-        'How many team members do you need?',
-        'What roles are you looking to fill?',
-        'What is your timeline for hiring?'
-      ],
-      description: 'Remote talent and team expansion'
-    },
-    {
-      id: 'seo',
-      name: 'SEO Services',
-      framework: 'SEO Checkmate™',
-      questions: [
-        'What are your current organic traffic levels?',
-        'What keywords are you targeting?',
-        'Who are your main competitors?'
-      ],
-      description: 'Search engine optimization and rankings'
-    },
-    {
-      id: 'web',
-      name: 'Web Development',
-      framework: 'LaunchPad™',
-      questions: [
-        'What type of web application do you need?',
-        'What is your technical stack preference?',
-        'What is your project timeline?'
-      ],
-      description: 'Custom development and platforms'
+  const getOrCreateSessionId = useCallback(() => {
+    let id = localStorage.getItem('ai_chat_session_id')
+    if (!id) {
+      id = `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
+      localStorage.setItem('ai_chat_session_id', id)
     }
+    return id
+  }, [])
+
+  const suggestedQuestions = [
+    "What services do you offer?",
+    "How much can I save with your staffing services?",
+    "Tell me about your digital marketing results",
+    "How can you help grow my e-commerce business?"
   ]
-
-  const businessHours = {
-    start: 9,
-    end: 18,
-    timezone: 'EST'
-  }
-
-  const isBusinessHours = () => {
-    const now = new Date()
-    const estTime = new Date(now.toLocaleString("en-US", {timeZone: "America/New_York"}))
-    const hours = estTime.getHours()
-    const day = estTime.getDay()
-    
-    return hours >= businessHours.start && hours < businessHours.end && day >= 1 && day <= 5
-  }
 
   useEffect(() => {
     if (isOpen && messages.length === 0) {
+      const now = Date.now()
       const welcomeMessage: Message = {
         id: '1',
-        type: 'bot',
-        content: isBusinessHours() 
-          ? "👋 Hello! Welcome to Expert Solution Outsourcing. I'm here to help you find the perfect solution for your business. What can I assist you with today?"
-          : "👋 Hello! Welcome to Expert Solution Outsourcing. Our office is currently closed, but I'm here to help. Leave me a message and we'll respond during business hours (9AM-6PM EST).",
-        timestamp: new Date(),
-        options: [
-          'I want to transform my business operations',
-          'I need help with e-commerce growth',
-          'I want to scale my marketing',
-          'I need to hire remote talent',
-          'I want to improve my SEO',
-          'I need custom web development',
-          'Schedule a consultation'
-        ]
+        type: 'ai',
+        content: "Hello! I'm your AI assistant for Expert Solution Outsourcing. I can help you navigate our services, find information, and connect with the right team. How can I assist you today?",
+        timestamp: now
       }
-      
-      setTimeout(() => {
-        setMessages([welcomeMessage])
-      }, 0)
+      setMessages([welcomeMessage])
     }
-  }, [isOpen, messages.length, isBusinessHours])
+  }, [isOpen, messages.length])
+
+  const handleSuggestedQuestion = (question: string) => {
+    setInputValue(question)
+    handleSendMessage()
+  }
 
   const scrollToBottom = useCallback(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
@@ -148,107 +110,63 @@ export function LiveChat() {
 
   useEffect(() => {
     scrollToBottom()
-  }, [messages, scrollToBottom])
+  }, [messages, scrollToBottom, isOpen])
 
-  const handleOptionClick = (option: string) => {
-    const now = new Date()
-    const userMessage: Message = {
-      id: now.getTime().toString(),
-      type: 'user',
-      content: option,
-      timestamp: now
-    }
-    setMessages(prev => [...prev, userMessage])
-
-    // Route to appropriate service or handle general queries
-    if (option.includes('transform')) {
-      setCurrentRoute('transformation')
-      handleServiceRoute('transformation')
-    } else if (option.includes('e-commerce')) {
-      setCurrentRoute('ecommerce')
-      handleServiceRoute('ecommerce')
-    } else if (option.includes('marketing')) {
-      setCurrentRoute('marketing')
-      handleServiceRoute('marketing')
-    } else if (option.includes('hire') || option.includes('talent')) {
-      setCurrentRoute('staffing')
-      handleServiceRoute('staffing')
-    } else if (option.includes('SEO')) {
-      setCurrentRoute('seo')
-      handleServiceRoute('seo')
-    } else if (option.includes('web development')) {
-      setCurrentRoute('web')
-      handleServiceRoute('web')
-    } else if (option.includes('consultation')) {
-      handleConsultationRequest()
-    }
-  }
-
-  const handleServiceRoute = (serviceId: string) => {
-    setIsTyping(true)
-    
-    setTimeout(() => {
-      const service = serviceRoutes.find(s => s.id === serviceId)
-      if (service) {
-        const botMessage: Message = {
-          id: Date.now().toString(),
-          type: 'bot',
-          content: `Great choice! ${service.name} with our ${service.framework} framework can help you ${service.description.toLowerCase()}. Let me ask you a few questions to understand your needs better:`,
-          timestamp: new Date(),
-          options: service.questions
-        }
-        setMessages(prev => [...prev, botMessage])
-      }
-      setIsTyping(false)
-    }, 1500)
-  }
-
-  const handleConsultationRequest = () => {
-    setIsTyping(true)
-    
-    setTimeout(() => {
-      const botMessage: Message = {
-        id: Date.now().toString(),
-        type: 'bot',
-        content: "Perfect! I can help you schedule a free consultation. What type of consultation would you like to book?",
-        timestamp: new Date(),
-        options: serviceRoutes.map(s => `${s.name} - ${s.framework}`)
-      }
-      setMessages(prev => [...prev, botMessage])
-      setIsTyping(false)
-    }, 1500)
-  }
-
-  const handleSendMessage = () => {
+  const handleSendMessage = async () => {
     if (!inputValue.trim()) return
 
+    setIsSending(true)
+    
+    const now = Date.now()
     const userMessage: Message = {
-      id: Date.now().toString(),
+      id: now.toString(),
       type: 'user',
       content: inputValue,
-      timestamp: new Date()
+      timestamp: now
     }
-    setMessages(prev => [...prev, userMessage])
-    setInputValue("")
-
-    setIsTyping(true)
     
-    setTimeout(() => {
-      const botMessage: Message = {
-        id: Date.now().toString(),
-        type: 'bot',
-        content: isBusinessHours()
-          ? "Thank you for your message! Let me connect you with one of our specialists who can help you better. They'll be with you shortly."
-          : "Thank you for your message! Our specialists are currently offline, but I've saved your inquiry. We'll respond within 24 hours during business hours. You can also email us at hello@expertsolutionbpo.com for immediate assistance.",
-        timestamp: new Date()
+    setMessages(prev => [...prev, userMessage])
+    const messageToSend = inputValue
+    setInputValue("")
+    
+    try {
+      const response = await fetch('/api/ai-chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          message: messageToSend,
+          chatHistory: messages.slice(-10)
+        }),
+      })
+
+      const data = await response.json()
+      
+      const aiMessage: Message = {
+        id: (now + 1).toString(),
+        type: 'ai',
+        content: data.response || data.fallbackMessage || "I apologize, but I couldn't generate a response. Please try again.",
+        timestamp: Date.now()
       }
-      setMessages(prev => [...prev, botMessage])
-      setIsTyping(false)
-    }, 2000)
+      
+      setMessages(prev => [...prev, aiMessage])
+      setIsSending(false)
+    } catch (error) {
+      console.error('AI chat error:', error)
+      const errorMessage: Message = {
+        id: (now + 1).toString(),
+        type: 'ai',
+        content: "I apologize, but I'm having trouble connecting right now. Please try again or contact our team directly at support@expertsolutionoutsourcingbpo.com",
+        timestamp: Date.now()
+      }
+      setMessages(prev => [...prev, errorMessage])
+      setIsSending(false)
+    }
   }
 
-  const formatTime = (date: Date) => {
-    return date.toLocaleTimeString('en-US', { 
+  const formatTime = (timestamp: number) => {
+    return new Date(timestamp).toLocaleTimeString('en-US', { 
       hour: '2-digit', 
       minute: '2-digit',
       hour12: true 
@@ -257,28 +175,30 @@ export function LiveChat() {
 
   if (!isOpen) {
     return (
-      <div className="fixed bottom-6 right-6 z-50">
+      <div className="fixed bottom-8 right-8 z-50">
         <Button
           onClick={() => setIsOpen(true)}
-          className="bg-blue-600 hover:bg-blue-700 text-white rounded-full p-4 shadow-lg hover:shadow-xl transition-all duration-300 group"
+          className="relative bg-gradient-to-br from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white rounded-full p-5 shadow-2xl hover:shadow-indigo-500/30 transition-all duration-500 group scale-100 hover:scale-105"
         >
-          <MessageSquare className="w-6 h-6 group-hover:scale-110 transition-transform" />
-          {isBusinessHours() && (
-            <div className="absolute -top-1 -right-1 w-3 h-3 bg-green-400 rounded-full animate-pulse"></div>
-          )}
+          <Sparkles className="w-7 h-7 group-hover:rotate-12 transition-transform duration-300" />
+          <div className="absolute inset-0 rounded-full bg-white/20 blur-md opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
         </Button>
-        
-        {/* Chat bubble */}
-        <div className="absolute bottom-20 right-0 bg-white rounded-lg shadow-xl p-4 max-w-xs opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-          <div className="flex items-center gap-2 mb-2">
-            <Bot className="w-5 h-5 text-blue-600" />
-            <span className="font-semibold text-gray-900">Need Help?</span>
+
+        <div className="absolute bottom-24 right-0 bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl p-5 max-w-sm opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-4 group-hover:translate-y-0 border border-white/10">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="relative">
+              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-600 to-purple-600 flex items-center justify-center">
+                <Sparkles className="w-5 h-5 text-white" />
+              </div>
+              <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-white bg-green-400 animate-pulse"></div>
+            </div>
+            <div>
+              <span className="font-bold text-gray-900 text-sm">AI Assistance</span>
+              <p className="text-xs font-medium text-gray-500">Ask me anything</p>
+            </div>
           </div>
-          <p className="text-sm text-gray-600">
-            {isBusinessHours() 
-              ? "Our specialists are online and ready to help!"
-              : "Leave us a message and we'll respond ASAP!"
-            }
+          <p className="text-sm text-gray-600 leading-relaxed">
+            Get instant help with navigation, services, or connect with our team!
           </p>
         </div>
       </div>
@@ -286,39 +206,32 @@ export function LiveChat() {
   }
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 w-96 max-w-[90vw]">
-      <Card className="shadow-2xl border-0 overflow-hidden">
-        {/* Header */}
-        <div className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white p-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="relative">
-                <Bot className="w-6 h-6" />
-                <div className={`absolute -bottom-1 -right-1 w-3 h-3 rounded-full ${
-                  isBusinessHours() ? 'bg-green-400 animate-pulse' : 'bg-gray-400'
-                }`}></div>
+    <div className="fixed bottom-8 right-8 z-50 w-[420px] max-w-[calc(100vw-4rem)]">
+      <div className="bg-white/5 backdrop-blur-xl rounded-3xl border border-white/10 shadow-2xl overflow-hidden">
+        <div className="bg-gradient-to-br from-indigo-600 to-purple-600 text-white p-5 relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent"></div>
+          <div className="relative z-10">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="relative">
+                  <div className="w-12 h-12 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center border border-white/30">
+                    <Sparkles className="w-6 h-6" />
+                  </div>
+                  <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-white bg-green-400 animate-pulse"></div>
+                </div>
+                <div>
+                  <h3 className="font-bold text-lg">AI Assistance</h3>
+                  <p className="text-xs text-white/90 font-medium flex items-center gap-1.5">
+                    <span className="w-2 h-2 bg-green-400 rounded-full inline-block animate-pulse"></span>
+                    Online & Ready
+                  </p>
+                </div>
               </div>
-              <div>
-                <h3 className="font-semibold">Expert Assistant</h3>
-                <p className="text-xs text-blue-100">
-                  {isBusinessHours() ? 'Online now' : 'Offline - Leave a message'}
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setIsMinimized(!isMinimized)}
-                className="text-white hover:bg-white/20 p-2"
-              >
-                {isMinimized ? <Maximize2 className="w-4 h-4" /> : <Minimize2 className="w-4 h-4" />}
-              </Button>
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => setIsOpen(false)}
-                className="text-white hover:bg-white/20 p-2"
+                className="text-white hover:bg-white/20 p-2 h-9 w-9 rounded-lg transition-all hover:scale-105 hover:bg-white/10"
               >
                 <X className="w-4 h-4" />
               </Button>
@@ -326,70 +239,74 @@ export function LiveChat() {
           </div>
         </div>
 
-        {!isMinimized && (
-          <>
-            {/* Messages */}
-            <div className="h-96 overflow-y-auto p-4 space-y-4 bg-gray-50">
-              {messages.map((message) => (
+        <div className="h-[28rem] overflow-y-auto p-5 space-y-4 bg-gradient-to-b from-slate-800/50 to-slate-900/50 scrollbar-thin scrollbar-thumb-slate-600/50 scrollbar-track-transparent">
+              {messages.map((message, index) => (
                 <div
                   key={message.id}
                   className={`flex ${message.type === 'user' ? 'justify-end' : 'justify-start'}`}
                 >
-                  <div className={`max-w-[80%] ${message.type === 'user' ? 'order-2' : 'order-1'}`}>
-                    <div className="flex items-center gap-2 mb-1">
-                      {message.type === 'bot' ? (
+                  <div className={`max-w-[85%] ${message.type === 'user' ? 'order-2' : 'order-1'}`}>
+                    <div className="flex items-center gap-2 mb-1.5">
+                      {message.type === 'ai' ? (
                         <>
-                          <Bot className="w-4 h-4 text-blue-600" />
-                          <span className="text-xs text-gray-500">Expert Assistant</span>
+                          <div className="w-6 h-6 rounded-full bg-gradient-to-br from-indigo-600 to-purple-600 flex items-center justify-center">
+                            <Sparkles className="w-3.5 h-3.5 text-white" />
+                          </div>
+                          <span className="text-xs font-medium text-gray-400">AI Assistant</span>
                         </>
                       ) : (
                         <>
-                          <span className="text-xs text-gray-500">You</span>
-                          <User className="w-4 h-4 text-gray-600" />
+                          <span className="text-xs font-medium text-gray-400">You</span>
+                          <div className="w-6 h-6 rounded-full bg-gradient-to-br from-gray-500 to-gray-600 flex items-center justify-center">
+                            <User className="w-3.5 h-3.5 text-white" />
+                          </div>
                         </>
                       )}
-                      <span className="text-xs text-gray-400">{formatTime(message.timestamp)}</span>
+                      <span className="text-xs text-gray-500">{formatTime(message.timestamp)}</span>
                     </div>
                     <div
-                      className={`rounded-lg p-3 ${
+                      className={`rounded-2xl px-4 py-2.5 shadow-sm ${
                         message.type === 'user'
-                          ? 'bg-blue-600 text-white'
-                          : 'bg-white text-gray-800 border border-gray-200'
+                          ? 'bg-gradient-to-br from-indigo-600 to-purple-600 text-white shadow-indigo-500/20'
+                          : 'bg-white/10 border border-white/20 text-gray-200 backdrop-blur-sm shadow-gray-100'
                       }`}
                     >
-                      <p className="text-sm">{message.content}</p>
-                      {message.options && (
-                        <div className="mt-3 space-y-2">
-                          {message.options.map((option, index) => (
-                            <Button
-                              key={index}
-                              variant="outline"
-                              size="sm"
-                              onClick={() => handleOptionClick(option)}
-                              className="w-full text-left justify-start h-auto p-2 text-xs whitespace-normal"
-                            >
-                              {option}
-                            </Button>
-                          ))}
-                        </div>
-                      )}
+                      <p 
+                        className="text-sm leading-relaxed" 
+                        dangerouslySetInnerHTML={{ __html: parseMarkdown(message.content) }}
+                      />
                     </div>
                   </div>
                 </div>
               ))}
-              
-              {isTyping && (
+              {messages.length === 1 && messages[0].type === 'ai' && !isSending && (
+                <div className="flex flex-col gap-2 mt-4">
+                  <p className="text-xs text-gray-500 font-medium">Click a question to get started:</p>
+                  {suggestedQuestions.map((question, index) => (
+                    <button
+                      key={index}
+                      onClick={() => handleSuggestedQuestion(question)}
+                      className="text-left text-sm bg-white/10 hover:bg-white/20 border border-white/20 hover:border-white/30 text-gray-200 px-4 py-3 rounded-xl transition-all duration-200 hover:scale-[1.02]"
+                    >
+                      {question}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {isSending && (
                 <div className="flex justify-start">
-                  <div className="max-w-[80%]">
-                    <div className="flex items-center gap-2 mb-1">
-                      <Bot className="w-4 h-4 text-blue-600" />
-                      <span className="text-xs text-gray-500">Expert Assistant</span>
+                  <div className="max-w-[85%]">
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <div className="w-6 h-6 rounded-full bg-gradient-to-br from-indigo-600 to-purple-600 flex items-center justify-center">
+                        <Sparkles className="w-3.5 h-3.5 text-white" />
+                      </div>
+                      <span className="text-xs font-medium text-gray-400">AI Assistant</span>
                     </div>
-                    <div className="bg-white text-gray-800 border border-gray-200 rounded-lg p-3">
+                    <div className="rounded-2xl p-4 bg-white/10 border border-white/20 text-gray-200 backdrop-blur-sm">
                       <div className="flex gap-1">
-                        <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
-                        <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
-                        <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+                        <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
+                        <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
+                        <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
                       </div>
                     </div>
                   </div>
@@ -398,40 +315,39 @@ export function LiveChat() {
               <div ref={messagesEndRef} />
             </div>
 
-            {/* Input */}
-            <div className="p-4 bg-white border-t border-gray-200">
+            <div className="p-4 bg-gradient-to-t from-slate-800/50 to-slate-900/50 border-t border-white/10">
               <div className="flex gap-2">
                 <Input
                   value={inputValue}
                   onChange={(e) => setInputValue(e.target.value)}
-                  placeholder="Type your message..."
+                  placeholder="Ask about our services..."
                   onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
-                  className="flex-1"
+                  disabled={isSending}
+                  style={{ outline: 'none', outlineColor: 'transparent', boxShadow: 'none' }}
+                  className="flex-1 h-11 rounded-xl bg-white/10 border-white/20 hover:border-white/30 focus:border-indigo-500/50 !outline-none !ring-offset-0 !ring-0 !shadow-none focus:!outline-none focus:!ring-0 focus:!ring-offset-0 focus:!shadow-none transition-all text-gray-200 placeholder:text-gray-500"
                 />
                 <Button
                   onClick={handleSendMessage}
-                  disabled={!inputValue.trim() || isTyping}
+                  disabled={!inputValue.trim() || isSending}
                   size="sm"
-                  className="bg-blue-600 hover:bg-blue-700"
+                  className="h-11 w-11 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 transition-all hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
                 >
-                  <Send className="w-4 h-4" />
+                  {isSending ? (
+                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                  ) : (
+                    <Send className="w-5 h-5 text-white" />
+                  )}
                 </Button>
               </div>
-              
-              {/* Business hours indicator */}
-              <div className="flex items-center gap-2 mt-2 text-xs text-gray-500">
-                <Clock className="w-3 h-3" />
-                <span>
-                  {isBusinessHours() 
-                    ? `We're online now (${businessHours.start}AM-${businessHours.end}PM ${businessHours.timezone})`
-                    : `We're offline. Hours: ${businessHours.start}AM-${businessHours.end}PM ${businessHours.timezone}`
-                  }
+
+              <div className="flex items-center gap-2 mt-3 text-xs px-1 text-gray-500">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span className="font-medium">
+                  Powered by AI • Instant responses
                 </span>
               </div>
             </div>
-          </>
-        )}
-      </Card>
+      </div>
     </div>
   )
 }

@@ -130,7 +130,7 @@ export default function BusinessTransformation() {
               </p>
               
               <div className="flex flex-col sm:flex-row gap-4 xl:gap-6">
-                <a href="mailto:hello@expertsolutionbpo.com?subject=Business Transformation Consultation">
+                <a href="mailto:support@expertsolutionoutsourcingbpo.com?subject=Business Transformation Consultation">
                   <Button className="bg-gradient-to-r from-purple-700 to-cyan-700 hover:from-purple-700 hover:to-cyan-700 text-white px-8 xl:px-10 py-3 xl:py-4 text-base xl:text-lg font-semibold rounded-xl shadow-2xl hover:shadow-purple-500/25 transition-all duration-300 transform hover:scale-105">
                     Book a Transformation Call
                   </Button>
@@ -321,12 +321,12 @@ export default function BusinessTransformation() {
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4 xl:gap-6 justify-center">
-              <a href="mailto:hello@expertsolutionbpo.com?subject=Business Transformation Consultation">
+              <a href="mailto:support@expertsolutionoutsourcingbpo.com?subject=Business Transformation Consultation">
                 <Button className="bg-gradient-to-r from-purple-700 to-cyan-700 hover:from-purple-700 hover:to-cyan-700 text-white px-8 xl:px-10 py-3 xl:py-4 text-base xl:text-lg font-semibold rounded-xl shadow-2xl hover:shadow-purple-500/25 transition-all duration-300 transform hover:scale-105">
                   Schedule Free Consultation
                 </Button>
               </a>
-              <a href="mailto:Support@expertsolutionbpo.com?subject=Business Transformation Case Studies">
+              <a href="mailto:support@expertsolutionoutsourcingbpo.com?subject=Business Transformation Case Studies">
                 <Button variant="secondary" className="border border-white/20 text-white bg-white/10 hover:bg-white/20 backdrop-blur-sm px-8 xl:px-10 py-3 xl:py-4 text-base xl:text-lg font-semibold rounded-xl transition-all duration-300">
                   Request Case Studies
                 </Button>

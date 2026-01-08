@@ -137,7 +137,7 @@ export default function StaffingRPO() {
               </p>
               
               <div className="flex flex-col sm:flex-row gap-4 xl:gap-6">
-                <a href="mailto:hello@expertsolutionbpo.com?subject=Talent Discovery Call">
+                <a href="mailto:support@expertsolutionoutsourcingbpo.com?subject=Talent Discovery Call">
                   <Button className="bg-gradient-to-r from-cyan-700 to-blue-700 hover:from-cyan-700 hover:to-blue-700 text-white px-8 xl:px-10 py-3 xl:py-4 text-base xl:text-lg font-semibold rounded-xl shadow-2xl hover:shadow-cyan-500/25 transition-all duration-300 transform hover:scale-105">
                     Book a Free Talent Discovery Call
                   </Button>
@@ -264,7 +264,7 @@ export default function StaffingRPO() {
                 </div>
                 
                 <div className="mt-8">
-                  <a href="mailto:hello@expertsolutionbpo.com?subject=Talent Discovery Call">
+                  <a href="mailto:support@expertsolutionoutsourcingbpo.com?subject=Talent Discovery Call">
                     <Button className="w-full bg-gradient-to-r from-cyan-700 to-blue-700 hover:from-cyan-700 hover:to-blue-700 text-white px-8 xl:px-10 py-3 xl:py-4 text-base xl:text-lg font-semibold rounded-xl shadow-2xl hover:shadow-cyan-500/25 transition-all duration-300 transform hover:scale-105">
                       Start Saving Today
                     </Button>
@@ -434,12 +434,12 @@ export default function StaffingRPO() {
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4 xl:gap-6 justify-center">
-              <a href="mailto:hello@expertsolutionbpo.com?subject=Talent Discovery Call">
+              <a href="mailto:support@expertsolutionoutsourcingbpo.com?subject=Talent Discovery Call">
                 <Button className="bg-gradient-to-r from-cyan-700 to-blue-700 hover:from-cyan-700 hover:to-blue-700 text-white px-8 xl:px-10 py-3 xl:py-4 text-base xl:text-lg font-semibold rounded-xl shadow-2xl hover:shadow-cyan-500/25 transition-all duration-300 transform hover:scale-105">
                   Book a Free Talent Discovery Call
                 </Button>
               </a>
-              <a href="mailto:Support@expertsolutionbpo.com?subject=Staffing Portfolio">
+              <a href="mailto:support@expertsolutionoutsourcingbpo.com?subject=Staffing Portfolio">
                 <Button variant="secondary" className="border border-white/20 text-white bg-white/10 hover:bg-white/20 backdrop-blur-sm px-8 xl:px-10 py-3 xl:py-4 text-base xl:text-lg font-semibold rounded-xl transition-all duration-300">
                   View Talent Portfolio
                 </Button>

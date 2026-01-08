@@ -6,6 +6,7 @@ import { ClerkProvider } from '@clerk/nextjs';
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "next-themes";
 import { Analytics } from '@vercel/analytics/next';
+import { ConvexClientProvider } from "@/components/convex-provider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -33,23 +34,25 @@ export default function RootLayout({
 }>) {
   return (
     <ClerkProvider>
-      <html lang="en" suppressHydrationWarning={true}>
-        <body
-          className={`${geistSans.variable} ${geistMono.variable} antialiased dark`}
-        >
-          <ThemeProvider
-            attribute="data-theme"
-            defaultTheme="dark"
-            enableSystem={false}
-            disableTransitionOnChange
+      <ConvexClientProvider>
+        <html lang="en" suppressHydrationWarning={true}>
+          <body
+            className={`${geistSans.variable} ${geistMono.variable} antialiased dark`}
+          >
+            <ThemeProvider
+              attribute="data-theme"
+              defaultTheme="dark"
+              enableSystem={false}
+              disableTransitionOnChange
           >
             {children}
             <LiveChat />
             <Toaster />
             <Analytics />
-          </ThemeProvider>
-        </body>
-      </html>
+            </ThemeProvider>
+          </body>
+        </html>
+      </ConvexClientProvider>
     </ClerkProvider>
   );
 }

@@ -142,7 +142,7 @@ export default function EcommerceSolutions() {
               </p>
               
               <div className="flex flex-col sm:flex-row gap-4 xl:gap-6">
-                <a href="mailto:hello@expertsolutionbpo.com?subject=E-commerce Strategy Call">
+                <a href="mailto:support@expertsolutionoutsourcingbpo.com?subject=E-commerce Strategy Call">
                   <Button className="bg-gradient-to-r from-emerald-700 to-pink-700 hover:from-emerald-700 hover:to-pink-700 text-white px-8 xl:px-10 py-3 xl:py-4 text-base xl:text-lg font-semibold rounded-xl shadow-2xl hover:shadow-emerald-500/25 transition-all duration-300 transform hover:scale-105">
                     Book Your Free Strategy Call
                   </Button>
@@ -391,12 +391,12 @@ export default function EcommerceSolutions() {
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4 xl:gap-6 justify-center">
-              <a href="mailto:hello@expertsolutionbpo.com?subject=E-commerce Strategy Call">
+              <a href="mailto:support@expertsolutionoutsourcingbpo.com?subject=E-commerce Strategy Call">
                 <Button className="bg-gradient-to-r from-emerald-700 to-pink-700 hover:from-emerald-700 hover:to-pink-700 text-white px-8 xl:px-10 py-3 xl:py-4 text-base xl:text-lg font-semibold rounded-xl shadow-2xl hover:shadow-emerald-500/25 transition-all duration-300 transform hover:scale-105">
                   Book Your Free Strategy Call
                 </Button>
               </a>
-              <a href="mailto:Support@expertsolutionbpo.com?subject=E-commerce Portfolio">
+              <a href="mailto:support@expertsolutionoutsourcingbpo.com?subject=E-commerce Portfolio">
                 <Button variant="secondary" className="border border-white/20 text-white bg-white/10 hover:bg-white/20 backdrop-blur-sm px-8 xl:px-10 py-3 xl:py-4 text-base xl:text-lg font-semibold rounded-xl transition-all duration-300">
                   View Portfolio
                 </Button>

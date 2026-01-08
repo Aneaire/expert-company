@@ -118,7 +118,7 @@ export default function SEOServices() {
               </p>
               
               <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 lg:gap-8">
-                <a href="mailto:hello@expertsolutionbpo.com?subject=Free SEO Audit">
+                <a href="mailto:support@expertsolutionoutsourcingbpo.com?subject=Free SEO Audit">
                   <Button className="bg-gradient-to-r from-orange-700 to-red-700 hover:from-orange-700 hover:to-red-700 text-white px-8 sm:px-10 lg:px-12 py-3 sm:py-4 lg:py-5 text-base sm:text-lg lg:text-xl font-semibold rounded-xl shadow-2xl hover:shadow-orange-500/25 transition-all duration-300 transform hover:scale-105">
                     Get a Free SEO Audit
                   </Button>
@@ -327,12 +327,12 @@ export default function SEOServices() {
             </p>
             
             <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 lg:gap-6 justify-center">
-              <a href="mailto:hello@expertsolutionbpo.com?subject=Free SEO Audit">
+              <a href="mailto:support@expertsolutionoutsourcingbpo.com?subject=Free SEO Audit">
                 <Button className="bg-gradient-to-r from-orange-700 to-red-700 hover:from-orange-700 hover:to-red-700 text-white px-6 sm:px-8 lg:px-10 py-2 sm:py-3 lg:py-4 text-sm sm:text-base lg:text-lg font-semibold rounded-xl shadow-2xl hover:shadow-orange-500/25 transition-all duration-300 transform hover:scale-105">
                   Get a Free SEO Audit
                 </Button>
               </a>
-              <a href="mailto:Support@expertsolutionbpo.com?subject=SEO Case Studies">
+              <a href="mailto:support@expertsolutionoutsourcingbpo.com?subject=SEO Case Studies">
                 <Button variant="secondary" className="border border-white/20 text-white bg-white/10 hover:bg-white/20 backdrop-blur-sm px-6 sm:px-8 lg:px-10 py-2 sm:py-3 lg:py-4 text-sm sm:text-base lg:text-lg font-semibold rounded-xl transition-all duration-300">
                   Request Case Studies
                 </Button>

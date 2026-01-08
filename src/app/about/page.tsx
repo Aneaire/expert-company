@@ -511,8 +511,8 @@ export default function AboutPage() {
             
             <div className="flex flex-col sm:flex-row gap-6 sm:gap-8 justify-center items-center">
               <div className="flex items-center gap-2">
-                <Mail className="w-4 h-4 sm:w-5 sm:h-5" />
-                <span className="text-sm sm:text-base">hello@expertsolutionbpo.com</span>
+                <Mail className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
+                <span className="text-xs sm:text-sm break-all">support@expertsolutionoutsourcingbpo.com</span>
               </div>
               <div className="flex items-center gap-2">
                 <Phone className="w-4 h-4 sm:w-5 sm:h-5" />

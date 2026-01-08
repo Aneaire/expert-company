@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge"
 import { Calendar, Clock, Users, Target, Zap, TrendingUp, Award, CheckCircle, Mail, Phone, MessageSquare, ArrowRight } from "lucide-react"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
+import Link from "next/link"
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({
@@ -435,8 +436,8 @@ export default function ContactPage() {
                 icon: Mail,
                 title: "Email Us",
                 description: "Get a response within 24 hours",
-                contact: "hello@expertsolutionbpo.com",
-                href: "mailto:hello@expertsolutionbpo.com",
+                contact: "support@expertsolutionoutsourcingbpo.com",
+                href: "mailto:support@expertsolutionoutsourcingbpo.com",
                 gradient: "from-indigo-600 to-purple-600"
               },
               {
@@ -452,7 +453,7 @@ export default function ContactPage() {
                 title: "Live Chat",
                 description: "Instant support during business hours",
                 contact: "Start Chat",
-                href: "#",
+                href: "/chat",
                 gradient: "from-pink-600 to-red-600"
               }
             ].map((method, index) => (
@@ -474,19 +475,24 @@ export default function ContactPage() {
                   <h3 className="text-lg sm:text-xl lg:text-2xl font-semibold text-white mb-3">{method.title}</h3>
                   <p className="text-gray-300 mb-6 text-sm sm:text-base">{method.description}</p>
                   {method.href.startsWith('mailto:') || method.href.startsWith('tel:') ? (
-                    <a 
-                      href={method.href} 
-                      className="text-indigo-400 hover:text-indigo-300 font-medium text-sm sm:text-base transition-colors"
+                    <a
+                      href={method.href}
+                      className="text-indigo-400 hover:text-indigo-300 font-medium text-xs sm:text-xs md:text-sm transition-colors break-all leading-relaxed"
                     >
                       {method.contact}
                     </a>
                   ) : (
-                    <Button 
-                      variant="outline" 
-                      className="border-indigo-500/30 text-indigo-300 hover:bg-indigo-500/10 hover:text-indigo-200 text-sm sm:text-base"
+                    <Link
+                      href={method.href}
+                      className="inline-block"
                     >
-                      {method.contact}
-                    </Button>
+                      <Button
+                        variant="outline"
+                        className="border-indigo-500/30 text-indigo-300 hover:bg-indigo-500/10 hover:text-indigo-200 text-sm sm:text-base"
+                      >
+                        {method.contact}
+                      </Button>
+                    </Link>
                   )}
                 </div>
               </motion.div>

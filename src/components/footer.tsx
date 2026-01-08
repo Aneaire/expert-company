@@ -76,7 +76,7 @@ export function Footer() {
           <div>
             <h3 className="font-bold text-lg mb-6 bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">Connect</h3>
             <ul className="space-y-3 text-gray-300">
-              <li className="hover:text-white transition-colors cursor-pointer">hello@expertsolutionbpo.com</li>
+              <li className="hover:text-white transition-colors cursor-pointer break-all text-sm">support@expertsolutionoutsourcingbpo.com</li>
               <li className="hover:text-white transition-colors cursor-pointer">Global Support Available</li>
               <li>
                 <Link href="/contact" className="hover:text-white transition-colors">

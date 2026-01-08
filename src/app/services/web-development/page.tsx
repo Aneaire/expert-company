@@ -175,7 +175,7 @@ export default function WebDevelopment() {
               </p>
               
               <div className="flex flex-col sm:flex-row gap-4 xl:gap-6">
-                <a href="mailto:hello@expertsolutionbpo.com?subject=Tech Consultation">
+                <a href="mailto:support@expertsolutionoutsourcingbpo.com?subject=Tech Consultation">
                   <Button className="bg-gradient-to-r from-green-700 to-emerald-700 hover:from-green-700 hover:to-emerald-700 text-white px-8 xl:px-10 py-3 xl:py-4 text-base xl:text-lg font-semibold rounded-xl shadow-2xl hover:shadow-green-500/25 transition-all duration-300 transform hover:scale-105">
                     Book a Free Tech Consultation
                   </Button>
@@ -433,12 +433,12 @@ export default function WebDevelopment() {
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4 xl:gap-6 justify-center">
-              <a href="mailto:hello@expertsolutionbpo.com?subject=Tech Consultation">
+              <a href="mailto:support@expertsolutionoutsourcingbpo.com?subject=Tech Consultation">
                 <Button className="bg-gradient-to-r from-green-700 to-emerald-700 hover:from-green-700 hover:to-emerald-700 text-white px-8 xl:px-10 py-3 xl:py-4 text-base xl:text-lg font-semibold rounded-xl shadow-2xl hover:shadow-green-500/25 transition-all duration-300 transform hover:scale-105">
                   Book a Free Tech Consultation
                 </Button>
               </a>
-              <a href="mailto:Support@expertsolutionbpo.com?subject=Development Portfolio">
+              <a href="mailto:support@expertsolutionoutsourcingbpo.com?subject=Development Portfolio">
                 <Button variant="secondary" className="border border-white/20 text-white bg-white/10 hover:bg-white/20 backdrop-blur-sm px-8 xl:px-10 py-3 xl:py-4 text-base xl:text-lg font-semibold rounded-xl transition-all duration-300">
                   View Full Portfolio
                 </Button>
