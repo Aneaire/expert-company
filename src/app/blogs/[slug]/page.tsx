@@ -255,15 +255,19 @@ export default async function BlogPage({ params }: PageProps) {
     notFound();
   }
 
-  // Add IDs to headings for Table of Contents
+  // Add IDs to headings for Table of Contents (must match BlogTOC component)
+  let headingIndex = 0;
   const contentWithIds = blog.content.replace(
-    /<(h2|h3)>([^<]+)<\/\1>/g,
-    (match, full, tag, text) => {
-      const id = text
+    /<(h[23])([^>]*)>([^<]+)<\/\1>/gi,
+    (match, tag, attrs, text) => {
+      const id = `toc-${headingIndex}-${text
+        .trim()
         .toLowerCase()
         .replace(/[^a-z0-9\s-]/g, '')
-        .replace(/\s+/g, '-');
-      return `<${tag} id="${id}">${text}</${tag}>`;
+        .replace(/\s+/g, '-')
+        .substring(0, 50)}`;
+      headingIndex++;
+      return `<${tag}${attrs} id="${id}">${text}</${tag}>`;
     }
   );
 

@@ -20,18 +20,22 @@ export function BlogTOC({ content }: BlogTOCProps) {
     const parseTOC = (html: string): TOCItem[] => {
       const items: TOCItem[] = [];
 
+      // Match h2 and h3 tags and capture the text content (group 3)
       const headingRegex = /<(h[23])([^>]*)>([^<]+)<\/\1>/gi;
       let match;
+      let index = 0;
       while ((match = headingRegex.exec(html)) !== null) {
         const tag = match[1];
-        const level = parseInt(tag);
-        const text = match[2].trim();
-        const id = text
+        const level = parseInt(tag[1]); // Get the number from h2 or h3
+        const text = match[3].trim(); // Text content is in group 3
+        const id = `toc-${index}-${text
           .toLowerCase()
           .replace(/[^a-z0-9\s-]/g, '')
-          .replace(/\s+/g, '-');
+          .replace(/\s+/g, '-')
+          .substring(0, 50)}`; // Ensure unique ID with index prefix
 
         items.push({ id, text, level });
+        index++;
       }
 
       return items;
