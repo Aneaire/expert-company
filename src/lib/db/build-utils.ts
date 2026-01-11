@@ -13,7 +13,7 @@ function createConvexClient() {
 // Get all published blogs for static generation
 export async function getAllPublishedBlogs() {
   const convex = createConvexClient();
-  
+
   try {
     const blogs = await convex.query(api.blogs.getAllPublished, {});
     return blogs;
@@ -26,7 +26,7 @@ export async function getAllPublishedBlogs() {
 // Get a single blog by slug for static generation
 export async function getBlogBySlug(slug: string) {
   const convex = createConvexClient();
-  
+
   try {
     const blog = await convex.query(api.blogs.getBySlug, { slug });
     return blog;
@@ -39,12 +39,30 @@ export async function getBlogBySlug(slug: string) {
 // Get all blog slugs for static params generation
 export async function getAllBlogSlugs() {
   const convex = createConvexClient();
-  
+
   try {
     const slugs = await convex.query(api.blogs.getAllSlugs, {});
     return slugs;
   } catch (error) {
     console.error('Error fetching blog slugs for static generation:', error);
     throw new Error('Failed to fetch blog slugs during build');
+  }
+}
+
+// Get related blogs
+export async function getRelatedBlogs(slug: string, category?: string | null, focusKeyword?: string | null) {
+  const convex = createConvexClient();
+
+  try {
+    const related = await convex.query(api.blogs.getRelated, {
+      slug,
+      category: category || undefined,
+      focusKeyword: focusKeyword || undefined,
+      limit: 3
+    });
+    return related;
+  } catch (error) {
+    console.error('Error fetching related blogs:', error);
+    return [];
   }
 }

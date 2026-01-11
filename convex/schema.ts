@@ -33,6 +33,11 @@ export default defineSchema({
     metaRobots: v.optional(v.string()), // "index, follow" etc.
     canonicalUrl: v.optional(v.string()),
     ogImage: v.optional(v.string()),
+    // FAQ fields for SEO (FAQPage schema, featured snippets)
+    faqs: v.optional(v.array(v.object({
+      question: v.string(),
+      answer: v.string()
+    }))),
     createdAt: v.number(),
     updatedAt: v.number(),
   })

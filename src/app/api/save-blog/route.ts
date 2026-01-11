@@ -64,18 +64,19 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { 
-      jsx, 
-      title, 
-      description, 
-      author, 
-      image, 
-      slug: existingSlug, 
-      updateExisting, 
-      focusKeyword, 
-      keywords, 
+    const {
+      jsx,
+      title,
+      description,
+      author,
+      image,
+      slug: existingSlug,
+      updateExisting,
+      focusKeyword,
+      keywords,
       category,
-      tags 
+      tags,
+      faqs
     } = await request.json();
 
     if (!jsx || !title) {
@@ -103,8 +104,9 @@ export async function POST(request: NextRequest) {
         focusKeyword: focusKeyword || undefined,
         keywords: keywords || undefined,
         category: category || undefined,
+        faqs: faqs || undefined,
       });
-      
+
       slug = existingSlug;
       console.log('Blog updated successfully via Convex');
     } else {
@@ -119,8 +121,9 @@ export async function POST(request: NextRequest) {
         keywords: keywords || undefined,
         category: category || undefined,
         tags: tags || undefined,
+        faqs: faqs || undefined,
       });
-      
+
       slug = result.slug;
       console.log('Blog created successfully via Convex with slug:', slug);
     }

@@ -171,6 +171,34 @@ export const search = query({
   },
 });
 
+// Get related blogs (same category or focus keyword)
+export const getRelated = query({
+  args: {
+    slug: v.string(),
+    category: v.optional(v.string()),
+    focusKeyword: v.optional(v.string()),
+    limit: v.optional(v.number()),
+  },
+  handler: async (ctx, args) => {
+    const limit = args.limit || 3;
+    const allBlogs = await ctx.db
+      .query("blogs")
+      .withIndex("by_archived", (q) => q.eq("archived", false))
+      .collect();
+
+    const related = allBlogs
+      .filter((blog) => blog.slug !== args.slug)
+      .filter((blog) => {
+        if (args.category && blog.category === args.category) return true;
+        if (args.focusKeyword && blog.focusKeyword === args.focusKeyword) return true;
+        if (args.category && blog.category) return blog.category === args.category;
+        return false;
+      });
+
+    return related.slice(0, limit);
+  },
+});
+
 // ============ MUTATIONS ============
 
 // Create a new blog
@@ -186,6 +214,11 @@ export const create = mutation({
     keywords: v.optional(v.string()),
     category: v.optional(v.string()),
     tags: v.optional(v.string()),
+    // FAQ fields
+    faqs: v.optional(v.array(v.object({
+      question: v.string(),
+      answer: v.string()
+    }))),
   },
   handler: async (ctx, args) => {
     const now = Date.now();
@@ -231,6 +264,8 @@ export const create = mutation({
       category: args.category,
       tags: args.tags,
       metaRobots: "index, follow",
+      // FAQ fields
+      faqs: args.faqs,
       createdAt: now,
       updatedAt: now,
     });
@@ -256,6 +291,11 @@ export const update = mutation({
     metaRobots: v.optional(v.string()),
     canonicalUrl: v.optional(v.string()),
     ogImage: v.optional(v.string()),
+    // FAQ fields
+    faqs: v.optional(v.array(v.object({
+      question: v.string(),
+      answer: v.string()
+    }))),
   },
   handler: async (ctx, args) => {
     const { id, ...updates } = args;
@@ -290,6 +330,11 @@ export const updateBySlug = mutation({
     focusKeyword: v.optional(v.string()),
     keywords: v.optional(v.string()),
     category: v.optional(v.string()),
+    // FAQ fields
+    faqs: v.optional(v.array(v.object({
+      question: v.string(),
+      answer: v.string()
+    }))),
   },
   handler: async (ctx, args) => {
     const { slug, ...updates } = args;

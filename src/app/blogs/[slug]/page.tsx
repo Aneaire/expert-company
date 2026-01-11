@@ -1,8 +1,11 @@
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import { Header } from '@/components/header';
-import { getBlogBySlug, getAllBlogSlugs } from '@/lib/db/build-utils';
+import { getBlogBySlug, getAllBlogSlugs, getRelatedBlogs } from '@/lib/db/build-utils';
 import { BlogAdmin } from '@/components/blog-admin';
+import { BlogFAQ } from '@/components/blog-faq';
+import { BlogTOC } from '@/components/blog-toc';
+import { BlogRelatedPosts } from '@/components/blog-related-posts';
 import Script from 'next/script';
 
 interface PageProps {
@@ -22,6 +25,7 @@ interface BlogData {
   focusKeyword?: string | null;
   keywords?: string | null;
   category?: string | null;
+  faqs?: Array<{question: string, answer: string}> | null;
 }
 
 // Helper function to generate JSON-LD structured data
@@ -157,10 +161,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     const blogUrl = `${baseUrl}/blogs/${slug}`;
 
     // Helper function to safely convert dates
-    const safeDateToISOString = (date: any): string | undefined => {
+    const safeDateToISOString = (date: number | Date | undefined): string | undefined => {
       if (!date) return undefined;
       try {
-        const d = new Date(date);
+        const d = typeof date === 'number' ? new Date(date) : date;
         if (isNaN(d.getTime())) return undefined;
         return d.toISOString();
       } catch {
@@ -230,10 +234,18 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function BlogPage({ params }: PageProps) {
   const { slug } = await params;
-  
+
   let blog;
+  let relatedPosts: Array<{slug: string, title: string, description?: string, readingTime?: number, featuredImage?: string}> = [];
   try {
     blog = await getBlogBySlug(slug);
+    if (blog) {
+      relatedPosts = await getRelatedBlogs(
+        slug,
+        blog.category || null,
+        blog.focusKeyword || null
+      );
+    }
   } catch (error) {
     console.error('Error loading blog:', error);
     notFound();
@@ -242,6 +254,18 @@ export default async function BlogPage({ params }: PageProps) {
   if (!blog) {
     notFound();
   }
+
+  // Add IDs to headings for Table of Contents
+  const contentWithIds = blog.content.replace(
+    /<(h2|h3)>([^<]+)<\/\1>/g,
+    (match, full, tag, text) => {
+      const id = text
+        .toLowerCase()
+        .replace(/[^a-z0-9\s-]/g, '')
+        .replace(/\s+/g, '-');
+      return `<${tag} id="${id}">${text}</${tag}>`;
+    }
+  );
 
   // Generate JSON-LD structured data
   const { articleSchema, breadcrumbSchema, organizationSchema } = generateJsonLd(blog, slug);
@@ -266,14 +290,35 @@ export default async function BlogPage({ params }: PageProps) {
       />
 
       <Header />
-      <div dangerouslySetInnerHTML={{ __html: blog.content }} />
 
-      {/* Admin functionality - client component */}
-      <BlogAdmin
-        blogSlug={slug}
-        blogTitle={blog.title}
-        blogContent={blog.content}
-      />
+      <div className="relative z-10">
+        <div className="max-w-6xl mx-auto px-6 sm:px-8 lg:px-12 xl:px-16 2xl:px-20 py-12">
+          <div className="flex flex-col lg:flex-row gap-12">
+            {/* Main Content */}
+            <main className="flex-1 order-1 lg:order-1 min-w-0">
+              <div dangerouslySetInnerHTML={{ __html: contentWithIds }} />
+
+              {/* FAQ Section */}
+              {blog.faqs && blog.faqs.length > 0 && (
+                <BlogFAQ faqs={blog.faqs} />
+              )}
+
+              {/* Admin functionality - client component */}
+              <BlogAdmin
+                blogSlug={slug}
+                blogTitle={blog.title}
+                blogContent={blog.content}
+              />
+            </main>
+
+            {/* Sidebar with TOC */}
+            <BlogTOC content={blog.content} />
+          </div>
+        </div>
+
+        {/* Related Posts - Full Width */}
+        <BlogRelatedPosts posts={relatedPosts} />
+      </div>
     </div>
   );
 }

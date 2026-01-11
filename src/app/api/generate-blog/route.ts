@@ -181,46 +181,58 @@ MANDATORY BOILERPLATE STRUCTURE:
   </div>
 </article>
 
-OUTPUT FORMAT:
-1. First, create SEO-optimized metadata (THIS IS CRITICAL FOR RANKINGS):
-SEO_DATA: {
-  "title": "Write an engaging, keyword-rich title (50-70 chars, include focus keyword near beginning)",
-  "description": "Write a compelling meta description with focus keyword, value proposition, and CTA (150-160 chars)",
-  "focusKeyword": "The primary keyword this article targets",
-  "keywords": "comma, separated, secondary, keywords, lsi, terms",
-  "category": "One of: Digital Marketing, SEO, Web Development, Business Transformation, E-commerce, Global Staffing"
-}
+ OUTPUT FORMAT:
+ 1. First, create SEO-optimized metadata (THIS IS CRITICAL FOR RANKINGS):
+ SEO_DATA: {
+   "title": "Write an engaging, keyword-rich title (50-70 chars, include focus keyword near beginning)",
+   "description": "Write a compelling meta description with focus keyword, value proposition, and CTA (150-160 chars)",
+   "focusKeyword": "The primary keyword this article targets",
+   "keywords": "comma, separated, secondary, keywords, lsi, terms",
+   "category": "One of: Digital Marketing, SEO, Web Development, Business Transformation, E-commerce, Global Staffing"
+ }
 
-2. Then, generate the complete JSX blog component. Use the EXACT title from step 1 in the [BLOG_TITLE] placeholder.
+ 2. Next, create FAQ data separately:
+ FAQ_DATA: {
+   "questions": [
+     {
+       "question": "Clear, search-query based question",
+       "answer": "Detailed, authoritative answer (100-200 words) with focus keyword"
+     },
+     // Repeat for 3-5 total questions
+   ]
+ }
 
-3. MANDATORY: If an image URL was provided, include the hero image section at the very top.
+ 3. Then, generate complete JSX blog component. Use EXACT title from step 1 in the [BLOG_TITLE] placeholder.
 
-4. MANDATORY FAQ SECTION: Add a FAQ section before the final CTA with 3-5 questions using this structure:
+ 4. MANDATORY: If an image URL was provided, include hero image section at the very top.
+
+ 5. MANDATORY FAQ SECTION: Add a FAQ section before the final CTA with 3-5 questions using this structure:
 <section className="space-y-8">
-  <h2 className="text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-bold text-white">Frequently Asked Questions</h2>
-  <div className="space-y-6">
-    <div className="bg-white/5 backdrop-blur-sm p-6 md:p-8 rounded-2xl border border-white/10">
-      <h3 className="text-xl md:text-2xl font-semibold text-white mb-4">[QUESTION]?</h3>
-      <p className="text-gray-300 text-base md:text-lg leading-relaxed">[DETAILED_ANSWER]</p>
-    </div>
-    <!-- Repeat for each FAQ -->
-  </div>
-</section>
+   <h2 className="text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-bold text-white">Frequently Asked Questions</h2>
+   <div className="space-y-6">
+     <div className="bg-white/5 backdrop-blur-sm p-6 md:p-8 rounded-2xl border border-white/10">
+       <h3 className="text-xl md:text-2xl font-semibold text-white mb-4">[QUESTION]?</h3>
+       <p className="text-gray-300 text-base md:text-lg leading-relaxed">[DETAILED_ANSWER]</p>
+     </div>
+     <!-- Repeat for each FAQ -->
+   </div>
+ </section>
 
-CONTENT GENERATION RULES:
-1. SEO OPTIMIZATION: Create compelling, keyword-rich titles (50-70 chars) with focus keyword near the beginning
-2. META DESCRIPTION: Include focus keyword, clear value proposition, and implicit CTA (150-160 chars)
-3. CONTENT DEPTH: Generate substantial content (2000-3500 words) with expert-level explanations
-4. KEYWORD PLACEMENT: Focus keyword in title, first 100 words, 2+ H2s, and conclusion
-5. STATISTICS: Include 4-8 real, credible statistics with years (e.g., "According to 2024 research...")
-6. INTERNAL LINKS: Add 2-3 links to service pages using descriptive anchor text
-7. UNIQUE VALUE: Provide actionable insights not found in generic articles
-8. CONTENT ADAPTATION: Customize structure based on topic while maintaining visual consistency
-9. JSX FORMAT: Can modify structure for better content flow and user experience
-10. STYLING: Never change CSS classes, maintain responsive breakpoints
-11. IMAGE HANDLING: If image URL provided, include hero image section at the very top
-12. TEXT FORMATTING: Use proper JSX/HTML tags (<strong>, <em>, <code>), NEVER markdown syntax
-13. DATE HANDLING: Use today's date: ${currentDate}
+ CONTENT GENERATION RULES:
+ 1. SEO OPTIMIZATION: Create compelling, keyword-rich titles (50-70 chars) with focus keyword near beginning
+ 2. META DESCRIPTION: Include focus keyword, clear value proposition, and implicit CTA (150-160 chars)
+ 3. CONTENT DEPTH: Generate substantial content (2000-3500 words) with expert-level explanations. BE CONCISE but COMPLETE.
+ 4. KEYWORD PLACEMENT: Focus keyword in title, first 100 words, 2+ H2s, and conclusion
+ 5. STATISTICS: Include 4-8 real, credible statistics with years (e.g., "According to 2024 research...")
+ 6. INTERNAL LINKS: Add 2-3 links to service pages using descriptive anchor text
+ 7. UNIQUE VALUE: Provide actionable insights not found in generic articles
+ 8. CONTENT ADAPTATION: Customize structure based on topic while maintaining visual consistency
+ 9. JSX FORMAT: Can modify structure for better content flow and user experience. ENSURE PROPER CLOSING TAGS.
+ 10. STYLING: Never change CSS classes, maintain responsive breakpoints
+ 11. IMAGE HANDLING: If image URL provided, include hero image section at very top
+ 12. TEXT FORMATTING: Use proper JSX/HTML tags (<strong>, <em>, <code>), NEVER markdown syntax
+ 13. DATE HANDLING: Use today's date: ${currentDate}
+ 14. COMPLETION: ALWAYS finish with proper closing tags (</article>, </section>). NEVER cut off mid-content.
 
 CONTENT QUALITY CHECKLIST:
 - [ ] Focus keyword appears in title (near beginning)
@@ -611,7 +623,7 @@ ${createSystemPrompt(currentDate, serviceRoute, seoConfig, image)}`;
         temperature: 0.7,
         topK: 40,
         topP: 0.95,
-        maxOutputTokens: 8192,
+        maxOutputTokens: 16384,
       },
     };
 
@@ -652,17 +664,31 @@ ${createSystemPrompt(currentDate, serviceRoute, seoConfig, image)}`;
 
     console.log("Raw generated text:", generatedText.substring(0, 500) + "...");
 
-    // Parse the response to extract title, description, SEO data, and JSX
+    // Parse the response to extract title, description, SEO data, FAQ data, and JSX
     let title = topic; // fallback
     let description = `AI-generated blog post about ${topic}`; // fallback
     let extractedFocusKeyword = seoConfig.focusKeyword || '';
     let extractedKeywords = seoConfig.secondaryKeywords?.join(', ') || '';
     let extractedCategory = seoConfig.category || '';
+    let extractedFaqs: Array<{question: string, answer: string}> = [];
     let jsxContent = generatedText;
 
     try {
+      // Work with jsxContent for all parsing to allow modifications
+      jsxContent = generatedText;
+
+      // Look for the FAQ_DATA: prefix followed by JSON
+      const faqDataMatch = jsxContent.match(/FAQ_DATA:\s*(\{[\s\S]*?\})/m);
+      if (faqDataMatch) {
+        const jsonStr = faqDataMatch[1];
+        const faqData = JSON.parse(jsonStr);
+        extractedFaqs = faqData.questions || [];
+        // Remove the FAQ_DATA part from the content
+        jsxContent = jsxContent.replace(faqDataMatch[0], '').trim();
+      }
+
       // Look for the SEO_DATA: prefix followed by JSON (new format)
-      const seoDataMatch = generatedText.match(/SEO_DATA:\s*(\{[\s\S]*?\})/m);
+      const seoDataMatch = jsxContent.match(/SEO_DATA:\s*(\{[\s\S]*?\})/m);
       if (seoDataMatch) {
         const jsonStr = seoDataMatch[1];
         const metadata = JSON.parse(jsonStr);
@@ -672,7 +698,7 @@ ${createSystemPrompt(currentDate, serviceRoute, seoConfig, image)}`;
         extractedKeywords = metadata.keywords || extractedKeywords;
         extractedCategory = metadata.category || extractedCategory;
         // Remove the SEO_DATA part from the JSX content
-        jsxContent = generatedText.replace(seoDataMatch[0], '').trim();
+        jsxContent = jsxContent.replace(seoDataMatch[0], '').trim();
       } else {
         // Fallback: Look for SEO_TITLE: format (old format)
         const seoTitleMatch = generatedText.match(/^SEO_TITLE:\s*(\{[\s\S]*?\})/m);
@@ -749,6 +775,28 @@ ${createSystemPrompt(currentDate, serviceRoute, seoConfig, image)}`;
     // Remove any remaining non-HTML content before the first tag
     cleanedJSX = cleanedJSX.replace(/^[^<]*/, '').trim();
 
+    // Validate that the blog content is complete (has proper closing tags)
+    const hasOpeningArticle = cleanedJSX.includes('<article');
+    const hasClosingArticle = cleanedJSX.includes('</article>');
+    const hasCompleteStructure = hasOpeningArticle && hasClosingArticle;
+
+    if (!hasCompleteStructure) {
+      console.warn('Generated blog appears incomplete - missing closing tags');
+      return NextResponse.json({
+        error: 'Blog generation was truncated by AI. The response was incomplete.',
+        jsx: cleanedJSX,
+        title: topic,
+        description: `AI-generated blog post about ${topic}`,
+        seo: {
+          focusKeyword: extractedFocusKeyword,
+          keywords: extractedKeywords,
+          category: extractedCategory,
+        },
+        faqs: extractedFaqs,
+        isIncomplete: true,
+      }, { status: 206 }); // Use 206 (Partial Content) status
+    }
+
     // If the response contains a full component function, extract just the JSX part
     if (cleanedJSX.includes('return (') && cleanedJSX.includes(')')) {
       const returnMatch = cleanedJSX.match(/return\s*\(([\s\S]*)\)/);
@@ -762,10 +810,11 @@ ${createSystemPrompt(currentDate, serviceRoute, seoConfig, image)}`;
       cleanedJSX = cleanedJSX.slice(1, -1).trim();
     }
 
-    return NextResponse.json({ 
-      jsx: cleanedJSX, 
-      title, 
+    return NextResponse.json({
+      jsx: cleanedJSX,
+      title,
       description,
+      faqs: extractedFaqs,
       seo: {
         focusKeyword: extractedFocusKeyword,
         keywords: extractedKeywords,
