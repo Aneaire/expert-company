@@ -84,8 +84,19 @@ MANDATORY BOILERPLATE STRUCTURE:
     </header>
 
     <div className="space-y-12">
+      <section className="p-6 md:p-8 bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10">
+        <h2 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">Table of Contents</h2>
+        <ul className="space-y-2 columns-1 sm:columns-2">
+          <li><a href="#introduction" className="text-gray-400 hover:text-purple-400 transition-colors">- Introduction</a></li>
+          <li><a href="#key-highlights" className="text-gray-400 hover:text-purple-400 transition-colors">- Key Highlights</a></li>
+          <li><a href="#detailed-analysis" className="text-gray-400 hover:text-purple-400 transition-colors">- Detailed Analysis</a></li>
+          <li><a href="#frequently-asked-questions" className="text-gray-400 hover:text-purple-400 transition-colors">- Frequently Asked Questions</a></li>
+          <li><a href="#get-started" className="text-gray-400 hover:text-purple-400 transition-colors">- Get Started</a></li>
+        </ul>
+      </section>
+
       <section className="bg-white/5 backdrop-blur-sm p-6 md:p-8 lg:p-10 rounded-2xl border border-white/10">
-        <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-6">Introduction</h2>
+        <h2 id="introduction" className="text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-6">Introduction</h2>
         <p className="text-gray-300 leading-relaxed text-lg md:text-xl mb-6">[INTRODUCTION_PARAGRAPH]</p>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
           <div className="text-center p-4 bg-white/5 rounded-xl border border-white/10">
@@ -107,7 +118,7 @@ MANDATORY BOILERPLATE STRUCTURE:
         </div>
       </section>
 
-      <section className="space-y-8">
+      <section id="key-highlights" className="space-y-8">
         <h2 className="text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-bold text-white">Key Highlights</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 lg:gap-10">
           <div className="text-center p-6 md:p-8 lg:p-10 xl:p-12 bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10">
@@ -141,7 +152,7 @@ MANDATORY BOILERPLATE STRUCTURE:
         </div>
       </section>
 
-      <section className="space-y-8">
+      <section id="detailed-analysis" className="space-y-8">
         <h2 className="text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-bold text-white">Detailed Analysis</h2>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
           <div className="bg-white/5 backdrop-blur-sm p-6 md:p-8 lg:p-10 xl:p-12 rounded-2xl border border-white/10">
@@ -167,7 +178,7 @@ MANDATORY BOILERPLATE STRUCTURE:
         </div>
       </section>
 
-      <section className="text-center py-16 lg:py-20 xl:py-24">
+      <section id="get-started" className="text-center py-16 lg:py-20 xl:py-24">
         <div className="max-w-5xl mx-auto">
           <h2 className="text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-bold text-white mb-6 lg:mb-8">Ready to Get Started?</h2>
           <p className="text-gray-300 mb-8 lg:mb-12 text-lg md:text-xl lg:text-2xl max-w-3xl mx-auto leading-relaxed">Transform your business with expert solutions tailored to your unique needs.</p>
@@ -206,33 +217,34 @@ MANDATORY BOILERPLATE STRUCTURE:
 
  4. MANDATORY: If an image URL was provided, include hero image section at the very top.
 
- 5. MANDATORY FAQ SECTION: Add a FAQ section before the final CTA with 3-5 questions using this structure:
-<section className="space-y-8">
-   <h2 className="text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-bold text-white">Frequently Asked Questions</h2>
-   <div className="space-y-6">
-     <div className="bg-white/5 backdrop-blur-sm p-6 md:p-8 rounded-2xl border border-white/10">
-       <h3 className="text-xl md:text-2xl font-semibold text-white mb-4">[QUESTION]?</h3>
-       <p className="text-gray-300 text-base md:text-lg leading-relaxed">[DETAILED_ANSWER]</p>
-     </div>
-     <!-- Repeat for each FAQ -->
-   </div>
- </section>
+  5. MANDATORY FAQ SECTION: Add a FAQ section before the final CTA with 3-5 questions using this structure:
+<section id="frequently-asked-questions" className="space-y-8">
+    <h2 className="text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-bold text-white">Frequently Asked Questions</h2>
+    <div className="space-y-6">
+      <div className="bg-white/5 backdrop-blur-sm p-6 md:p-8 rounded-2xl border border-white/10">
+        <h3 className="text-xl md:text-2xl font-semibold text-white mb-4">[QUESTION]?</h3>
+        <p className="text-gray-300 text-base md:text-lg leading-relaxed">[DETAILED_ANSWER]</p>
+      </div>
+      <!-- Repeat for each FAQ -->
+    </div>
+  </section>
 
- CONTENT GENERATION RULES:
- 1. SEO OPTIMIZATION: Create compelling, keyword-rich titles (50-70 chars) with focus keyword near beginning
- 2. META DESCRIPTION: Include focus keyword, clear value proposition, and implicit CTA (150-160 chars)
- 3. CONTENT DEPTH: Generate substantial content (2000-3500 words) with expert-level explanations. BE CONCISE but COMPLETE.
- 4. KEYWORD PLACEMENT: Focus keyword in title, first 100 words, 2+ H2s, and conclusion
- 5. STATISTICS: Include 4-8 real, credible statistics with years (e.g., "According to 2024 research...")
- 6. INTERNAL LINKS: Add 2-3 links to service pages using descriptive anchor text
- 7. UNIQUE VALUE: Provide actionable insights not found in generic articles
- 8. CONTENT ADAPTATION: Customize structure based on topic while maintaining visual consistency
- 9. JSX FORMAT: Can modify structure for better content flow and user experience. ENSURE PROPER CLOSING TAGS.
- 10. STYLING: Never change CSS classes, maintain responsive breakpoints
- 11. IMAGE HANDLING: If image URL provided, include hero image section at very top
- 12. TEXT FORMATTING: Use proper JSX/HTML tags (<strong>, <em>, <code>), NEVER markdown syntax
- 13. DATE HANDLING: Use today's date: ${currentDate}
- 14. COMPLETION: ALWAYS finish with proper closing tags (</article>, </section>). NEVER cut off mid-content.
+  CONTENT GENERATION RULES:
+  1. SEO OPTIMIZATION: Create compelling, keyword-rich titles (50-70 chars) with focus keyword near beginning
+  2. META DESCRIPTION: Include focus keyword, clear value proposition, and implicit CTA (150-160 chars)
+  3. CONTENT DEPTH: Generate substantial content (2000-3500 words) with expert-level explanations. BE CONCISE but COMPLETE.
+  4. KEYWORD PLACEMENT: Focus keyword in title, first 100 words, 2+ H2s, and conclusion
+  5. STATISTICS: Include 4-8 real, credible statistics with years (e.g., "According to 2024 research...")
+  6. INTERNAL LINKS: Add 2-3 links to service pages using descriptive anchor text
+  7. UNIQUE VALUE: Provide actionable insights not found in generic articles
+  8. CONTENT ADAPTATION: Customize structure based on topic while maintaining visual consistency
+  9. JSX FORMAT: Can modify structure for better content flow and user experience. ENSURE PROPER CLOSING TAGS.
+  10. STYLING: Never change CSS classes, maintain responsive breakpoints
+  11. IMAGE HANDLING: If image URL provided, include hero image section at very top
+  12. TEXT FORMATTING: Use proper JSX/HTML tags (<strong>, <em>, <code>), NEVER markdown syntax
+  13. DATE HANDLING: Use today's date: ${currentDate}
+  14. COMPLETION: ALWAYS finish with proper closing tags (</article>, </section>). NEVER cut off mid-content.
+  15. TABLE OF CONTENTS: You MUST update the Table of Contents section to match ALL H2 sections you create. Include #id links for smooth navigation. The TOC should be a complete list of your main sections.
 
 CONTENT QUALITY CHECKLIST:
 - [ ] Focus keyword appears in title (near beginning)

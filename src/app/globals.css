@@ -176,3 +176,45 @@
   33% { transform: translate(0.3%, -0.3%) scale(1.005); }
   66% { transform: translate(-0.3%, 0.3%) scale(1); }
 }
+
+/* Blog Content Layout */
+
+/* Main content container - constrain text width for better readability */
+/* Target the max-w-6xl container inside article for text content */
+article.min-h-screen > .relative.z-10.max-w-6xl,
+article .max-w-6xl {
+  max-width: 56rem !important; /* max-w-4xl = 896px for better readability */
+  padding-left: 1rem !important;
+  padding-right: 1rem !important;
+}
+
+@media (min-width: 640px) {
+  article.min-h-screen > .relative.z-10.max-w-6xl,
+  article .max-w-6xl {
+    padding-left: 1.5rem !important;
+    padding-right: 1.5rem !important;
+  }
+}
+
+@media (min-width: 1024px) {
+  article.min-h-screen > .relative.z-10.max-w-6xl,
+  article .max-w-6xl {
+    padding-left: 2rem !important;
+    padding-right: 2rem !important;
+  }
+}
+
+/* Hero image container - full width (direct child of article with img) */
+article.min-h-screen > div.relative:has(> img) {
+  max-width: 100% !important;
+  width: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+/* Ensure the hero image spans full width */
+article.min-h-screen > div.relative > img {
+  width: 100% !important;
+  max-width: 100% !important;
+  object-fit: cover !important;
+}

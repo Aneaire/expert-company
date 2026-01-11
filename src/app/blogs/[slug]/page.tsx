@@ -4,7 +4,6 @@ import { Header } from '@/components/header';
 import { getBlogBySlug, getAllBlogSlugs, getRelatedBlogs } from '@/lib/db/build-utils';
 import { BlogAdmin } from '@/components/blog-admin';
 import { BlogFAQ } from '@/components/blog-faq';
-import { BlogTOC } from '@/components/blog-toc';
 import { BlogRelatedPosts } from '@/components/blog-related-posts';
 import Script from 'next/script';
 
@@ -76,7 +75,6 @@ function generateJsonLd(blog: BlogData, slug: string) {
     },
     wordCount: blog.content.split(/\s+/).length,
     timeRequired: `PT${blog.readingTime || 5}M`,
-    // SEO enhancements
     ...(keywordsArray.length > 0 && { keywords: keywordsArray.join(', ') }),
     ...(blog.category && { articleSection: blog.category }),
   };
@@ -120,16 +118,13 @@ function generateJsonLd(blog: BlogData, slug: string) {
       email: 'support@expertsolutionoutsourcingbpo.com',
       contactType: 'customer service',
     },
-    sameAs: [
-      // Add social media links here when available
-    ],
+    sameAs: [],
   };
 
   return { articleSchema, breadcrumbSchema, organizationSchema };
 }
 
 // Enable Incremental Static Regeneration (ISR)
-// Regenerate page every 1 hour (3600 seconds) after first request
 export const revalidate = 3600;
 
 // Generate static params for all blog pages at build time
@@ -139,7 +134,6 @@ export async function generateStaticParams() {
     return slugs;
   } catch (error) {
     console.error('Error generating static params for blogs:', error);
-    // Return empty array if database is not available during build
     return [];
   }
 }
@@ -160,7 +154,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://expert-solution.vercel.app';
     const blogUrl = `${baseUrl}/blogs/${slug}`;
 
-    // Helper function to safely convert dates
     const safeDateToISOString = (date: number | Date | undefined): string | undefined => {
       if (!date) return undefined;
       try {
@@ -175,7 +168,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     const publishedTime = safeDateToISOString(blog.publishedAt);
     const modifiedTime = safeDateToISOString(blog.updatedAt);
 
-    // Build keywords array from focus keyword, secondary keywords, and defaults
     const keywordsArray: string[] = [];
     if (blog.focusKeyword) keywordsArray.push(blog.focusKeyword);
     if (blog.keywords) keywordsArray.push(...blog.keywords.split(',').map((k: string) => k.trim()));
@@ -237,6 +229,7 @@ export default async function BlogPage({ params }: PageProps) {
 
   let blog;
   let relatedPosts: Array<{slug: string, title: string, description?: string, readingTime?: number, featuredImage?: string}> = [];
+  
   try {
     blog = await getBlogBySlug(slug);
     if (blog) {
@@ -254,22 +247,6 @@ export default async function BlogPage({ params }: PageProps) {
   if (!blog) {
     notFound();
   }
-
-  // Add IDs to headings for Table of Contents (must match BlogTOC component)
-  let headingIndex = 0;
-  const contentWithIds = blog.content.replace(
-    /<(h[23])([^>]*)>([^<]+)<\/\1>/gi,
-    (match, tag, attrs, text) => {
-      const id = `toc-${headingIndex}-${text
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9\s-]/g, '')
-        .replace(/\s+/g, '-')
-        .substring(0, 50)}`;
-      headingIndex++;
-      return `<${tag}${attrs} id="${id}">${text}</${tag}>`;
-    }
-  );
 
   // Generate JSON-LD structured data
   const { articleSchema, breadcrumbSchema, organizationSchema } = generateJsonLd(blog, slug);
@@ -294,33 +271,28 @@ export default async function BlogPage({ params }: PageProps) {
       />
 
       <Header />
+      
+      {/* Blog Content - Full article (TOC is now included in generated content) */}
+      <div dangerouslySetInnerHTML={{ __html: blog.content }} suppressHydrationWarning />
 
-      <div className="relative z-10">
-        <div className="max-w-6xl mx-auto px-6 sm:px-8 lg:px-12 xl:px-16 2xl:px-20 py-12">
-          <div className="flex flex-col lg:flex-row gap-12">
-            {/* Main Content */}
-            <main className="flex-1 order-1 lg:order-1 min-w-0">
-              <div dangerouslySetInnerHTML={{ __html: contentWithIds }} />
-
-              {/* FAQ Section */}
-              {blog.faqs && blog.faqs.length > 0 && (
-                <BlogFAQ faqs={blog.faqs} />
-              )}
-
-              {/* Admin functionality - client component */}
-              <BlogAdmin
-                blogSlug={slug}
-                blogTitle={blog.title}
-                blogContent={blog.content}
-              />
-            </main>
-
-            {/* Sidebar with TOC */}
-            <BlogTOC content={blog.content} />
-          </div>
+      {/* FAQ Section */}
+      {blog.faqs && blog.faqs.length > 0 && (
+        <div className="max-w-4xl mx-auto px-4 sm:px-6">
+          <BlogFAQ faqs={blog.faqs} />
         </div>
+      )}
 
-        {/* Related Posts - Full Width */}
+      {/* Admin functionality - client component */}
+      <div className="max-w-4xl mx-auto px-4 sm:px-6">
+        <BlogAdmin
+          blogSlug={slug}
+          blogTitle={blog.title}
+          blogContent={blog.content}
+        />
+      </div>
+
+      {/* Related Posts */}
+      <div className="px-4 sm:px-6">
         <BlogRelatedPosts posts={relatedPosts} />
       </div>
     </div>
