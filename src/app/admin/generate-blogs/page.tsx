@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import {
   Loader2, Wand2, Eye, Save, X, Monitor, Tablet, Smartphone,
    Users, Sparkles, Image as ImageIcon, Upload, Trash2,
-     Check, Copy, Terminal, Lightbulb
+      Check, Copy, Terminal, Lightbulb, Search, Tag, Target, ChevronDown, Bot, Pencil
 } from "lucide-react";
 import { BlogPreview } from "@/components/blog-preview";
 import { BlogEditorModal } from "@/components/blog-editor-modal";
@@ -101,6 +101,15 @@ export default function GenerateBlogsPage() {
    const [showCodeModal, setShowCodeModal] = useState(false);
    const [editedCode, setEditedCode] = useState('');
    const [showEnhanceInput, setShowEnhanceInput] = useState(false);
+  // SEO Fields
+    const [focusKeyword, setFocusKeyword] = useState("");
+    const [secondaryKeywords, setSecondaryKeywords] = useState("");
+    const [searchIntent, setSearchIntent] = useState<'informational' | 'transactional' | 'navigational' | 'commercial'>('informational');
+    const [category, setCategory] = useState("");
+    const [showSeoFields, setShowSeoFields] = useState(false);
+    const [generatedSeoData, setGeneratedSeoData] = useState<{focusKeyword?: string; keywords?: string; category?: string} | null>(null);
+    const [generationMode, setGenerationMode] = useState<'manual' | 'auto'>('manual');
+    const [isGeneratingTopic, setIsGeneratingTopic] = useState(false);
 
   // Toast Helper using Sonner
   const showToast = (message: string, type: 'success' | 'error' | 'info' = 'info') => {
@@ -386,6 +395,31 @@ export default function GenerateBlogsPage() {
     }
   };
 
+  // Generate Topic Handler (Auto Mode)
+  const generateBlogTopic = async () => {
+    setIsGeneratingTopic(true);
+    try {
+      const response = await fetch('/api/generate-blog-topic', { method: 'POST' });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Failed to generate topic');
+
+      setTopic(data.topic);
+      setFocusKeyword(data.focusKeyword || '');
+      setSecondaryKeywords(data.secondaryKeywords || '');
+      setSearchIntent(data.searchIntent || 'informational');
+      setCategory(data.category || '');
+
+      const message = data.service
+        ? `AI suggested: "${data.topic}" based on ${data.service} (${data.framework})`
+        : `AI suggested topic: "${data.topic}"`;
+      showToast(message, 'success');
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Unknown error', 'error');
+    } finally {
+      setIsGeneratingTopic(false);
+    }
+  };
+
   // Generation Handlers
   const generateBlog = async () => {
     setIsGenerating(true);
@@ -393,7 +427,15 @@ export default function GenerateBlogsPage() {
       const response = await fetch("/api/generate-blog", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ topic, author: selectedAuthor, image: selectedImage }),
+        body: JSON.stringify({ 
+          topic, 
+          author: selectedAuthor, 
+          image: selectedImage,
+          focusKeyword: focusKeyword || undefined,
+          secondaryKeywords: secondaryKeywords || undefined,
+          searchIntent: searchIntent || 'informational',
+          category: category || undefined,
+        }),
       });
 
       const data = await response.json();
@@ -402,6 +444,16 @@ export default function GenerateBlogsPage() {
       setGeneratedJSX(data.jsx);
       setGeneratedTitle(data.title || topic);
       setGeneratedDescription(data.description || `AI-generated blog post about ${topic}`);
+      
+      // Store SEO data from AI response
+      if (data.seo) {
+        setGeneratedSeoData(data.seo);
+        // Update fields with AI-generated data if not already set
+        if (!focusKeyword && data.seo.focusKeyword) setFocusKeyword(data.seo.focusKeyword);
+        if (!secondaryKeywords && data.seo.keywords) setSecondaryKeywords(data.seo.keywords);
+        if (!category && data.seo.category) setCategory(data.seo.category);
+      }
+      
       setIsSaved(false);
       showToast("Blog generated successfully!", "success");
     } catch (error) {
@@ -536,7 +588,11 @@ export default function GenerateBlogsPage() {
           description: generatedDescription,
           topic,
           author: selectedAuthor,
-          image: selectedImage
+          image: selectedImage,
+          // SEO fields
+          focusKeyword: focusKeyword || generatedSeoData?.focusKeyword || undefined,
+          keywords: secondaryKeywords || generatedSeoData?.keywords || undefined,
+          category: category || generatedSeoData?.category || undefined,
         }),
       });
 
@@ -967,14 +1023,97 @@ IMPROVEMENT REQUIREMENTS:
                 <div className="grid gap-6">
                   <Card className="bg-slate-900/50 border-white/10 backdrop-blur-sm overflow-hidden">
                     <div className="h-1 w-full bg-gradient-to-r from-purple-500 via-cyan-500 to-purple-500 opacity-20" />
-                    <CardHeader>
-                      <CardTitle className="flex items-center gap-3 text-xl text-white">
-                        <Wand2 className="w-5 h-5 text-purple-400" />
-                        Blog Generator
-                      </CardTitle>
-                      <CardDescription>Configure your post details below</CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-6">
+                     <CardHeader>
+                       <CardTitle className="flex items-center gap-3 text-xl text-white">
+                         <Wand2 className="w-5 h-5 text-purple-400" />
+                         Blog Generator
+                       </CardTitle>
+                       <CardDescription>Configure your post details below</CardDescription>
+                     </CardHeader>
+                     <CardContent className="space-y-6">
+                       {/* Mode Selector */}
+                       <div className="flex flex-col sm:flex-row gap-3 p-4 bg-slate-800/30 rounded-xl border border-white/10">
+                         <div className="flex-1 flex items-center justify-between gap-4">
+                           <div className="flex items-center gap-3">
+                             <div className="flex flex-col items-center gap-2">
+                               <label className="flex items-center gap-2 cursor-pointer">
+                                 <input
+                                   type="radio"
+                                   name="generationMode"
+                                   value="manual"
+                                   checked={generationMode === 'manual'}
+                                   onChange={(e) => setGenerationMode(e.target.value as 'manual' | 'auto')}
+                                   className="sr-only"
+                                 />
+                                 <div className={cn(
+                                   "w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all",
+                                   generationMode === 'manual'
+                                     ? "bg-purple-600 border-purple-600"
+                                     : "border-slate-500 hover:border-purple-400"
+                                 )}>
+                                   {generationMode === 'manual' && <div className="w-2 h-2 bg-white rounded-full" />}
+                                 </div>
+                                 <span className="text-sm font-medium text-slate-300">Manual Mode</span>
+                               </label>
+                             </div>
+                             <div className="flex flex-col items-center gap-2">
+                               <label className="flex items-center gap-2 cursor-pointer">
+                                 <input
+                                   type="radio"
+                                   name="generationMode"
+                                   value="auto"
+                                   checked={generationMode === 'auto'}
+                                   onChange={(e) => setGenerationMode(e.target.value as 'manual' | 'auto')}
+                                   className="sr-only"
+                                 />
+                                 <div className={cn(
+                                   "w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all",
+                                   generationMode === 'auto'
+                                     ? "bg-cyan-600 border-cyan-600"
+                                     : "border-slate-500 hover:border-cyan-400"
+                                 )}>
+                                   {generationMode === 'auto' && <div className="w-2 h-2 bg-white rounded-full" />}
+                                 </div>
+                                 <span className="text-sm font-medium text-slate-300">Auto AI Mode</span>
+                               </label>
+                             </div>
+                           </div>
+                         </div>
+                       </div>
+
+                       {/* Auto Mode - AI Topic Generator */}
+                       {generationMode === 'auto' && (
+                         <motion.div
+                           initial={{ opacity: 0, height: 0 }}
+                           animate={{ opacity: 1, height: 'auto' }}
+                           exit={{ opacity: 0, height: 0 }}
+                           className="p-6 bg-gradient-to-r from-purple-500/10 to-cyan-500/10 rounded-xl border border-purple-500/20"
+                         >
+                           <div className="flex items-start gap-4">
+                             <div className="p-3 bg-purple-600/20 rounded-xl">
+                               <Bot className="w-6 h-6 text-purple-400" />
+                             </div>
+                             <div className="flex-1">
+                               <h3 className="text-lg font-semibold text-white mb-2">AI-Powered Topic Generation</h3>
+                               <p className="text-sm text-slate-400 mb-4">
+                                 Click below to let AI pick a topic based on our 6 service offerings (Digital Marketing, Global Staffing, Web Development, SEO, Business Transformation, E-commerce). The AI will also generate SEO keywords, search intent, and category automatically.
+                               </p>
+                               <Button
+                                 onClick={generateBlogTopic}
+                                 disabled={isGeneratingTopic}
+                                 className="bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-700 hover:to-cyan-700 text-white"
+                               >
+                                 {isGeneratingTopic ? (
+                                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                 ) : (
+                                   <Sparkles className="w-4 h-4 mr-2" />
+                                 )}
+                                 {isGeneratingTopic ? 'AI Thinking...' : 'Generate AI Topic & SEO'}
+                               </Button>
+                             </div>
+                           </div>
+                         </motion.div>
+                       )}
                       {/* Context Selectors */}
                       <div className="grid md:grid-cols-2 gap-6">
                         <div className="space-y-3">
@@ -982,16 +1121,16 @@ IMPROVEMENT REQUIREMENTS:
                             <Users className="w-4 h-4 text-cyan-400" /> Author
                           </label>
                           <select
-                            value={selectedAuthor?.id || ''}
+                            value={selectedAuthor?.id || selectedAuthor?._id || ''}
                             onChange={(e) => {
-                              const author = authors.find(a => a.id === e.target.value);
+                              const author = authors.find(a => (a.id || a._id) === e.target.value);
                               setSelectedAuthor(author);
                             }}
                             className="w-full p-3 rounded-xl bg-slate-800/50 border border-white/10 text-white focus:border-purple-500/50 focus:ring-2 focus:ring-purple-500/20 outline-none transition-all"
                           >
                             <option value="">Select an author...</option>
                             {authors.map(a => (
-                              <option key={a.id} value={a.id}>{a.name}</option>
+                              <option key={a.id || a._id || a.name} value={a.id || a._id}>{a.name}</option>
                             ))}
                           </select>
                         </div>
@@ -1032,56 +1171,177 @@ IMPROVEMENT REQUIREMENTS:
                         </div>
                       </div>
 
-                      {/* Topic Input */}
-                      <div className="space-y-3">
-                        <label className="text-sm font-medium text-slate-300 flex items-center gap-2">
-                          <Lightbulb className="w-4 h-4 text-yellow-400" /> Topic
-                        </label>
-                        <div className="relative">
-                           <textarea
-                            value={topic}
-                            onChange={(e) => setTopic(e.target.value)}
-                            placeholder="Enter a topic or leave blank for random selection"
-                            className="w-full min-h-[120px] p-4 rounded-xl bg-slate-800/50 border border-white/10 text-white placeholder:text-slate-500 focus:border-purple-500/50 focus:ring-2 focus:ring-purple-500/20 outline-none resize-none transition-all"
-                          />
-                          <div className="absolute bottom-3 right-3 text-xs text-slate-500 font-mono bg-slate-900/80 px-2 py-1 rounded-md">
-                            {topic.length} chars
-                          </div>
-                        </div>
+                       {/* Topic Input */}
+                       <div className="space-y-3">
+                         <label className="text-sm font-medium text-slate-300 flex items-center gap-2">
+                           <Lightbulb className="w-4 h-4 text-yellow-400" /> Topic
+                           {generationMode === 'auto' && topic && <span className="text-xs text-cyan-400 ml-2">• AI-Generated</span>}
+                         </label>
+                         <div className="relative">
+                            <textarea
+                             value={topic}
+                             onChange={(e) => setTopic(e.target.value)}
+                             placeholder={generationMode === 'auto' ? 'Click "Generate AI Topic" above...' : 'Enter a topic or leave blank for random selection'}
+                             disabled={generationMode === 'auto' && isGeneratingTopic}
+                             className={cn(
+                               "w-full min-h-[120px] p-4 rounded-xl border text-white placeholder:text-slate-500 focus:ring-2 outline-none resize-none transition-all",
+                               generationMode === 'auto' && topic ? "bg-purple-900/20 border-purple-500/30" : "bg-slate-800/50 border-white/10 focus:border-purple-500/50 focus:ring-purple-500/20",
+                               generationMode === 'auto' && "font-medium"
+                             )}
+                           />
+                           <div className="absolute bottom-3 right-3 text-xs text-slate-500 font-mono bg-slate-900/80 px-2 py-1 rounded-md">
+                             {topic.length} chars
+                           </div>
+                         </div>
+
+                         {/* Quick Chips - Only show in Manual mode */}
+                         {generationMode === 'manual' && (
+                           <div className="flex flex-wrap gap-2 mt-2">
+                             {QUICK_IDEAS.map((idea) => (
+                               <button
+                                 key={idea}
+                                 onClick={() => setTopic(idea)}
+                                 className="text-xs px-3 py-1.5 rounded-full bg-slate-800 border border-white/5 hover:bg-slate-700 hover:border-purple-500/30 hover:text-purple-300 transition-all text-slate-400"
+                               >
+                                 {idea}
+                               </button>
+                             ))}
+                           </div>
+                         )}
+                       </div>
+
+                       {/* SEO Settings (Collapsible) */}
+                       <div className="space-y-4">
+                         <button
+                           onClick={() => setShowSeoFields(!showSeoFields)}
+                           className="flex items-center gap-2 text-sm font-medium text-slate-300 hover:text-white transition-colors"
+                         >
+                           <Search className="w-4 h-4 text-green-400" />
+                           SEO Optimization Settings
+                           <ChevronDown className={cn("w-4 h-4 transition-transform", showSeoFields && "rotate-180")} />
+                           <span className="text-xs text-slate-500 ml-2">
+                             {generationMode === 'auto' ? '(Auto-filled by AI)' : '(Optional - AI will optimize if left blank)'}
+                           </span>
+                         </button>
                         
-                        {/* Quick Chips */}
-                        <div className="flex flex-wrap gap-2 mt-2">
-                          {QUICK_IDEAS.map((idea) => (
-                            <button
-                              key={idea}
-                              onClick={() => setTopic(idea)}
-                              className="text-xs px-3 py-1.5 rounded-full bg-slate-800 border border-white/5 hover:bg-slate-700 hover:border-purple-500/30 hover:text-purple-300 transition-all text-slate-400"
+                        <AnimatePresence>
+                          {showSeoFields && (
+                            <motion.div
+                              initial={{ height: 0, opacity: 0 }}
+                              animate={{ height: "auto", opacity: 1 }}
+                              exit={{ height: 0, opacity: 0 }}
+                              className="overflow-hidden"
                             >
-                              {idea}
-                            </button>
-                          ))}
-                        </div>
+                              <div className="grid md:grid-cols-2 gap-4 p-4 bg-slate-800/30 rounded-xl border border-green-500/20">
+                                {/* Focus Keyword */}
+                                <div className="space-y-2">
+                                  <label className="text-xs font-medium text-slate-400 flex items-center gap-2">
+                                    <Target className="w-3 h-3 text-green-400" /> Focus Keyword
+                                  </label>
+                                  <Input
+                                    value={focusKeyword}
+                                    onChange={(e) => setFocusKeyword(e.target.value)}
+                                    placeholder="e.g., digital marketing strategies"
+                                    className="bg-slate-900/50 border-slate-700 text-white text-sm"
+                                  />
+                                  <p className="text-xs text-slate-500">Primary keyword to target for SEO ranking</p>
+                                </div>
+
+                                {/* Secondary Keywords */}
+                                <div className="space-y-2">
+                                  <label className="text-xs font-medium text-slate-400 flex items-center gap-2">
+                                    <Tag className="w-3 h-3 text-cyan-400" /> Secondary Keywords
+                                  </label>
+                                  <Input
+                                    value={secondaryKeywords}
+                                    onChange={(e) => setSecondaryKeywords(e.target.value)}
+                                    placeholder="e.g., SEO tips, content marketing, lead generation"
+                                    className="bg-slate-900/50 border-slate-700 text-white text-sm"
+                                  />
+                                  <p className="text-xs text-slate-500">Comma-separated LSI keywords</p>
+                                </div>
+
+                                {/* Search Intent */}
+                                <div className="space-y-2">
+                                  <label className="text-xs font-medium text-slate-400 flex items-center gap-2">
+                                    <Search className="w-3 h-3 text-purple-400" /> Search Intent
+                                  </label>
+                                  <select
+                                    value={searchIntent}
+                                    onChange={(e) => setSearchIntent(e.target.value as typeof searchIntent)}
+                                    className="w-full p-2 rounded-lg bg-slate-900/50 border border-slate-700 text-white text-sm focus:border-purple-500/50 outline-none"
+                                  >
+                                    <option value="informational">Informational (How-to, guides, explanations)</option>
+                                    <option value="commercial">Commercial (Reviews, comparisons)</option>
+                                    <option value="transactional">Transactional (Buy, pricing, services)</option>
+                                    <option value="navigational">Navigational (Brand-specific)</option>
+                                  </select>
+                                </div>
+
+                                {/* Category */}
+                                <div className="space-y-2">
+                                  <label className="text-xs font-medium text-slate-400 flex items-center gap-2">
+                                    <Tag className="w-3 h-3 text-yellow-400" /> Category
+                                  </label>
+                                  <select
+                                    value={category}
+                                    onChange={(e) => setCategory(e.target.value)}
+                                    className="w-full p-2 rounded-lg bg-slate-900/50 border border-slate-700 text-white text-sm focus:border-purple-500/50 outline-none"
+                                  >
+                                    <option value="">Auto-detect from topic</option>
+                                    <option value="Digital Marketing">Digital Marketing</option>
+                                    <option value="SEO">SEO</option>
+                                    <option value="Web Development">Web Development</option>
+                                    <option value="Business Transformation">Business Transformation</option>
+                                    <option value="E-commerce">E-commerce</option>
+                                    <option value="Global Staffing">Global Staffing</option>
+                                  </select>
+                                </div>
+
+                                {/* AI-Generated SEO Data Display */}
+                                {generatedSeoData && (
+                                  <div className="md:col-span-2 p-3 bg-green-500/10 rounded-lg border border-green-500/20">
+                                    <h4 className="text-xs font-medium text-green-400 mb-2 flex items-center gap-2">
+                                      <Sparkles className="w-3 h-3" /> AI-Generated SEO Data
+                                    </h4>
+                                    <div className="grid md:grid-cols-3 gap-2 text-xs text-slate-300">
+                                      {generatedSeoData.focusKeyword && (
+                                        <div><span className="text-slate-500">Keyword:</span> {generatedSeoData.focusKeyword}</div>
+                                      )}
+                                      {generatedSeoData.category && (
+                                        <div><span className="text-slate-500">Category:</span> {generatedSeoData.category}</div>
+                                      )}
+                                      {generatedSeoData.keywords && (
+                                        <div className="md:col-span-3"><span className="text-slate-500">Keywords:</span> {generatedSeoData.keywords}</div>
+                                      )}
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
                       </div>
 
                       {/* Actions */}
-                      <div className="pt-4 flex flex-col md:flex-row gap-4">
-                         <Button
-                          onClick={generateBlog}
-                          disabled={isGenerating}
-                          className="flex-1 h-12 text-base bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-700 hover:to-cyan-700 text-white shadow-lg shadow-purple-500/20"
-                        >
-                          {isGenerating ? (
-                            <>
-                              <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                              Generating Magic...
-                            </>
-                          ) : (
-                            <>
-                              <Wand2 className="w-5 h-5 mr-2" />
-                              Generate Content
-                            </>
-                          )}
-                        </Button>
+                       <div className="pt-4 flex flex-col md:flex-row gap-4">
+                          <Button
+                           onClick={generateBlog}
+                           disabled={isGenerating}
+                           className="flex-1 h-12 text-base bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-700 hover:to-cyan-700 text-white shadow-lg shadow-purple-500/20"
+                         >
+                           {isGenerating ? (
+                             <>
+                               <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                               Generating Magic...
+                             </>
+                           ) : (
+                             <>
+                               {generationMode === 'manual' ? <Pencil className="w-5 h-5 mr-2" /> : <Wand2 className="w-5 h-5 mr-2" />}
+                               {generationMode === 'manual' ? 'Write Blog' : 'Generate Content'}
+                             </>
+                           )}
+                         </Button>
 
                         {generatedJSX && (
                           <>

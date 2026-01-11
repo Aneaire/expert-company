@@ -1,8 +1,46 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from '@libsql/client';
-import { v4 as uuidv4 } from "uuid";
 import { auth, clerkClient } from '@clerk/nextjs/server';
 import { revalidatePath } from 'next/cache';
+import { ConvexHttpClient } from "convex/browser";
+import { api } from "@/convex/_generated/api";
+import { Id } from "@/convex/_generated/dataModel";
+
+const convex = new ConvexHttpClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
+
+// Convert JSX to HTML for proper rendering
+function jsxToHtml(jsxContent: string): string {
+  try {
+    let html = jsxContent
+      .trim()
+      // Remove JSX comments {/* ... */}
+      .replace(/\{\/\*[\s\S]*?\*\/\}/g, '')
+      // Convert className to class
+      .replace(/className=/g, 'class=')
+      // Convert self-closing tags to proper HTML
+      .replace(/<([a-zA-Z][a-zA-Z0-9]*)([^>]*)\/>/g, '<$1$2></$1>')
+      // Remove any script tags or dangerous content
+      .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')
+      .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
+      // Clean up extra whitespace
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    // Basic validation - ensure we have proper HTML structure
+    if (!html.includes('<article') || !html.includes('</article>')) {
+      console.warn('HTML validation: Missing article tags, wrapping content');
+      html = `<article class="min-h-screen bg-black relative overflow-hidden isolate">${html}</article>`;
+    }
+
+    return html;
+  } catch (error) {
+    console.error('JSX to HTML conversion error:', error);
+    return `<article class="min-h-screen bg-black relative overflow-hidden isolate">
+<div class="text-gray-300 p-4 bg-red-500/10 border border-red-500/30 rounded-lg">
+<p class="text-red-400">Content processing failed. Please try regenerating the blog.</p>
+</div>
+</article>`;
+  }
+}
 
 export async function POST(request: NextRequest) {
   try {
@@ -26,7 +64,19 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { jsx, title, description, author, image, slug: existingSlug, updateExisting } = await request.json();
+    const { 
+      jsx, 
+      title, 
+      description, 
+      author, 
+      image, 
+      slug: existingSlug, 
+      updateExisting, 
+      focusKeyword, 
+      keywords, 
+      category,
+      tags 
+    } = await request.json();
 
     if (!jsx || !title) {
       return NextResponse.json(
@@ -35,156 +85,45 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const client = createClient({
-      url: process.env.TURSO_DATABASE_URL!,
-      authToken: process.env.TURSO_AUTH_TOKEN
-    });
+    const validatedContent = jsxToHtml(jsx);
+
+    console.log(`${updateExisting ? 'Updating' : 'Saving'} blog: ${title}`);
+    console.log('Content length:', validatedContent.length);
 
     let slug: string;
 
     if (updateExisting && existingSlug) {
-      // For updates, use the existing slug
+      // Update existing blog via Convex
+      await convex.mutation(api.blogs.updateBySlug, {
+        slug: existingSlug,
+        title,
+        content: validatedContent,
+        description: description || `Blog post about ${title}`,
+        featuredImage: image || undefined,
+        focusKeyword: focusKeyword || undefined,
+        keywords: keywords || undefined,
+        category: category || undefined,
+      });
+      
       slug = existingSlug;
-
-      // Verify the blog exists
-      const existingBlog = await client.execute({
-        sql: `SELECT id FROM blogs WHERE slug = ? LIMIT 1`,
-        args: [slug]
-      });
-
-      if (existingBlog.rows.length === 0) {
-        return NextResponse.json(
-          { error: "Blog not found for update" },
-          { status: 404 }
-        );
-      }
+      console.log('Blog updated successfully via Convex');
     } else {
-      // Generate a unique slug based on the title for new blogs
-      const baseSlug = title
-        .toLowerCase()
-        .replace(/[^a-z0-9\s-]/g, "")
-        .replace(/\s+/g, "-")
-        .slice(0, 40); // Leave room for suffix
-
-      slug = baseSlug;
-      let counter = 1;
-
-      while (true) {
-        const existing = await client.execute({
-          sql: `SELECT id FROM blogs WHERE slug = ? LIMIT 1`,
-          args: [slug]
-        });
-
-        if (existing.rows.length === 0) {
-          break; // Slug is unique
-        }
-
-        // Add counter to make it unique
-        slug = `${baseSlug}-${counter}`;
-        counter++;
-
-        // Prevent infinite loop
-        if (counter > 100) {
-          slug = `${baseSlug}-${Date.now()}`;
-          break;
-        }
-      }
-    }
-
-    // Convert JSX to HTML for proper rendering
-    const jsxToHtml = (jsxContent: string): string => {
-      try {
-        let html = jsxContent
-          .trim()
-          // Remove JSX comments {/* ... */}
-          .replace(/\{\/\*[\s\S]*?\*\/\}/g, '')
-          // Convert className to class
-          .replace(/className=/g, 'class=')
-          // Convert self-closing tags to proper HTML
-          .replace(/<([a-zA-Z][a-zA-Z0-9]*)([^>]*)\/>/g, '<$1$2></$1>')
-          // Remove any script tags or dangerous content
-          .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')
-          .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
-          // Clean up extra whitespace
-          .replace(/\s+/g, ' ')
-          .trim();
-
-        // Basic validation - ensure we have proper HTML structure
-        if (!html.includes('<article') || !html.includes('</article>')) {
-          console.warn('HTML validation: Missing article tags, wrapping content');
-          html = `<article class="min-h-screen bg-black relative overflow-hidden isolate">${html}</article>`;
-        }
-
-        return html;
-      } catch (error) {
-        console.error('JSX to HTML conversion error:', error);
-        // Return a safe fallback
-        return `<article class="min-h-screen bg-black relative overflow-hidden isolate">
-<div class="text-gray-300 p-4 bg-red-500/10 border border-red-500/30 rounded-lg">
-<p class="text-red-400">Content processing failed. Please try regenerating the blog.</p>
-</div>
-</article>`;
-      }
-    };
-
-    const validatedJSX = jsxToHtml(jsx);
-
-    // Calculate reading time (rough estimate: 200 words per minute)
-    const wordCount = validatedJSX.replace(/<[^>]*>/g, '').split(/\s+/).length;
-    const readingTime = Math.max(1, Math.ceil(wordCount / 200));
-
-    const updatedAt = Math.floor(Date.now() / 1000); // Unix timestamp
-
-    console.log(`${updateExisting ? 'Updating' : 'Saving'} blog with slug:`, slug);
-    console.log('Content length:', validatedJSX.length);
-
-    if (updateExisting) {
-      // Update existing blog
-      await client.execute({
-        sql: `UPDATE blogs SET
-              title = ?,
-              description = ?,
-              content = ?,
-              author_id = ?,
-              featured_image = ?,
-              reading_time = ?,
-              updated_at = ?
-              WHERE slug = ?`,
-        args: [
-          title,
-          description || `AI-generated blog post about ${title}`,
-          validatedJSX,
-          author?.id || null,
-          image || null,
-          readingTime,
-          updatedAt,
-          slug
-        ]
+      // Create new blog via Convex
+      const result = await convex.mutation(api.blogs.create, {
+        title,
+        content: validatedContent,
+        description: description || `Blog post about ${title}`,
+        authorId: author?._id ? author._id as Id<"authors"> : undefined,
+        featuredImage: image || undefined,
+        focusKeyword: focusKeyword || undefined,
+        keywords: keywords || undefined,
+        category: category || undefined,
+        tags: tags || undefined,
       });
-    } else {
-      // Create new blog
-      const publishedAt = updatedAt;
-
-      await client.execute({
-        sql: `INSERT INTO blogs (id, slug, title, description, content, author_id, featured_image, reading_time, published_at, created_at, updated_at)
-              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        args: [
-          uuidv4(),
-          slug,
-          title,
-          description || `AI-generated blog post about ${title}`,
-          validatedJSX,
-          author?.id || null,
-          image || null,
-          readingTime,
-          publishedAt,
-          publishedAt,
-          publishedAt
-        ]
-      });
+      
+      slug = result.slug;
+      console.log('Blog created successfully via Convex with slug:', slug);
     }
-
-    console.log('Blog saved successfully');
 
     // Revalidate static pages to make new blog available immediately
     revalidatePath(`/blogs/${slug}`);
@@ -198,7 +137,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error("Error saving blog:", error);
     return NextResponse.json(
-      { error: "Failed to save blog" },
+      { error: error instanceof Error ? error.message : "Failed to save blog" },
       { status: 500 }
     );
   }

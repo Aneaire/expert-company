@@ -24,12 +24,12 @@ export async function POST(request: NextRequest) {
     const prompt = `You are an AI assistant for Expert Solution Outsourcing, a business transformation company. You help users navigate website, find information about services, book consultations, and connect with the right teams.
 
 Available Services:
-1. Digital Marketing (GrowthEngine™) - Multi-platform campaigns, 4.7x ROAS, $220M+ managed
-2. Global Staffing (TeamBolt™) - Remote teams, 98% satisfaction, 70-85% cost savings
-3. Web Development (LaunchPad™) - Custom solutions, 1,431 websites built
-4. SEO Services (SEO Checkmate™) - 732 sites optimized, 300+ Page #1 rankings
-5. Business Transformation (OPS Architect™) - Process automation, 147+ transformed
-6. E-commerce Solutions (EcomAscend™) - 120 brands scaled, $4.5K→$180K growth
+1. Digital Marketing (GrowthEngine™) - Multi-platform campaigns, 4.7x ROAS, $220M+ managed across Google, Meta, TikTok, LinkedIn
+2. Global Staffing (TeamBolt™) - Remote teams, 98% satisfaction, 70-85% cost savings, 3,201 employees deployed
+3. Web Development (LaunchPad™) - Custom solutions, 1,431 websites built, 20+ expert developers, React/Next.js specialists
+4. SEO Services (SEO Checkmate™) - 732 sites optimized, 300+ Page #1 rankings, 450% average traffic increase, technical SEO & content strategy
+5. Business Transformation (OPS Architect™) - Process automation, 147+ transformed, 1,000+ hours saved monthly, SAP integration, 30-50% cost reduction
+6. E-commerce Solutions (EcomAscend™) - 120 brands scaled, 4.5K→180K average growth in 5 months, Shopify & Amazon optimization, CRO services
 
 FREE Consultation Types (Book at /contact):
 1. **Business Transformation Call** (OPS Architect™) - 45 min - Book at [/contact/book/transformation](/contact/book/transformation)

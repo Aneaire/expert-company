@@ -8,6 +8,8 @@
  * @module
  */
 
+import type * as authors from "../authors.js";
+import type * as blogs from "../blogs.js";
 import type * as consultations from "../consultations.js";
 import type * as messages from "../messages.js";
 
@@ -18,6 +20,8 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  authors: typeof authors;
+  blogs: typeof blogs;
   consultations: typeof consultations;
   messages: typeof messages;
 }>;

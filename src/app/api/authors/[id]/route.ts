@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { db } from "@/lib/db";
-import { authors, insertAuthorSchema } from "@/lib/db/schema";
-import { eq } from "drizzle-orm";
+import { ConvexHttpClient } from "convex/browser";
+import { api } from "@/convex/_generated/api";
+import { Id } from "@/convex/_generated/dataModel";
+
+const convex = new ConvexHttpClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
 
 export async function GET(
   request: NextRequest,
@@ -9,7 +11,9 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
-    const [author] = await db.select().from(authors).where(eq(authors.id, id));
+    const author = await convex.query(api.authors.getById, { 
+      id: id as Id<"authors"> 
+    });
     
     if (!author) {
       return NextResponse.json(
@@ -35,26 +39,20 @@ export async function PUT(
   try {
     const { id } = await params;
     const body = await request.json();
+    const { name, age, bio, avatar } = body;
     
-    // Validate input
-    const validationResult = insertAuthorSchema.partial().safeParse(body);
-    if (!validationResult.success) {
-      return NextResponse.json(
-        { error: "Invalid input", details: validationResult.error.issues },
-        { status: 400 }
-      );
-    }
+    await convex.mutation(api.authors.update, {
+      id: id as Id<"authors">,
+      name: name || undefined,
+      age: age || undefined,
+      bio: bio || undefined,
+      avatar: avatar || undefined,
+    });
 
-    const updateData = {
-      ...validationResult.data,
-      updatedAt: new Date(),
-    };
-
-    const [updatedAuthor] = await db
-      .update(authors)
-      .set(updateData)
-      .where(eq(authors.id, id))
-      .returning();
+    // Fetch and return the updated author
+    const updatedAuthor = await convex.query(api.authors.getById, { 
+      id: id as Id<"authors"> 
+    });
     
     if (!updatedAuthor) {
       return NextResponse.json(
@@ -67,7 +65,7 @@ export async function PUT(
   } catch (error) {
     console.error("Error updating author:", error);
     return NextResponse.json(
-      { error: "Failed to update author" },
+      { error: error instanceof Error ? error.message : "Failed to update author" },
       { status: 500 }
     );
   }
@@ -79,23 +77,16 @@ export async function DELETE(
 ) {
   try {
     const { id } = await params;
-    const [deletedAuthor] = await db
-      .delete(authors)
-      .where(eq(authors.id, id))
-      .returning();
     
-    if (!deletedAuthor) {
-      return NextResponse.json(
-        { error: "Author not found" },
-        { status: 404 }
-      );
-    }
+    await convex.mutation(api.authors.remove, { 
+      id: id as Id<"authors"> 
+    });
     
     return NextResponse.json({ message: "Author deleted successfully" });
   } catch (error) {
     console.error("Error deleting author:", error);
     return NextResponse.json(
-      { error: "Failed to delete author" },
+      { error: error instanceof Error ? error.message : "Failed to delete author" },
       { status: 500 }
     );
   }

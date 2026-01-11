@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
-import { createClient } from '@libsql/client';
 import { revalidatePath } from 'next/cache';
+import { ConvexHttpClient } from "convex/browser";
+import { api } from "@/convex/_generated/api";
+
+const convex = new ConvexHttpClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
 
 interface RouteParams {
   params: Promise<{ slug: string }>;
@@ -10,28 +13,31 @@ export async function GET(request: Request, { params }: RouteParams) {
   try {
     const { slug } = await params;
 
-    const client = createClient({
-      url: process.env.TURSO_DATABASE_URL!,
-      authToken: process.env.TURSO_AUTH_TOKEN
-    });
+    const blog = await convex.query(api.blogs.getBySlug, { slug });
 
-    const result = await client.execute({
-      sql: `SELECT content, title FROM blogs WHERE slug = ? LIMIT 1`,
-      args: [slug]
-    });
-
-    if (result.rows.length === 0) {
+    if (!blog) {
       return NextResponse.json({ error: "Blog not found" }, { status: 404 });
     }
 
-    const blog = result.rows[0];
-
     return NextResponse.json({
-      content: blog.content as string,
-      title: blog.title as string
+      _id: blog._id,
+      content: blog.content,
+      title: blog.title,
+      description: blog.description,
+      author: blog.author,
+      featuredImage: blog.featuredImage,
+      readingTime: blog.readingTime,
+      publishedAt: blog.publishedAt,
+      createdAt: blog.createdAt,
+      updatedAt: blog.updatedAt,
+      // SEO fields
+      focusKeyword: blog.focusKeyword,
+      keywords: blog.keywords,
+      category: blog.category,
+      tags: blog.tags,
     });
   } catch (error) {
-    console.error("Error reading blog from database:", error);
+    console.error("Error reading blog from Convex:", error);
     return NextResponse.json({ error: "Failed to load blog" }, { status: 500 });
   }
 }
@@ -40,31 +46,28 @@ export async function PUT(request: Request, { params }: RouteParams) {
   try {
     const { slug } = await params;
     const body = await request.json();
-    const { content } = body;
+    const { content, title, description, focusKeyword, keywords, category } = body;
 
     if (!content || typeof content !== 'string') {
       return NextResponse.json({ error: "Content is required and must be a string" }, { status: 400 });
     }
 
-    const client = createClient({
-      url: process.env.TURSO_DATABASE_URL!,
-      authToken: process.env.TURSO_AUTH_TOKEN
-    });
+    // Check if blog exists
+    const blog = await convex.query(api.blogs.getBySlug, { slug });
 
-    // First check if blog exists
-    const checkResult = await client.execute({
-      sql: `SELECT id FROM blogs WHERE slug = ? LIMIT 1`,
-      args: [slug]
-    });
-
-    if (checkResult.rows.length === 0) {
+    if (!blog) {
       return NextResponse.json({ error: "Blog not found" }, { status: 404 });
     }
 
     // Update the blog content
-    await client.execute({
-      sql: `UPDATE blogs SET content = ?, updated_at = CURRENT_TIMESTAMP WHERE slug = ?`,
-      args: [content, slug]
+    await convex.mutation(api.blogs.updateBySlug, {
+      slug,
+      content,
+      title: title || undefined,
+      description: description || undefined,
+      focusKeyword: focusKeyword || undefined,
+      keywords: keywords || undefined,
+      category: category || undefined,
     });
 
     // Revalidate the specific blog page to reflect changes immediately

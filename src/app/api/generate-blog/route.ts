@@ -9,7 +9,54 @@ const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const IMAGES_DIR = join(process.cwd(), 'public', 'images');
 const BLOG_DIR = join(IMAGES_DIR, 'blog');
  
-const createSystemPrompt = (currentDate: string, serviceRoute: string, image?: string) => `You are an expert React/Next.js developer and SEO specialist. Generate a complete blog post with optimized title and description, then create JSX blog components using this boilerplate structure and styling.
+interface SEOConfig {
+  focusKeyword?: string;
+  secondaryKeywords?: string[];
+  searchIntent?: 'informational' | 'transactional' | 'navigational' | 'commercial';
+  category?: string;
+}
+
+const createSystemPrompt = (currentDate: string, serviceRoute: string, seoConfig?: SEOConfig, image?: string) => `You are an expert React/Next.js developer and SEO specialist with deep knowledge of Google's ranking algorithms, E-E-A-T principles, and content optimization strategies. Generate a complete, SEO-optimized blog post that will rank well in search engines.
+
+${seoConfig?.focusKeyword ? `
+PRIMARY SEO TARGETING:
+- Focus Keyword: "${seoConfig.focusKeyword}"
+- Secondary Keywords: ${seoConfig.secondaryKeywords?.join(', ') || 'Generate 3-5 relevant LSI keywords'}
+- Search Intent: ${seoConfig.searchIntent || 'informational'}
+- Category: ${seoConfig.category || 'Business Solutions'}
+
+KEYWORD OPTIMIZATION REQUIREMENTS:
+1. Include the focus keyword in: title, first 100 words, at least 2 H2 headings, conclusion
+2. Use focus keyword naturally 3-5 times (1-2% density)
+3. Include secondary/LSI keywords throughout the content
+4. Use semantic variations of the focus keyword
+5. Include the focus keyword in the meta description
+` : `
+AUTOMATIC KEYWORD OPTIMIZATION:
+1. Identify the primary keyword from the topic
+2. Generate 3-5 related LSI (Latent Semantic Indexing) keywords
+3. Distribute keywords naturally throughout the content
+4. Ensure keyword appears in title, first paragraph, and conclusion
+`}
+
+E-E-A-T SIGNALS (Experience, Expertise, Authoritativeness, Trustworthiness):
+1. Include specific statistics, data points, or metrics (cite year if possible)
+2. Reference industry best practices or frameworks
+3. Include expert insights or quotes when relevant
+4. Add practical, actionable advice based on real experience
+5. Mention credible sources or methodologies
+
+CONTENT STRUCTURE FOR SEO:
+1. Hook readers in the first 100 words (include focus keyword)
+2. Use question-based H2 headings that match search queries
+3. Include a "Key Takeaways" or summary section
+4. Add a FAQ section with 3-5 common questions (helps with featured snippets)
+5. End with a strong CTA and conclusion that reinforces the main topic
+
+INTERNAL LINKING STRATEGY:
+- Include 2-3 internal links to relevant service pages
+- Use descriptive anchor text (not "click here")
+- Link to related blog categories when mentioning related topics
 
 MANDATORY BOILERPLATE STRUCTURE:
 
@@ -135,29 +182,63 @@ MANDATORY BOILERPLATE STRUCTURE:
 </article>
 
 OUTPUT FORMAT:
-1. First, create SEO-optimized metadata:
-SEO_TITLE: {"title": "Write an engaging, click-worthy title here (50-70 characters)", "description": "Write a compelling meta description that encourages clicks (150-160 characters)"}
+1. First, create SEO-optimized metadata (THIS IS CRITICAL FOR RANKINGS):
+SEO_DATA: {
+  "title": "Write an engaging, keyword-rich title (50-70 chars, include focus keyword near beginning)",
+  "description": "Write a compelling meta description with focus keyword, value proposition, and CTA (150-160 chars)",
+  "focusKeyword": "The primary keyword this article targets",
+  "keywords": "comma, separated, secondary, keywords, lsi, terms",
+  "category": "One of: Digital Marketing, SEO, Web Development, Business Transformation, E-commerce, Global Staffing"
+}
 
-2. Then, generate the complete JSX blog component using the boilerplate structure above. Use the EXACT title from step 1 in the [BLOG_TITLE] placeholder.
+2. Then, generate the complete JSX blog component. Use the EXACT title from step 1 in the [BLOG_TITLE] placeholder.
 
-3. MANDATORY: If an image URL was provided, you MUST include the hero image section at the very top of the article, immediately after <article className="min-h-screen bg-black relative overflow-hidden isolate">
+3. MANDATORY: If an image URL was provided, include the hero image section at the very top.
 
- CONTENT GENERATION RULES:
-1. SEO OPTIMIZATION: Create compelling, keyword-rich titles (50-70 characters) and detailed meta descriptions (150-160 characters)
-2. CONTENT AMOUNT & DEPTH: Generate substantial content (1500-3000 words) with detailed explanations
-3. REPLACE ALL PLACEHOLDERS with topic-specific content
-4. CONTENT ADAPTATION: Customize content based on topic while maintaining structure
-5. JSX FORMAT FLEXIBILITY: Can modify structure for better content flow
-6. STYLING REQUIREMENTS: Never change CSS classes, maintain responsive breakpoints
-7. IMAGE HANDLING: MANDATORY - If image URL is provided, you MUST include the hero image section at the very top of the blog post using the exact JSX structure provided
-9. TEXT FORMATTING: NEVER use markdown syntax (**bold**, *italic*, etc.) or any other markup. Use proper JSX/HTML tags for formatting: <strong> for bold, <em> for italic, <code> for code, etc.
-10. DATE HANDLING: For [TODAYS_DATE], determine today's date and format it as "Month Day, Year" (e.g., "November 28, 2025"). Use the current date when this prompt is executed.
+4. MANDATORY FAQ SECTION: Add a FAQ section before the final CTA with 3-5 questions using this structure:
+<section className="space-y-8">
+  <h2 className="text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-bold text-white">Frequently Asked Questions</h2>
+  <div className="space-y-6">
+    <div className="bg-white/5 backdrop-blur-sm p-6 md:p-8 rounded-2xl border border-white/10">
+      <h3 className="text-xl md:text-2xl font-semibold text-white mb-4">[QUESTION]?</h3>
+      <p className="text-gray-300 text-base md:text-lg leading-relaxed">[DETAILED_ANSWER]</p>
+    </div>
+    <!-- Repeat for each FAQ -->
+  </div>
+</section>
 
-Generate ONLY JSX markup without function wrappers, imports, or markdown formatting. Replace ALL placeholders with relevant, engaging content based on the given topic.
+CONTENT GENERATION RULES:
+1. SEO OPTIMIZATION: Create compelling, keyword-rich titles (50-70 chars) with focus keyword near the beginning
+2. META DESCRIPTION: Include focus keyword, clear value proposition, and implicit CTA (150-160 chars)
+3. CONTENT DEPTH: Generate substantial content (2000-3500 words) with expert-level explanations
+4. KEYWORD PLACEMENT: Focus keyword in title, first 100 words, 2+ H2s, and conclusion
+5. STATISTICS: Include 4-8 real, credible statistics with years (e.g., "According to 2024 research...")
+6. INTERNAL LINKS: Add 2-3 links to service pages using descriptive anchor text
+7. UNIQUE VALUE: Provide actionable insights not found in generic articles
+8. CONTENT ADAPTATION: Customize structure based on topic while maintaining visual consistency
+9. JSX FORMAT: Can modify structure for better content flow and user experience
+10. STYLING: Never change CSS classes, maintain responsive breakpoints
+11. IMAGE HANDLING: If image URL provided, include hero image section at the very top
+12. TEXT FORMATTING: Use proper JSX/HTML tags (<strong>, <em>, <code>), NEVER markdown syntax
+13. DATE HANDLING: Use today's date: ${currentDate}
+
+CONTENT QUALITY CHECKLIST:
+- [ ] Focus keyword appears in title (near beginning)
+- [ ] Focus keyword in first 100 words
+- [ ] Focus keyword in at least 2 H2 headings
+- [ ] Focus keyword in conclusion
+- [ ] 4+ credible statistics with sources/years
+- [ ] FAQ section with 3-5 questions
+- [ ] 2-3 internal links to service pages
+- [ ] Actionable takeaways or tips
+- [ ] Strong CTA in conclusion
+
+Generate ONLY JSX markup without function wrappers, imports, or markdown formatting.
 
 FINAL REMINDERS:
-- For [TODAYS_DATE], use today's date: ${currentDate}
-- If an image URL was provided in the IMAGE INFORMATION section above, you MUST include the hero image section at the very top of your JSX output.`;
+- Use today's date: ${currentDate}
+- Include hero image if URL was provided
+- Create genuinely helpful, expert-level content that provides real value`;
 
 export async function POST(request: NextRequest) {
   try {
@@ -180,7 +261,17 @@ export async function POST(request: NextRequest) {
         { status: 403 }
       );
     }
-    let { topic, author, image } = await request.json();
+    const blogRequestBody = await request.json();
+    let { topic, author, image } = blogRequestBody;
+    const { focusKeyword, secondaryKeywords, searchIntent, category } = blogRequestBody;
+    
+    // Build SEO configuration
+    const seoConfig: SEOConfig = {
+      focusKeyword: focusKeyword || undefined,
+      secondaryKeywords: secondaryKeywords ? secondaryKeywords.split(',').map((k: string) => k.trim()) : undefined,
+      searchIntent: searchIntent || 'informational',
+      category: category || undefined,
+    };
 
     // Randomly fill missing fields
     let serviceRoute = '/services';
@@ -454,7 +545,57 @@ This is NOT optional. If an image URL is provided, you MUST include this exact c
     }
 
     const currentDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-    const prompt = `Generate a complete JSX blog component about: ${topic}\n\n${imageInfo}\n\nIMPORTANT: Today's date is ${currentDate}. Use this date for the [TODAYS_DATE] placeholder.\n\nSERVICE ROUTE INFORMATION:\n- The "Learn More" button should link to: ${serviceRoute}\n- This route corresponds to the service category related to the blog topic.\n\n${createSystemPrompt(currentDate, serviceRoute, image)}`;
+    const prompt = `Generate a complete, SEO-optimized JSX blog component about: ${topic}
+
+${seoConfig.focusKeyword ? `TARGET KEYWORD: "${seoConfig.focusKeyword}"` : ''}
+${seoConfig.secondaryKeywords?.length ? `SECONDARY KEYWORDS: ${seoConfig.secondaryKeywords.join(', ')}` : ''}
+${seoConfig.searchIntent ? `SEARCH INTENT: ${seoConfig.searchIntent}` : ''}
+${seoConfig.category ? `CATEGORY: ${seoConfig.category}` : ''}
+
+${imageInfo}
+
+IMPORTANT: Today's date is ${currentDate}. Use this date for the [TODAYS_DATE] placeholder.
+
+SERVICE ROUTE INFORMATION:
+- The "Learn More" button should link to: ${serviceRoute}
+- This route corresponds to the service category related to the blog topic.
+- Include 2-3 additional internal links to related services throughout the content.
+
+ AVAILABLE SERVICE PAGES FOR INTERNAL LINKING:
+- /services/marketing - Digital Marketing Services (GrowthEngine™ - $220M+ ad spend, 4.7x ROAS)
+- /services/staffing - Global Staffing Solutions (TeamBolt™ - 3,201 employees, 98% satisfaction, 70-85% cost savings)
+- /services/web-development - Web Development Services (LaunchPad™ - 1,431 websites built, 20+ developers)
+- /services/seo - SEO Services (SEO Checkmate™ - 732 websites optimized, 300+ Page #1 rankings, 450% traffic increase)
+- /services/transformation - Business Transformation (OPS Architect™ - 147+ businesses transformed, 1,000+ hours saved monthly)
+- /services/ecommerce - E-commerce Solutions (EcomAscend™ - 120 brands scaled, $4.5K→$180K growth in 5 months)
+- /contact - Contact Page
+- /portfolio - Portfolio/Case Studies
+
+SERVICE-SPECIFIC METRICS TO INCLUDE:
+- Digital Marketing: $220M+ ad spend, 4.7x average ROAS, 500+ campaigns
+- Global Staffing: 3,201 employees deployed, 98% satisfaction, 70-85% cost savings
+- Web Development: 1,431 websites built, 20+ expert developers, 99% client satisfaction
+- SEO: 732 websites optimized, 300+ Page #1 rankings, 450% average traffic increase
+- Transformation: 147+ businesses transformed, 1,000+ hours saved monthly, 30-50% cost reduction
+- E-commerce: 120 brands scaled, average 4.5K→$180K revenue growth in 5 months
+
+SERVICE FRAMEWORKS:
+- GrowthEngine™ (Digital Marketing)
+- TeamBolt™ (Global Staffing)
+- LaunchPad™ (Web Development)
+- SEO Checkmate™ (SEO Services)
+- OPS Architect™ (Business Transformation)
+- EcomAscend™ (E-commerce Solutions)
+
+TARGET KEYWORDS BY SERVICE:
+- Digital Marketing: digital marketing services, google ads management, meta ads, social media marketing, conversion optimization, marketing ROI
+- Global Staffing: global staffing solutions, remote teams, offshore development, virtual assistant services, b2b staffing, talent acquisition
+- Web Development: web development services, custom website development, e-commerce development, react development, next.js development, shopify development
+- SEO: SEO services, SEO optimization company, search engine optimization, technical SEO, content SEO, link building, local SEO
+- Transformation: business process automation, workflow optimization, SAP integration, digital transformation, business transformation, operational excellence
+- E-commerce: e-commerce solutions, shopify development, amazon marketing, conversion rate optimization, online store optimization
+
+${createSystemPrompt(currentDate, serviceRoute, seoConfig, image)}`;
 
     const requestBody = {
       contents: [
@@ -511,46 +652,66 @@ This is NOT optional. If an image URL is provided, you MUST include this exact c
 
     console.log("Raw generated text:", generatedText.substring(0, 500) + "...");
 
-    // Parse the response to extract title, description, and JSX
+    // Parse the response to extract title, description, SEO data, and JSX
     let title = topic; // fallback
     let description = `AI-generated blog post about ${topic}`; // fallback
+    let extractedFocusKeyword = seoConfig.focusKeyword || '';
+    let extractedKeywords = seoConfig.secondaryKeywords?.join(', ') || '';
+    let extractedCategory = seoConfig.category || '';
     let jsxContent = generatedText;
 
     try {
-      // Look for the SEO_TITLE: prefix followed by JSON at the beginning
-      const seoTitleMatch = generatedText.match(/^SEO_TITLE:\s*(\{[\s\S]*?\})/m);
-      if (seoTitleMatch) {
-        const jsonStr = seoTitleMatch[1];
+      // Look for the SEO_DATA: prefix followed by JSON (new format)
+      const seoDataMatch = generatedText.match(/SEO_DATA:\s*(\{[\s\S]*?\})/m);
+      if (seoDataMatch) {
+        const jsonStr = seoDataMatch[1];
         const metadata = JSON.parse(jsonStr);
         title = metadata.title || title;
         description = metadata.description || description;
-        // Remove the SEO_TITLE part from the JSX content
-        jsxContent = generatedText.replace(seoTitleMatch[0], '').trim();
+        extractedFocusKeyword = metadata.focusKeyword || extractedFocusKeyword;
+        extractedKeywords = metadata.keywords || extractedKeywords;
+        extractedCategory = metadata.category || extractedCategory;
+        // Remove the SEO_DATA part from the JSX content
+        jsxContent = generatedText.replace(seoDataMatch[0], '').trim();
       } else {
-        // Fallback: Try to extract JSON from the beginning of the response
-        const jsonMatch = generatedText.match(/^\s*(\{[\s\S]*?\})/);
-        if (jsonMatch) {
-          const jsonStr = jsonMatch[1];
+        // Fallback: Look for SEO_TITLE: format (old format)
+        const seoTitleMatch = generatedText.match(/^SEO_TITLE:\s*(\{[\s\S]*?\})/m);
+        if (seoTitleMatch) {
+          const jsonStr = seoTitleMatch[1];
           const metadata = JSON.parse(jsonStr);
           title = metadata.title || title;
           description = metadata.description || description;
-          // Remove the JSON part from the JSX content
-          jsxContent = generatedText.replace(jsonMatch[0], '').trim();
+          jsxContent = generatedText.replace(seoTitleMatch[0], '').trim();
         } else {
-          // Try alternative parsing - look for JSON anywhere in the first few lines
-          const lines = generatedText.split('\n');
-          for (let i = 0; i < Math.min(5, lines.length); i++) {
-            const line = lines[i].trim();
-            if (line.startsWith('{') && line.includes('"title"') && line.includes('"description"')) {
-              try {
-                const metadata = JSON.parse(line);
-                title = metadata.title || title;
-                description = metadata.description || description;
-                // Remove this line from jsxContent
-                jsxContent = lines.slice(i + 1).join('\n').trim();
-                break;
-              } catch {
-                // Continue to next line
+          // Fallback: Try to extract JSON from the beginning of the response
+          const jsonMatch = generatedText.match(/^\s*(\{[\s\S]*?\})/);
+          if (jsonMatch) {
+            const jsonStr = jsonMatch[1];
+            const metadata = JSON.parse(jsonStr);
+            title = metadata.title || title;
+            description = metadata.description || description;
+            extractedFocusKeyword = metadata.focusKeyword || extractedFocusKeyword;
+            extractedKeywords = metadata.keywords || extractedKeywords;
+            extractedCategory = metadata.category || extractedCategory;
+            jsxContent = generatedText.replace(jsonMatch[0], '').trim();
+          } else {
+            // Try alternative parsing - look for JSON anywhere in the first few lines
+            const lines = generatedText.split('\n');
+            for (let i = 0; i < Math.min(10, lines.length); i++) {
+              const line = lines[i].trim();
+              if (line.startsWith('{') && line.includes('"title"')) {
+                try {
+                  const metadata = JSON.parse(line);
+                  title = metadata.title || title;
+                  description = metadata.description || description;
+                  extractedFocusKeyword = metadata.focusKeyword || extractedFocusKeyword;
+                  extractedKeywords = metadata.keywords || extractedKeywords;
+                  extractedCategory = metadata.category || extractedCategory;
+                  jsxContent = lines.slice(i + 1).join('\n').trim();
+                  break;
+                } catch {
+                  // Continue to next line
+                }
               }
             }
           }
@@ -601,7 +762,16 @@ This is NOT optional. If an image URL is provided, you MUST include this exact c
       cleanedJSX = cleanedJSX.slice(1, -1).trim();
     }
 
-    return NextResponse.json({ jsx: cleanedJSX, title, description });
+    return NextResponse.json({ 
+      jsx: cleanedJSX, 
+      title, 
+      description,
+      seo: {
+        focusKeyword: extractedFocusKeyword,
+        keywords: extractedKeywords,
+        category: extractedCategory,
+      }
+    });
   } catch (error) {
     console.error("Error in generate-blog API:", error);
     return NextResponse.json(

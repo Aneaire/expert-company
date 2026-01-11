@@ -2,6 +2,46 @@ import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
 export default defineSchema({
+  // Authors table
+  authors: defineTable({
+    name: v.string(),
+    age: v.number(),
+    bio: v.optional(v.string()),
+    avatar: v.optional(v.string()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_name", ["name"])
+    .index("by_createdAt", ["createdAt"]),
+
+  // Blogs table with SEO fields
+  blogs: defineTable({
+    slug: v.string(),
+    title: v.string(),
+    description: v.optional(v.string()),
+    content: v.string(),
+    authorId: v.optional(v.id("authors")),
+    featuredImage: v.optional(v.string()),
+    readingTime: v.optional(v.number()),
+    publishedAt: v.optional(v.number()),
+    archived: v.boolean(),
+    // SEO fields
+    focusKeyword: v.optional(v.string()),
+    keywords: v.optional(v.string()), // Comma-separated
+    category: v.optional(v.string()),
+    tags: v.optional(v.string()), // Comma-separated
+    metaRobots: v.optional(v.string()), // "index, follow" etc.
+    canonicalUrl: v.optional(v.string()),
+    ogImage: v.optional(v.string()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_slug", ["slug"])
+    .index("by_archived", ["archived"])
+    .index("by_category", ["category"])
+    .index("by_publishedAt", ["publishedAt"])
+    .index("by_authorId", ["authorId"]),
+
   conversations: defineTable({
     sessionId: v.string(),
     userEmail: v.optional(v.string()), // Optional email for notifications

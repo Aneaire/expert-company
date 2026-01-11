@@ -3,9 +3,125 @@ import { Metadata } from "next";
 import { Header } from '@/components/header';
 import { getBlogBySlug, getAllBlogSlugs } from '@/lib/db/build-utils';
 import { BlogAdmin } from '@/components/blog-admin';
+import Script from 'next/script';
 
 interface PageProps {
   params: Promise<{ slug: string }>;
+}
+
+// Blog type for Convex data
+interface BlogData {
+  title: string;
+  description?: string | null;
+  content: string;
+  featuredImage?: string | null;
+  publishedAt?: number | null;
+  updatedAt?: number | null;
+  readingTime?: number | null;
+  author?: { name: string } | null;
+  focusKeyword?: string | null;
+  keywords?: string | null;
+  category?: string | null;
+}
+
+// Helper function to generate JSON-LD structured data
+function generateJsonLd(blog: BlogData, slug: string) {
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://expert-solution.vercel.app';
+  const blogUrl = `${baseUrl}/blogs/${slug}`;
+
+  const safeDateToISOString = (date: number | null | undefined): string => {
+    if (!date) return new Date().toISOString();
+    try {
+      const d = new Date(date);
+      if (isNaN(d.getTime())) return new Date().toISOString();
+      return d.toISOString();
+    } catch {
+      return new Date().toISOString();
+    }
+  };
+
+  // Build keywords array for schema
+  const keywordsArray: string[] = [];
+  if (blog.focusKeyword) keywordsArray.push(blog.focusKeyword);
+  if (blog.keywords) keywordsArray.push(...blog.keywords.split(',').map(k => k.trim()));
+
+  // Article Schema
+  const articleSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: blog.title,
+    description: blog.description || `Read ${blog.title} - Expert Solution Outsourcing Blog`,
+    image: blog.featuredImage ? `${baseUrl}${blog.featuredImage}` : `${baseUrl}/images/og-default.jpg`,
+    datePublished: safeDateToISOString(blog.publishedAt),
+    dateModified: safeDateToISOString(blog.updatedAt),
+    author: {
+      '@type': 'Person',
+      name: blog.author?.name || 'Expert Solution Team',
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'Expert Solution Outsourcing',
+      logo: {
+        '@type': 'ImageObject',
+        url: `${baseUrl}/favicon.jpg`,
+      },
+    },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': blogUrl,
+    },
+    wordCount: blog.content.split(/\s+/).length,
+    timeRequired: `PT${blog.readingTime || 5}M`,
+    // SEO enhancements
+    ...(keywordsArray.length > 0 && { keywords: keywordsArray.join(', ') }),
+    ...(blog.category && { articleSection: blog.category }),
+  };
+
+  // BreadcrumbList Schema
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: baseUrl,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Blog',
+        item: `${baseUrl}/blogs`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: blog.title,
+        item: blogUrl,
+      },
+    ],
+  };
+
+  // Organization Schema
+  const organizationSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'Expert Solution Outsourcing',
+    url: baseUrl,
+    logo: `${baseUrl}/favicon.jpg`,
+    description: 'Streamline operations, scale marketing, and accelerate growth with our proprietary frameworks.',
+    contactPoint: {
+      '@type': 'ContactPoint',
+      email: 'support@expertsolutionoutsourcingbpo.com',
+      contactType: 'customer service',
+    },
+    sameAs: [
+      // Add social media links here when available
+    ],
+  };
+
+  return { articleSchema, breadcrumbSchema, organizationSchema };
 }
 
 // Enable Incremental Static Regeneration (ISR)
@@ -55,10 +171,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     const publishedTime = safeDateToISOString(blog.publishedAt);
     const modifiedTime = safeDateToISOString(blog.updatedAt);
 
+    // Build keywords array from focus keyword, secondary keywords, and defaults
+    const keywordsArray: string[] = [];
+    if (blog.focusKeyword) keywordsArray.push(blog.focusKeyword);
+    if (blog.keywords) keywordsArray.push(...blog.keywords.split(',').map((k: string) => k.trim()));
+    keywordsArray.push('Expert Solution', 'Outsourcing', 'Business Solutions');
+    if (blog.category) keywordsArray.push(blog.category);
+
     return {
       title: blog.title,
       description: blog.description || `Read ${blog.title} - Expert Solution Outsourcing Blog`,
-      keywords: ['Expert Solution', 'Outsourcing', 'Business Solutions', blog.title],
+      keywords: keywordsArray,
       authors: blog.author ? [{ name: blog.author.name }] : undefined,
       openGraph: {
         title: blog.title,
@@ -92,8 +215,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         ...(publishedTime && { 'article:published_time': publishedTime }),
         ...(modifiedTime && { 'article:modified_time': modifiedTime }),
         ...(blog.author?.name && { 'article:author': blog.author.name }),
-        'article:section': 'Blog',
-        'article:tag': 'Business Solutions',
+        'article:section': blog.category || 'Blog',
+        'article:tag': blog.focusKeyword || 'Business Solutions',
       },
     };
   } catch (error) {
@@ -106,29 +229,51 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function BlogPage({ params }: PageProps) {
+  const { slug } = await params;
+  
+  let blog;
   try {
-    const { slug } = await params;
-    const blog = await getBlogBySlug(slug);
-
-    if (!blog) {
-      notFound();
-    }
-
-    return (
-      <div className="min-h-screen bg-black">
-        <Header />
-        <div dangerouslySetInnerHTML={{ __html: blog.content }} />
-
-        {/* Admin functionality - client component */}
-        <BlogAdmin
-          blogSlug={slug}
-          blogTitle={blog.title}
-          blogContent={blog.content}
-        />
-      </div>
-    );
+    blog = await getBlogBySlug(slug);
   } catch (error) {
     console.error('Error loading blog:', error);
     notFound();
   }
+
+  if (!blog) {
+    notFound();
+  }
+
+  // Generate JSON-LD structured data
+  const { articleSchema, breadcrumbSchema, organizationSchema } = generateJsonLd(blog, slug);
+
+  return (
+    <div className="min-h-screen bg-black">
+      {/* JSON-LD Structured Data for SEO */}
+      <Script
+        id="article-schema"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
+      />
+      <Script
+        id="breadcrumb-schema"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
+      <Script
+        id="organization-schema"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
+      />
+
+      <Header />
+      <div dangerouslySetInnerHTML={{ __html: blog.content }} />
+
+      {/* Admin functionality - client component */}
+      <BlogAdmin
+        blogSlug={slug}
+        blogTitle={blog.title}
+        blogContent={blog.content}
+      />
+    </div>
+  );
 }

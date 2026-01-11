@@ -22,6 +22,14 @@ export const blogs = sqliteTable('blogs', {
   archived: integer('archived', { mode: 'boolean' }).notNull().default(false),
   createdAt: integer('created_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
   updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
+  // SEO fields
+  focusKeyword: text('focus_keyword'), // Primary SEO keyword
+  keywords: text('keywords'), // Comma-separated secondary keywords
+  category: text('category'), // Blog category (e.g., "Digital Marketing", "SEO", "Web Development")
+  tags: text('tags'), // Comma-separated topic tags for clustering
+  metaRobots: text('meta_robots').default('index, follow'), // index/noindex control
+  canonicalUrl: text('canonical_url'), // Custom canonical URL if needed
+  ogImage: text('og_image'), // Custom Open Graph image (fallback to featuredImage)
 });
 
 // Zod schemas for validation

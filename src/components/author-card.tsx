@@ -8,9 +8,12 @@ import { Label } from "@/components/ui/label";
 import { Plus, Edit2, Trash2, User, Check, X } from "lucide-react";
 
 export interface Author {
-  id: string;
+  _id?: string;  // Convex ID
+  id?: string;   // Legacy support
   name: string;
   age: number;
+  bio?: string;
+  avatar?: string;
 }
 
 interface AuthorCardProps {
@@ -62,7 +65,7 @@ export function AuthorCard({
                 <Button
                   size="sm"
                   variant="ghost"
-                  onClick={() => onDelete(author.id)}
+                  onClick={() => onDelete(author._id || author.id || '')}
                   className="text-gray-400 hover:text-red-400 hover:bg-red-400/10"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -198,7 +201,7 @@ export function AuthorManager({
     fetchAuthors();
   }, []);
 
-  const handleAddAuthor = async (authorData: Omit<Author, 'id' | 'createdAt' | 'updatedAt'>) => {
+  const handleAddAuthor = async (authorData: Omit<Author, '_id' | 'id'>) => {
     try {
       const response = await fetch('/api/authors', {
         method: 'POST',
@@ -222,11 +225,12 @@ export function AuthorManager({
     }
   };
 
-  const handleEditAuthor = async (authorData: Omit<Author, 'id' | 'createdAt' | 'updatedAt'>) => {
+  const handleEditAuthor = async (authorData: Omit<Author, '_id' | 'id'>) => {
     if (!editingAuthor) return;
+    const authorId = editingAuthor._id || editingAuthor.id;
     
     try {
-      const response = await fetch(`/api/authors/${editingAuthor.id}`, {
+      const response = await fetch(`/api/authors/${authorId}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -237,13 +241,13 @@ export function AuthorManager({
       if (response.ok) {
         const updatedAuthor = await response.json();
         const updatedAuthors = authors.map(author =>
-          author.id === editingAuthor.id ? updatedAuthor : author
+          (author._id || author.id) === authorId ? updatedAuthor : author
         );
         setAuthors(updatedAuthors);
         setEditingAuthor(null);
         
         // Update selected author if it was edited
-        if (selectedAuthor?.id === editingAuthor.id) {
+        if ((selectedAuthor?._id || selectedAuthor?.id) === authorId) {
           onAuthorSelect(updatedAuthor);
         }
       } else {
@@ -263,10 +267,10 @@ export function AuthorManager({
       });
 
       if (response.ok) {
-        const updatedAuthors = authors.filter(author => author.id !== id);
+        const updatedAuthors = authors.filter(author => (author._id || author.id) !== id);
         setAuthors(updatedAuthors);
         
-        if (selectedAuthor?.id === id) {
+        if ((selectedAuthor?._id || selectedAuthor?.id) === id) {
           onAuthorSelect(updatedAuthors[0]);
         }
       } else {
@@ -336,13 +340,13 @@ export function AuthorManager({
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {authors.map((author) => (
             <div
-              key={author.id}
+              key={author._id || author.id}
               onClick={() => onAuthorSelect(author)}
               className="cursor-pointer"
             >
               <AuthorCard
                 author={author}
-                isSelected={selectedAuthor?.id === author.id}
+                isSelected={(selectedAuthor?._id || selectedAuthor?.id) === (author._id || author.id)}
                 onSelect={onAuthorSelect}
                 onEdit={setEditingAuthor}
                 onDelete={handleDeleteAuthor}
