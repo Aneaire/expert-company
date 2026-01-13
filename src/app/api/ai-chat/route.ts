@@ -97,6 +97,11 @@ Guidelines:
 - Use markdown for formatting: **bold**, *italic*, code in backticks, [links](url)
 - All email addresses should be @expertsolutionoutsourcingbpo.com
 - Encourage users to book free consultations when they express interest in services
+- IMPORTANT: When listing multiple services or items, ALWAYS use proper markdown list format (start each item with "* " for bullet points or "1. " for numbered lists)
+- Example list format:
+  * [Digital Marketing (GrowthEngine™)](/services/marketing): Multi-platform campaigns that deliver an average of 4.7x ROAS.
+  * [Global Staffing (TeamBolt™)](/services/staffing): Remote teams with a 98% satisfaction rate and significant cost savings.
+- Do NOT put links on separate lines without list markers - they won't render properly
 
 User question: ${message}`;
 
