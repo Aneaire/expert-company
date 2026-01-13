@@ -9,13 +9,15 @@ interface BookingWidgetProps {
   subtitle?: string
   showBadge?: boolean
   className?: string
+  noPaddingX?: boolean
 }
 
 export function BookingWidget({ 
   title = "Schedule Your",
   subtitle = "Consultation",
   showBadge = true,
-  className = ""
+  className = "",
+  noPaddingX = false
 }: BookingWidgetProps) {
   const [bookingWidget, setBookingWidget] = useState('')
   const [isLoading, setIsLoading] = useState(true)
@@ -43,7 +45,7 @@ export function BookingWidget({
   }
 
   return (
-    <section className={`py-12 sm:py-16 lg:py-24 bg-slate-900/95 ${className}`}>
+    <section className={`py-8 sm:py-12 lg:py-16 ${className}`}>
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0 }}
@@ -70,16 +72,16 @@ export function BookingWidget({
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
           viewport={{ once: true, amount: 0.3 }}
-          className="max-w-4xl mx-auto"
+          className="max-w-7xl mx-auto"
         >
           {isLoading ? (
-            <div className="bg-slate-800/30 backdrop-blur-sm rounded-2xl border border-white/10 p-8 sm:p-12 lg:p-16 shadow-2xl">
+              <div className={`bg-slate-800/30 backdrop-blur-sm rounded-2xl border border-white/10 ${noPaddingX ? 'p-0' : 'p-6 sm:p-12 lg:p-16'} shadow-2xl`}>
               <div className="flex items-center justify-center">
                 <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-500"></div>
               </div>
             </div>
           ) : (
-            <div className="bg-slate-800/30 backdrop-blur-sm rounded-2xl border border-white/10 p-4 sm:p-6 lg:p-8 shadow-2xl">
+              <div className={`bg-slate-800/30 backdrop-blur-sm rounded-2xl border border-white/10 ${noPaddingX ? 'p-0' : 'p-3 sm:p-6 lg:p-8'} shadow-2xl`}>
               <div dangerouslySetInnerHTML={{ __html: bookingWidget }} />
             </div>
           )}

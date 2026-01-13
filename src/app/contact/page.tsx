@@ -121,8 +121,11 @@ export default function ContactPage() {
         </div>
       </section>
 
+      {/* Booking Widget */}
+      <BookingWidget />
+
       {/* Consultation Types */}
-      <section className="py-12 sm:py-16 lg:py-24 bg-slate-900/95">
+      <section className="py-8 sm:py-12 lg:py-16 bg-slate-900/95">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div 
             className="text-center mb-12 sm:mb-16 lg:mb-20"
@@ -209,11 +212,8 @@ export default function ContactPage() {
         </div>
       </section>
 
-      {/* Booking Widget */}
-      <BookingWidget />
-
       {/* Alternative Contact Methods */}
-      <section className="py-12 sm:py-16 lg:py-24 bg-slate-900/95">
+      <section className="py-8 sm:py-12 lg:py-16 bg-slate-900/95">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div 
             className="text-center mb-12 sm:mb-16"
@@ -309,7 +309,7 @@ export default function ContactPage() {
       </section>
 
       {/* What to Expect */}
-      <section className="py-12 sm:py-16 lg:py-24">
+      <section className="py-8 sm:py-12 lg:py-16">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div 
             className="text-center mb-12 sm:mb-16"

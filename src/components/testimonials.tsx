@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion"
 import { Star } from "lucide-react"
+import { BookingWidget } from "@/components/booking-widget"
 
 const testimonials = [
   {
@@ -133,37 +134,7 @@ export function Testimonials() {
           ))}
         </div>
 
-        {/* Call to Action */}
-        <motion.div
-          className="text-center mt-16 xl:mt-20 2xl:mt-24"
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.3, ease: "easeOut" }}
-          viewport={{ once: true, amount: 0.3 }}
-        >
-          <div className="bg-gradient-to-r from-purple-600/20 to-cyan-600/20 rounded-2xl p-8 xl:p-12 2xl:p-16 border border-purple-500/30">
-            <h3 className="text-2xl xl:text-3xl 2xl:text-4xl font-bold text-white mb-4 xl:mb-6">
-              Ready to Join Our Success Stories?
-            </h3>
-            <p className="text-gray-300 mb-8 xl:mb-10 text-lg xl:text-xl max-w-2xl mx-auto">
-              Transform your business with our proven frameworks and expert team. Schedule your free consultation today.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 xl:gap-6 justify-center">
-              <a 
-                href="mailto:support@expertsolutionoutsourcingbpo.com"
-                className="bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-700 hover:to-cyan-700 text-white px-8 xl:px-10 py-3 xl:py-4 text-base xl:text-lg font-semibold rounded-xl shadow-2xl hover:shadow-purple-500/25 transition-all duration-300 transform hover:scale-105 text-center"
-              >
-                Schedule Free Consultation
-              </a>
-              <a 
-                href="mailto:support@expertsolutionoutsourcingbpo.com"
-                className="border border-white/20 text-white hover:bg-white/10 backdrop-blur-sm px-8 xl:px-10 py-3 xl:py-4 text-base xl:text-lg font-semibold rounded-xl transition-all duration-300 text-center"
-              >
-                Get Portfolio & Case Studies
-              </a>
-            </div>
-          </div>
-        </motion.div>
+        <BookingWidget />
       </div>
     </section>
   )

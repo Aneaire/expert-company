@@ -18,6 +18,7 @@ import {
 } from "lucide-react"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
+import { BookingWidget } from "@/components/booking-widget"
 import Link from "next/link"
 import { useMutation } from "convex/react"
 import { api } from "../../../../../convex/_generated/api"
@@ -111,6 +112,7 @@ const timezones = [
 
 export default function BookConsultationPage({ params }: { params: Promise<{ type: string }> }) {
   const { type } = use(params)
+  const [activeTab, setActiveTab] = useState<'meeting' | 'email'>('meeting')
   const consultation = consultationTypes[type]
   
   const createConsultation = useMutation(api.consultations.createConsultation)
@@ -337,201 +339,122 @@ export default function BookConsultationPage({ params }: { params: Promise<{ typ
         </div>
       </section>
 
-      {/* Booking Form */}
-      <section className="py-12 sm:py-16 lg:py-20">
+      {/* Contact Options Tabs */}
+      <section className="py-8 sm:py-12 lg:py-16">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div 
-            className="max-w-3xl mx-auto"
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
+            className="text-center mb-8"
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            transition={{ duration: 0.8 }}
+            viewport={{ once: true, amount: 0.3 }}
           >
-            {/* Email Notice */}
-            <div className="bg-indigo-500/10 border border-indigo-500/30 rounded-xl p-4 mb-8 flex items-start gap-3">
-              <Mail className="w-5 h-5 text-indigo-400 flex-shrink-0 mt-0.5" />
-              <div>
-                <p className="text-indigo-200 font-medium">We&apos;ll reply to your email</p>
-                <p className="text-sm text-gray-400">
-                  After submitting this form, our team will review your request and send a confirmation 
-                  to the email address you provide below within 24 hours.
+            <div className="inline-flex items-center px-3 sm:px-4 py-2 mb-4 text-xs sm:text-sm font-medium text-white bg-white/10 backdrop-blur-sm rounded-full border border-white/20">
+              <span className="w-2 h-2 bg-indigo-400 rounded-full mr-2"></span>
+              How to Connect
+            </div>
+            <h2 className="text-3xl sm:text-4xl font-bold mb-4 bg-gradient-to-r from-white via-indigo-200 to-purple-200 bg-clip-text text-transparent">
+              Choose Your Preferred
+              <span className="block bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
+                Contact Method
+              </span>
+            </h2>
+          </motion.div>
+
+          {/* Tabs */}
+          <div className="flex justify-center mb-8">
+            <div className="inline-flex bg-slate-800/50 border border-white/10 rounded-xl p-1">
+              <button
+                onClick={() => setActiveTab('meeting')}
+                className={`px-6 py-2.5 rounded-lg text-sm font-medium transition-all ${
+                  activeTab === 'meeting'
+                    ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white'
+                    : 'text-gray-400 hover:text-white'
+                }`}
+              >
+                <Calendar className="w-4 h-4 inline mr-2" />
+                Book a Meeting
+              </button>
+              <button
+                onClick={() => setActiveTab('email')}
+                className={`px-6 py-2.5 rounded-lg text-sm font-medium transition-all ${
+                  activeTab === 'email'
+                    ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white'
+                    : 'text-gray-400 hover:text-white'
+                }`}
+              >
+                <Mail className="w-4 h-4 inline mr-2" />
+                Email Us
+              </button>
+            </div>
+          </div>
+
+          {/* Tab Content */}
+          <motion.div
+            key={activeTab}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3 }}
+            className="max-w-6xl mx-auto"
+          >
+            {activeTab === 'meeting' ? (
+              <div className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 backdrop-blur-sm rounded-3xl border border-white/10">
+                <BookingWidget noPaddingX />
+
+                <p className="text-center text-sm text-gray-400 mt-6 pb-6">
+                  Or <a href="mailto:support@expertsolutionoutsourcingbpo.com" className="text-indigo-400 hover:text-indigo-300">email us</a> directly for urgent inquiries.
                 </p>
               </div>
-            </div>
-
-            <div className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 backdrop-blur-sm rounded-3xl border border-white/10 p-6 sm:p-8 lg:p-10">
-              <h2 className="text-2xl font-bold text-white mb-6">Complete Your Booking</h2>
-              
-              <form onSubmit={handleSubmit} className="space-y-6">
-                {/* Name & Email */}
-                <div className="grid sm:grid-cols-2 gap-4 sm:gap-6">
-                  <div>
-                    <Label htmlFor="name" className="text-white pb-2">Full Name *</Label>
-                    <Input
-                      id="name"
-                      name="name"
-                      value={formData.name}
-                      onChange={handleInputChange}
-                      placeholder="Michael Smith"
-                      className={`bg-slate-800/50 border-white/10 text-white placeholder-gray-400 focus:border-indigo-500 focus:ring-indigo-500 ${errors.name ? 'border-red-500' : ''}`}
-                    />
-                    {errors.name && <p className="text-red-400 text-sm mt-1">{errors.name}</p>}
+              ) : (
+                <div className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 backdrop-blur-sm rounded-3xl border border-white/10 p-6 sm:p-8 lg:p-10 text-center">
+                  <div className="w-16 h-16 mx-auto bg-gradient-to-br from-indigo-600 to-purple-600 rounded-2xl flex items-center justify-center mb-6">
+                    <Mail className="w-8 h-8 text-white" />
                   </div>
-                  <div>
-                    <Label htmlFor="email" className="text-white pb-2">Email Address *</Label>
-                    <Input
-                      id="email"
-                      name="email"
-                      type="email"
-                      value={formData.email}
-                      onChange={handleInputChange}
-                      placeholder="michael@company.com"
-                      className={`bg-slate-800/50 border-white/10 text-white placeholder-gray-400 focus:border-indigo-500 focus:ring-indigo-500 ${errors.email ? 'border-red-500' : ''}`}
-                    />
-                    {errors.email && <p className="text-red-400 text-sm mt-1">{errors.email}</p>}
+                  <h3 className="text-xl sm:text-2xl font-semibold text-white mb-3">Send us a Message</h3>
+                  <p className="text-gray-300 mb-6 text-sm sm:text-base">
+                    Fill out the form below and we'll get back to you within 24 hours.
+                  </p>
+                  <div className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 backdrop-blur-sm rounded-xl border border-white/10 p-6 sm:p-8 text-left max-w-2xl mx-auto">
+                    <div className="space-y-4">
+                      <div>
+                        <Label htmlFor="msgName" className="text-white pb-2">Full Name</Label>
+                        <Input
+                          id="msgName"
+                          placeholder="Michael Smith"
+                          className="bg-slate-800/50 border-white/10 text-white placeholder-gray-400 focus:border-indigo-500 focus:ring-indigo-500"
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="msgEmail" className="text-white pb-2">Email Address</Label>
+                        <Input
+                          id="msgEmail"
+                          type="email"
+                          placeholder="michael@company.com"
+                          className="bg-slate-800/50 border-white/10 text-white placeholder-gray-400 focus:border-indigo-500 focus:ring-indigo-500"
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="msgMessage" className="text-white pb-2">Message</Label>
+                        <textarea
+                          id="msgMessage"
+                          rows={6}
+                          className="w-full p-4 bg-slate-800/50 border border-white/10 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-white placeholder-gray-400"
+                          placeholder="Tell us about your project or inquiry..."
+                        />
+                      </div>
+                      <Button className="w-full text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 border-0 font-semibold">
+                        Send Message
+                      </Button>
+                      <p className="text-center text-xs text-gray-500">
+                        This form is for demonstration purposes. Use the email button below to send your message.
+                      </p>
+                    </div>
                   </div>
+                  <p className="mt-4 text-gray-400 text-sm">
+                    Or email us directly: <a href={`mailto:support@expertsolutionoutsourcingbpo.com?subject=${encodeURIComponent(consultation.title)}`} className="text-indigo-400 hover:text-indigo-300">support@expertsolutionoutsourcingbpo.com</a>
+                  </p>
                 </div>
-
-                {/* Company & Phone */}
-                <div className="grid sm:grid-cols-2 gap-4 sm:gap-6">
-                  <div>
-                    <Label htmlFor="company" className="text-white pb-2">Company Name</Label>
-                    <Input
-                      id="company"
-                      name="company"
-                      value={formData.company}
-                      onChange={handleInputChange}
-                      placeholder="Acme Corporation"
-                      className="bg-slate-800/50 border-white/10 text-white placeholder-gray-400 focus:border-indigo-500 focus:ring-indigo-500"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="phone" className="text-white pb-2">Phone Number</Label>
-                    <Input
-                      id="phone"
-                      name="phone"
-                      value={formData.phone}
-                      onChange={handleInputChange}
-                      placeholder="+1 (555) 123-4567"
-                      className="bg-slate-800/50 border-white/10 text-white placeholder-gray-400 focus:border-indigo-500 focus:ring-indigo-500"
-                    />
-                  </div>
-                </div>
-
-                {/* Date & Time */}
-                <div className="grid sm:grid-cols-2 gap-4 sm:gap-6">
-                  <div>
-                    <Label htmlFor="date" className="text-white flex items-center gap-2 pb-2">
-                      <Calendar className="w-4 h-4 text-indigo-400" />
-                      Preferred Date *
-                    </Label>
-                    <Input
-                      id="date"
-                      name="date"
-                      type="date"
-                      value={selectedDate}
-                      onChange={(e) => {
-                        setSelectedDate(e.target.value)
-                        if (errors.date) setErrors(prev => ({ ...prev, date: "" }))
-                      }}
-                      min={new Date().toISOString().split('T')[0]}
-                      className={`bg-slate-800/50 border-white/10 text-white placeholder-gray-400 focus:border-indigo-500 focus:ring-indigo-500 ${errors.date ? 'border-red-500' : ''}`}
-                    />
-                    {errors.date && <p className="text-red-400 text-sm mt-1">{errors.date}</p>}
-                  </div>
-                  <div>
-                    <Label htmlFor="time" className="text-white flex items-center gap-2 pb-2">
-                      <Clock className="w-4 h-4 text-indigo-400" />
-                      Preferred Time *
-                    </Label>
-                    <Input
-                      id="time"
-                      name="time"
-                      type="time"
-                      value={selectedTime}
-                      onChange={(e) => {
-                        setSelectedTime(e.target.value)
-                        if (errors.time) setErrors(prev => ({ ...prev, time: "" }))
-                      }}
-                      className={`bg-slate-800/50 border-white/10 text-white placeholder-gray-400 focus:border-indigo-500 focus:ring-indigo-500 ${errors.time ? 'border-red-500' : ''}`}
-                    />
-                    {errors.time && <p className="text-red-400 text-sm mt-1">{errors.time}</p>}
-                  </div>
-                </div>
-
-                {/* Timezone */}
-                <div>
-                  <Label htmlFor="timezone" className="text-white flex items-center gap-2 pb-2">
-                    <Globe className="w-4 h-4 text-indigo-400" />
-                    Your Timezone *
-                  </Label>
-                  <select
-                    id="timezone"
-                    name="timezone"
-                    value={selectedTimezone}
-                    onChange={(e) => {
-                      setSelectedTimezone(e.target.value)
-                      if (errors.timezone) setErrors(prev => ({ ...prev, timezone: "" }))
-                    }}
-                    className={`w-full p-3 bg-slate-800/50 border border-white/10 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-white ${errors.timezone ? 'border-red-500' : ''}`}
-                  >
-                    <option value="" className="bg-slate-800">Select your timezone</option>
-                    {timezones.map((tz) => (
-                      <option key={tz.value} value={tz.value} className="bg-slate-800">
-                        {tz.label}
-                      </option>
-                    ))}
-                  </select>
-                  {errors.timezone && <p className="text-red-400 text-sm mt-1">{errors.timezone}</p>}
-                </div>
-
-                {/* Message */}
-                <div>
-                  <Label htmlFor="message" className="text-white pb-2">
-                    Tell us about your project/goals *
-                  </Label>
-                  <textarea
-                    id="message"
-                    name="message"
-                    value={formData.message}
-                    onChange={handleInputChange}
-                    rows={5}
-                    className={`w-full p-4 bg-slate-800/50 border border-white/10 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-white placeholder-gray-400 ${errors.message ? 'border-red-500' : ''}`}
-                    placeholder="Please describe your current challenges, goals, and what you hope to achieve from this consultation..."
-                  />
-                  {errors.message && <p className="text-red-400 text-sm mt-1">{errors.message}</p>}
-                </div>
-
-                {errors.submit && (
-                  <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-4">
-                    <p className="text-red-400 text-sm">{errors.submit}</p>
-                  </div>
-                )}
-
-                <Button 
-                  type="submit" 
-                  size="lg"
-                  disabled={isSubmitting}
-                  className="w-full text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 border-0 font-semibold shadow-lg hover:shadow-indigo-500/25 transition-all disabled:opacity-50"
-                >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      Submitting...
-                    </>
-                  ) : (
-                    <>
-                      Book My {consultation.title}
-                      <CheckCircle className="ml-2 w-4 h-4" />
-                    </>
-                  )}
-                </Button>
-
-                <p className="text-center text-sm text-gray-400">
-                  By submitting, you agree to our terms and privacy policy. 
-                  We&apos;ll never share your information with third parties.
-                </p>
-              </form>
-            </div>
+              )}
           </motion.div>
         </div>
       </section>
