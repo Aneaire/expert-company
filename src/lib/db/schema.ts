@@ -48,5 +48,22 @@ export const insertBlogSchema = createInsertSchema(blogs, {
 
 export const selectBlogSchema = createSelectSchema(blogs);
 
+export const settings = sqliteTable('settings', {
+  id: text('id').primaryKey(),
+  key: text('key').notNull().unique(),
+  value: text('value').notNull(),
+  updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
+});
+
+export const insertSettingSchema = createInsertSchema(settings, {
+  key: (schema) => schema.min(1, 'Key is required'),
+  value: (schema) => schema.min(1, 'Value is required'),
+}).omit({ id: true, updatedAt: true });
+
+export const selectSettingSchema = createSelectSchema(settings);
+
+export type Setting = typeof settings.$inferSelect;
+export type NewSetting = typeof settings.$inferInsert;
+
 export type Author = typeof authors.$inferSelect;
 export type NewAuthor = typeof authors.$inferInsert;

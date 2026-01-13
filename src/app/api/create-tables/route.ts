@@ -35,6 +35,15 @@ export async function POST() {
       )
     `);
 
+    await client.execute(`
+      CREATE TABLE IF NOT EXISTS settings (
+        id TEXT PRIMARY KEY,
+        key TEXT NOT NULL UNIQUE,
+        value TEXT NOT NULL,
+        updated_at INTEGER NOT NULL
+      )
+    `);
+
     return NextResponse.json({ status: 'Database tables created successfully' });
   } catch (error) {
     console.error('Database error:', error);

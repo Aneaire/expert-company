@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge"
 import { Calendar, Clock, Users, Target, TrendingUp, CheckCircle, Mail, Phone, MessageSquare, ArrowRight } from "lucide-react"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
+import { BookingWidget } from "@/components/booking-widget"
 import Link from "next/link"
 
 export default function ContactPage() {
@@ -207,6 +208,9 @@ export default function ContactPage() {
           </div>
         </div>
       </section>
+
+      {/* Booking Widget */}
+      <BookingWidget />
 
       {/* Alternative Contact Methods */}
       <section className="py-12 sm:py-16 lg:py-24 bg-slate-900/95">

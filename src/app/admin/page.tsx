@@ -39,6 +39,14 @@ const adminPages = [
     status: "active"
   },
   {
+    title: "Site Configuration",
+    description: "Manage site settings and widget configurations",
+    icon: Settings,
+    href: "/admin/configuration",
+    color: "from-cyan-500 to-blue-500",
+    status: "active"
+  },
+  {
     title: "User Management",
     description: "Manage user accounts and permissions (Coming Soon)",
     icon: Users,
@@ -52,14 +60,6 @@ const adminPages = [
     icon: Zap,
     href: "#",
     color: "from-orange-500 to-red-500",
-    status: "coming-soon"
-  },
-  {
-    title: "Site Settings",
-    description: "Configure site-wide settings and preferences (Coming Soon)",
-    icon: Settings,
-    href: "#",
-    color: "from-cyan-500 to-blue-500",
     status: "coming-soon"
   }
 ]
