@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import { Header } from '@/components/header';
+import { Footer } from '@/components/footer';
 import { getBlogBySlug, getAllBlogSlugs, getRelatedBlogs } from '@/lib/db/build-utils';
 import { BlogAdmin } from '@/components/blog-admin';
 import { BlogFAQ } from '@/components/blog-faq';
@@ -252,7 +253,7 @@ export default async function BlogPage({ params }: PageProps) {
   const { articleSchema, breadcrumbSchema, organizationSchema } = generateJsonLd(blog, slug);
 
   return (
-    <div className="min-h-screen bg-black">
+    <>
       {/* JSON-LD Structured Data for SEO */}
       <Script
         id="article-schema"
@@ -270,31 +271,35 @@ export default async function BlogPage({ params }: PageProps) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
       />
 
-      <Header />
-      
-      {/* Blog Content - Full article (TOC is now included in generated content) */}
-      <div dangerouslySetInnerHTML={{ __html: blog.content }} suppressHydrationWarning />
+      <div className="min-h-screen bg-black">
+        <Header />
+        
+        {/* Blog Content - Full article (TOC is now included in generated content) */}
+        <div dangerouslySetInnerHTML={{ __html: blog.content }} suppressHydrationWarning />
 
-      {/* FAQ Section */}
-      {blog.faqs && blog.faqs.length > 0 && (
+        {/* FAQ Section */}
+        {blog.faqs && blog.faqs.length > 0 && (
+          <div className="max-w-4xl mx-auto px-4 sm:px-6">
+            <BlogFAQ faqs={blog.faqs} />
+          </div>
+        )}
+
+        {/* Admin functionality - client component */}
         <div className="max-w-4xl mx-auto px-4 sm:px-6">
-          <BlogFAQ faqs={blog.faqs} />
+          <BlogAdmin
+            blogSlug={slug}
+            blogTitle={blog.title}
+            blogContent={blog.content}
+          />
         </div>
-      )}
 
-      {/* Admin functionality - client component */}
-      <div className="max-w-4xl mx-auto px-4 sm:px-6">
-        <BlogAdmin
-          blogSlug={slug}
-          blogTitle={blog.title}
-          blogContent={blog.content}
-        />
+        {/* Related Posts */}
+        <div className="px-4 sm:px-6">
+          <BlogRelatedPosts posts={relatedPosts} />
+        </div>
       </div>
 
-      {/* Related Posts */}
-      <div className="px-4 sm:px-6">
-        <BlogRelatedPosts posts={relatedPosts} />
-      </div>
-    </div>
+      <Footer />
+    </>
   );
 }

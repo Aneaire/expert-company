@@ -7,6 +7,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "next-themes";
 import { Analytics } from '@vercel/analytics/next';
 import { ConvexClientProvider } from "@/components/convex-provider";
+import { PostHogProvider } from "@/components/posthog-provider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -44,11 +45,13 @@ export default function RootLayout({
               defaultTheme="dark"
               enableSystem={false}
               disableTransitionOnChange
-          >
-            {children}
-            <LiveChat />
-            <Toaster />
-            <Analytics />
+            >
+              <PostHogProvider>
+                {children}
+                <LiveChat />
+                <Toaster />
+                <Analytics />
+              </PostHogProvider>
             </ThemeProvider>
           </body>
         </html>
