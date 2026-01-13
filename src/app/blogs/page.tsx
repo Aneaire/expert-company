@@ -215,7 +215,7 @@ export default function BlogsPage() {
               transition={{ delay: 0.1 }}
               className="text-5xl md:text-7xl font-bold tracking-tight text-white"
             >
-              Blog <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-cyan-400">Collection</span>
+              Expert Insights & <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-cyan-400">Business Growth Blog</span>
             </motion.h1>
             <motion.p
               initial={{ opacity: 0, y: -20 }}

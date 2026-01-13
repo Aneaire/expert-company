@@ -1,8 +1,54 @@
+import { Metadata } from "next"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { TrendingUp, Users, Globe, Clock, Award, Target, Zap } from "lucide-react"
 import Link from "next/link"
+
+const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://expert-solution.vercel.app'
+
+export const metadata: Metadata = {
+  title: "Success Stories & Portfolio | Expert Solution Outsourcing",
+  description: "Discover 147+ success stories and case studies. Real results: $4.5K to $180K monthly revenue, 1,240% organic traffic growth, and 300+ page #1 rankings across 19+ countries.",
+  keywords: [
+    "portfolio",
+    "case studies",
+    "success stories",
+    "client results",
+    "business transformation examples",
+    "ROI results",
+    "case study examples"
+  ],
+  openGraph: {
+    title: "Success Stories & Portfolio | Expert Solution Outsourcing",
+    description: "Real results from real businesses. See how we've transformed 147+ companies with our proprietary frameworks.",
+    url: `${baseUrl}/portfolio`,
+    siteName: "Expert Solution Outsourcing",
+    images: [
+      {
+        url: `${baseUrl}/images/og-portfolio.jpg`,
+        width: 1200,
+        height: 630,
+        alt: "Success Stories & Portfolio",
+      }
+    ],
+    locale: "en_US",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Success Stories & Portfolio | Expert Solution Outsourcing",
+    description: "147+ success stories. Real transformation results from businesses across 19+ countries.",
+    images: [`${baseUrl}/images/og-portfolio.jpg`],
+  },
+  alternates: {
+    canonical: `${baseUrl}/portfolio`,
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+}
 
 export default function PortfolioPage() {
   const caseStudies = [
