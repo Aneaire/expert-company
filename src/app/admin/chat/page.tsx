@@ -129,6 +129,25 @@ export default function AdminChatPage() {
     return conv.sessionId
   }
 
+  // Format timestamp to relative time
+  const formatRelativeTime = (timestamp: number) => {
+    const now = Date.now()
+    const diff = now - timestamp
+    const minutes = Math.floor(diff / 60000)
+    const hours = Math.floor(diff / 3600000)
+    const days = Math.floor(diff / 86400000)
+
+    if (minutes < 1) return 'Just now'
+    if (minutes < 60) return `${minutes}m ago`
+    if (hours < 24) return `${hours}h ago`
+    if (days < 7) return `${days}d ago`
+
+    return new Date(timestamp).toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric'
+    })
+  }
+
   return (
     <div className="h-screen overflow-hidden bg-gradient-to-b from-slate-900 via-purple-950/20 to-slate-900 flex flex-col">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-4 flex-shrink-0">
@@ -193,6 +212,8 @@ export default function AdminChatPage() {
                   const displayName = getConversationName(conv)
                   const hasEmail = !!conv.userEmail
 
+                  const lastMessageTime = conv.messages[conv.messages.length - 1]?.timestamp || conv.updatedAt
+
                   return (
                     <div
                       key={conv._id}
@@ -205,14 +226,19 @@ export default function AdminChatPage() {
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 mb-2">
-                            {hasEmail ? (
-                              <Mail className="w-4 h-4 text-purple-400" />
-                            ) : (
-                              <UserIcon className="w-4 h-4 text-gray-400" />
-                            )}
-                            <span className={`text-sm font-medium truncate ${hasEmail ? 'text-purple-300' : 'text-gray-400 font-mono text-xs'}`}>
-                              {displayName}
+                          <div className="flex items-center justify-between gap-2 mb-2">
+                            <div className="flex items-center gap-2 min-w-0">
+                              {hasEmail ? (
+                                <Mail className="w-4 h-4 text-purple-400 flex-shrink-0" />
+                              ) : (
+                                <UserIcon className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                              )}
+                              <span className={`text-sm font-medium truncate ${hasEmail ? 'text-purple-300' : 'text-gray-400 font-mono text-xs'}`}>
+                                {displayName}
+                              </span>
+                            </div>
+                            <span className="text-xs text-gray-500 flex-shrink-0">
+                              {formatRelativeTime(lastMessageTime)}
                             </span>
                           </div>
                           <div className="flex items-center gap-2 mb-2">

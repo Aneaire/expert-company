@@ -1,0 +1,157 @@
+import { NextRequest, NextResponse } from 'next/server'
+import nodemailer from 'nodemailer'
+
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json()
+    const { name, email, subject, message, consultationType } = body
+
+    // Validate required fields
+    if (!name || !email || !message) {
+      return NextResponse.json(
+        { error: 'Name, email, and message are required' },
+        { status: 400 }
+      )
+    }
+
+    // Validate email format
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    if (!emailRegex.test(email)) {
+      return NextResponse.json(
+        { error: 'Invalid email format' },
+        { status: 400 }
+      )
+    }
+
+    // Create Zoho SMTP transporter
+    const transporter = nodemailer.createTransport({
+      host: process.env.ZOHO_SMTP_HOST || 'smtp.zoho.com',
+      port: parseInt(process.env.ZOHO_SMTP_PORT || '465'),
+      secure: true, // Use SSL
+      auth: {
+        user: process.env.ZOHO_EMAIL,
+        pass: process.env.ZOHO_PASSWORD,
+      },
+    })
+
+    // Compose the email subject
+    const emailSubject = subject ||
+      (consultationType
+        ? `New Inquiry: ${consultationType}`
+        : 'New Contact Form Submission')
+
+    // Send email to support
+    await transporter.sendMail({
+      from: `"Expert Solution Website" <${process.env.ZOHO_EMAIL}>`,
+      to: process.env.ZOHO_EMAIL, // Send to the same Zoho email
+      replyTo: email,
+      subject: emailSubject,
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+          <div style="background: linear-gradient(135deg, #4f46e5, #7c3aed); padding: 20px; border-radius: 10px 10px 0 0;">
+            <h1 style="color: white; margin: 0; font-size: 24px;">New Contact Form Submission</h1>
+          </div>
+          <div style="background: #f8fafc; padding: 30px; border: 1px solid #e2e8f0; border-top: none; border-radius: 0 0 10px 10px;">
+            ${consultationType ? `
+              <div style="background: #eef2ff; border-left: 4px solid #4f46e5; padding: 12px 16px; margin-bottom: 20px; border-radius: 4px;">
+                <strong style="color: #4f46e5;">Consultation Type:</strong> ${consultationType}
+              </div>
+            ` : ''}
+            <table style="width: 100%; border-collapse: collapse;">
+              <tr>
+                <td style="padding: 12px 0; border-bottom: 1px solid #e2e8f0; color: #64748b; width: 120px;">Name:</td>
+                <td style="padding: 12px 0; border-bottom: 1px solid #e2e8f0; color: #1e293b; font-weight: 500;">${name}</td>
+              </tr>
+              <tr>
+                <td style="padding: 12px 0; border-bottom: 1px solid #e2e8f0; color: #64748b;">Email:</td>
+                <td style="padding: 12px 0; border-bottom: 1px solid #e2e8f0;">
+                  <a href="mailto:${email}" style="color: #4f46e5; text-decoration: none;">${email}</a>
+                </td>
+              </tr>
+            </table>
+            <div style="margin-top: 24px;">
+              <h3 style="color: #1e293b; margin: 0 0 12px 0; font-size: 16px;">Message:</h3>
+              <div style="background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; color: #334155; line-height: 1.6;">
+                ${message.replace(/\n/g, '<br>')}
+              </div>
+            </div>
+            <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid #e2e8f0; text-align: center;">
+              <a href="mailto:${email}" style="display: inline-block; background: linear-gradient(135deg, #4f46e5, #7c3aed); color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 500;">
+                Reply to ${name}
+              </a>
+            </div>
+          </div>
+        </div>
+      `,
+      text: `
+New Contact Form Submission
+${consultationType ? `\nConsultation Type: ${consultationType}` : ''}
+
+Name: ${name}
+Email: ${email}
+
+Message:
+${message}
+      `.trim(),
+    })
+
+    // Send confirmation email to the user
+    await transporter.sendMail({
+      from: `"Expert Solution" <${process.env.ZOHO_EMAIL}>`,
+      to: email,
+      subject: 'We received your message - Expert Solution',
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+          <div style="background: linear-gradient(135deg, #4f46e5, #7c3aed); padding: 30px; border-radius: 10px 10px 0 0; text-align: center;">
+            <h1 style="color: white; margin: 0; font-size: 28px;">Thank You!</h1>
+            <p style="color: rgba(255,255,255,0.9); margin: 10px 0 0 0;">We've received your message</p>
+          </div>
+          <div style="background: #f8fafc; padding: 30px; border: 1px solid #e2e8f0; border-top: none; border-radius: 0 0 10px 10px;">
+            <p style="color: #334155; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">
+              Hi ${name},
+            </p>
+            <p style="color: #334155; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">
+              Thank you for reaching out to Expert Solution. We've received your inquiry${consultationType ? ` regarding <strong>${consultationType}</strong>` : ''} and our team will review it shortly.
+            </p>
+            <p style="color: #334155; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">
+              We typically respond within <strong>24 hours</strong> during business days. In the meantime, feel free to explore our services or book a consultation directly on our website.
+            </p>
+            <div style="background: #eef2ff; border-radius: 8px; padding: 20px; margin: 24px 0;">
+              <p style="color: #4f46e5; font-weight: 600; margin: 0 0 8px 0;">Your Message:</p>
+              <p style="color: #475569; margin: 0; line-height: 1.6;">${message.replace(/\n/g, '<br>')}</p>
+            </div>
+            <div style="text-align: center; margin-top: 24px;">
+              <a href="https://expertsolutionoutsourcingbpo.com/contact" style="display: inline-block; background: linear-gradient(135deg, #4f46e5, #7c3aed); color: white; padding: 14px 28px; border-radius: 8px; text-decoration: none; font-weight: 500;">
+                Book a Consultation
+              </a>
+            </div>
+            <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #e2e8f0; text-align: center; color: #64748b; font-size: 14px;">
+              <p style="margin: 0;">Best regards,<br><strong style="color: #1e293b;">The Expert Solution Team</strong></p>
+            </div>
+          </div>
+        </div>
+      `,
+      text: `
+Hi ${name},
+
+Thank you for reaching out to Expert Solution. We've received your inquiry${consultationType ? ` regarding ${consultationType}` : ''} and our team will review it shortly.
+
+We typically respond within 24 hours during business days.
+
+Your Message:
+${message}
+
+Best regards,
+The Expert Solution Team
+      `.trim(),
+    })
+
+    return NextResponse.json({ success: true, message: 'Email sent successfully' })
+  } catch (error) {
+    console.error('Error sending email:', error)
+    return NextResponse.json(
+      { error: 'Failed to send email. Please try again later.' },
+      { status: 500 }
+    )
+  }
+}
