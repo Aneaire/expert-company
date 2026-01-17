@@ -2,7 +2,7 @@ import { MetadataRoute } from 'next';
 import { getAllPublishedBlogs } from '@/lib/db/build-utils';
 import { getAllServices } from '@/lib/services-data';
 
-const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://expert-solution.vercel.app';
+const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://www.expertsolutionoutsourcingbpo.com';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Get all services dynamically

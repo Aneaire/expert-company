@@ -6,7 +6,7 @@ import { BlogCarousel } from "@/components/blog-carousel"
 import { getAllServices, getAllServicesSerializable } from "@/lib/services-data"
 import { ServicesPageClient } from "./services-page-client"
 
-const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://expert-solution.vercel.app'
+const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://www.expertsolutionoutsourcingbpo.com'
 
 // SEO Metadata for Services Page
 export const metadata: Metadata = {

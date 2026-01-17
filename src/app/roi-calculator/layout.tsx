@@ -1,6 +1,6 @@
 import { Metadata } from "next"
 
-const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://expert-solution.vercel.app'
+const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://www.expertsolutionoutsourcingbpo.com'
 
 export const metadata: Metadata = {
   title: "ROI Calculator | Calculate Your Potential Returns | Expert Solution Outsourcing",

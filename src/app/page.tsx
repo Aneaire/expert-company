@@ -7,7 +7,7 @@ import { Testimonials } from "@/components/testimonials"
 import { BlogCarousel } from "@/components/blog-carousel"
 import { Footer } from "@/components/footer"
 
-const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://expert-solution.vercel.app'
+const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://www.expertsolutionoutsourcingbpo.com'
 
 const organizationSchema = {
   "@context": "https://schema.org",

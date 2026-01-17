@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge"
 import { TrendingUp, Users, Globe, Clock, Award, Target, Zap } from "lucide-react"
 import Link from "next/link"
 
-const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://expert-solution.vercel.app'
+const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://www.expertsolutionoutsourcingbpo.com'
 
 const collectionPageSchema = {
   "@context": "https://schema.org",

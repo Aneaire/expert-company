@@ -15,7 +15,7 @@ const nextConfig: NextConfig = {
 
   // Image optimization settings
   images: {
-    domains: ['expert-solution.vercel.app', 'localhost'],
+    domains: ['www.expertsolutionoutsourcingbpo.com', 'expertsolutionoutsourcingbpo.com', 'localhost'],
     remotePatterns: [
       {
         protocol: 'https',

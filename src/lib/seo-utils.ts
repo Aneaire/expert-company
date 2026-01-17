@@ -442,8 +442,8 @@ export function generateWebPageSchema(
     ...(dateModified && { dateModified }),
     isPartOf: {
       '@type': 'WebSite',
-      '@id': 'https://expert-solution.vercel.app/#website',
-      url: 'https://expert-solution.vercel.app',
+      '@id': 'https://www.expertsolutionoutsourcingbpo.com/#website',
+      url: 'https://www.expertsolutionoutsourcingbpo.com',
       name: 'Expert Solution Outsourcing',
     },
   };

@@ -30,7 +30,7 @@ interface BlogData {
 
 // Helper function to generate JSON-LD structured data
 function generateJsonLd(blog: BlogData, slug: string) {
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://expert-solution.vercel.app';
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://www.expertsolutionoutsourcingbpo.com';
   const blogUrl = `${baseUrl}/blogs/${slug}`;
 
   const safeDateToISOString = (date: number | null | undefined): string => {
@@ -152,7 +152,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       };
     }
 
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://expert-solution.vercel.app';
+    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://www.expertsolutionoutsourcingbpo.com';
     const blogUrl = `${baseUrl}/blogs/${slug}`;
 
     const safeDateToISOString = (date: number | Date | undefined): string | undefined => {

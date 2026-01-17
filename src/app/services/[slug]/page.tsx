@@ -15,7 +15,7 @@ interface PageProps {
   params: Promise<{ slug: string }>
 }
 
-const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://expert-solution.vercel.app'
+const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://www.expertsolutionoutsourcingbpo.com'
 
 // Generate static params for all service pages
 export async function generateStaticParams() {

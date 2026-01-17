@@ -2,7 +2,7 @@ import { Metadata } from "next"
 import Script from "next/script"
 import { AboutPageContent } from "./about-page-content"
 
-const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://expert-solution.vercel.app'
+const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://www.expertsolutionoutsourcingbpo.com'
 
 const aboutPageSchema = {
   "@context": "https://schema.org",

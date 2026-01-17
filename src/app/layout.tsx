@@ -20,7 +20,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || 'https://expert-solution.vercel.app'),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || 'https://www.expertsolutionoutsourcingbpo.com'),
   title: "Expert Solution Outsourcing - Transform Your Business",
   description: "Streamline operations, scale marketing, and accelerate growth with our proprietary frameworks. From process automation to global staffing, we deliver measurable results.",
   icons: {
