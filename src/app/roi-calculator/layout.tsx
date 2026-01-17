@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     siteName: "Expert Solution Outsourcing",
     images: [
       {
-        url: `${baseUrl}/images/og-roi-calculator.jpg`,
+        url: `${baseUrl}/images/white_logo.jpg`,
         width: 1200,
         height: 630,
         alt: "ROI Calculator - Calculate Returns",
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "ROI Calculator | Calculate Your Potential Returns",
     description: "470% average ROI. Calculate your potential returns with our expert solutions.",
-    images: [`${baseUrl}/images/roi-roi-calculator.jpg`],
+    images: [`${baseUrl}/images/white_logo.jpg`],
   },
   alternates: {
     canonical: `${baseUrl}/roi-calculator`,

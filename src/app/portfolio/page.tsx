@@ -1,4 +1,5 @@
 import { Metadata } from "next"
+import Script from "next/script"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -6,6 +7,100 @@ import { TrendingUp, Users, Globe, Clock, Award, Target, Zap } from "lucide-reac
 import Link from "next/link"
 
 const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://expert-solution.vercel.app'
+
+const collectionPageSchema = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "Success Stories & Portfolio | Expert Solution Outsourcing",
+  "description": "Discover 147+ success stories and case studies. Real results from real businesses across 19+ countries.",
+  "url": `${baseUrl}/portfolio`,
+  "mainEntity": {
+    "@type": "ItemList",
+    "name": "Featured Case Studies",
+    "numberOfItems": 6,
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "item": {
+          "@type": "Article",
+          "name": "E-commerce Revenue Revolution",
+          "description": "Luxury Fashion Brand transformed from $4,500 to $180,000 monthly revenue using EcomAscend™ framework",
+          "about": "E-commerce transformation case study"
+        }
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "item": {
+          "@type": "Article",
+          "name": "Manufacturing Process Automation",
+          "description": "Industrial Equipment Manufacturer saved 1,000+ hours monthly with OPS Architect™",
+          "about": "Business process automation case study"
+        }
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "item": {
+          "@type": "Article",
+          "name": "SaaS Marketing Scale-Up",
+          "description": "B2B Software Company achieved 420% lead generation increase with GrowthEngine™",
+          "about": "Digital marketing case study"
+        }
+      },
+      {
+        "@type": "ListItem",
+        "position": 4,
+        "item": {
+          "@type": "Article",
+          "name": "Global Team Expansion",
+          "description": "Digital Marketing Agency expanded from 8 to 33 members with 78% cost savings using TeamBolt™",
+          "about": "Remote staffing case study"
+        }
+      },
+      {
+        "@type": "ListItem",
+        "position": 5,
+        "item": {
+          "@type": "Article",
+          "name": "SEO Market Domination",
+          "description": "Financial Services Firm achieved 300+ Page #1 rankings with SEO Checkmate™",
+          "about": "SEO optimization case study"
+        }
+      },
+      {
+        "@type": "ListItem",
+        "position": 6,
+        "item": {
+          "@type": "Article",
+          "name": "Custom Platform Development",
+          "description": "Healthcare Startup launched HIPAA-compliant platform with 99.9% uptime using LaunchPad™",
+          "about": "Web development case study"
+        }
+      }
+    ]
+  }
+}
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": baseUrl
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Portfolio",
+      "item": `${baseUrl}/portfolio`
+    }
+  ]
+}
 
 export const metadata: Metadata = {
   title: "Success Stories & Portfolio | Expert Solution Outsourcing",
@@ -26,7 +121,7 @@ export const metadata: Metadata = {
     siteName: "Expert Solution Outsourcing",
     images: [
       {
-        url: `${baseUrl}/images/og-portfolio.jpg`,
+        url: `${baseUrl}/images/white_logo.jpg`,
         width: 1200,
         height: 630,
         alt: "Success Stories & Portfolio",
@@ -39,7 +134,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Success Stories & Portfolio | Expert Solution Outsourcing",
     description: "147+ success stories. Real transformation results from businesses across 19+ countries.",
-    images: [`${baseUrl}/images/og-portfolio.jpg`],
+    images: [`${baseUrl}/images/white_logo.jpg`],
   },
   alternates: {
     canonical: `${baseUrl}/portfolio`,
@@ -51,6 +146,21 @@ export const metadata: Metadata = {
 }
 
 export default function PortfolioPage() {
+  const jsonLdScripts = (
+    <>
+      <Script
+        id="collection-page-schema"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionPageSchema) }}
+      />
+      <Script
+        id="portfolio-breadcrumb-schema"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
+    </>
+  )
+
   const caseStudies = [
     {
       id: "ecommerce-transformation",
@@ -191,6 +301,7 @@ export default function PortfolioPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 pt-20">
+      {jsonLdScripts}
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-gradient-to-r from-blue-600 to-indigo-700 text-white">
         <div className="absolute inset-0 bg-black/10"></div>
