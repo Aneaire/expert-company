@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion"
 import { Button } from "@/components/ui/button"
-import { ArrowRight, MessageSquare, FileText, LayoutDashboard, Shield, Settings, Users, Zap, CalendarCheck } from "lucide-react"
+import { ArrowRight, MessageSquare, FileText, LayoutDashboard, Shield, Settings, Users, Zap, Inbox } from "lucide-react"
 import Link from "next/link"
 
 const adminPages = [
@@ -31,11 +31,11 @@ const adminPages = [
     status: "active"
   },
   {
-    title: "Consultation Manager",
-    description: "Manage consultation bookings and schedule meetings",
-    icon: CalendarCheck,
-    href: "/admin/consultations",
-    color: "from-amber-500 to-orange-500",
+    title: "Email Submissions",
+    description: "View and manage contact form email submissions",
+    icon: Inbox,
+    href: "/admin/emails",
+    color: "from-rose-500 to-pink-500",
     status: "active"
   },
   {

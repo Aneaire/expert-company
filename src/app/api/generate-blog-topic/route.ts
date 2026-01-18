@@ -19,12 +19,12 @@ const SERVICES = [
     keywords: 'global staffing solutions, remote teams, offshore development, virtual assistant services, b2b staffing'
   },
   {
-    name: 'Web Development',
-    framework: 'LaunchPad™',
-    description: 'Custom development, e-commerce solutions, API integration, performance optimization',
-    route: '/services/web-development',
-    metrics: '1,431 websites built, 20+ expert developers, 99% satisfaction',
-    keywords: 'web development services, custom website development, e-commerce development, react development, shopify development'
+    name: 'Software Development',
+    framework: 'BuildForge™',
+    description: 'Web applications, mobile apps (iOS & Android), cross-platform solutions, API integration',
+    route: '/services/software-development',
+    metrics: '1,500+ applications built, 25+ expert developers, 99% satisfaction',
+    keywords: 'software development services, mobile app development, iOS development, Android development, React Native, Flutter, web application development'
   },
   {
     name: 'SEO Services',

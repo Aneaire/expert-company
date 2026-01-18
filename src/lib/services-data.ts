@@ -41,7 +41,7 @@ export interface ServiceData extends ServiceDataBase {
 export const serviceIconComponents: Record<string, LucideIcon> = {
   marketing: TrendingUp,
   staffing: Users,
-  "web-development": Code,
+  "software-development": Code,
   seo: Search,
   transformation: Zap,
   ecommerce: ShoppingCart,
@@ -122,7 +122,7 @@ export const servicesData: Record<string, ServiceData> = {
         answer: "You receive comprehensive weekly reports covering key metrics, campaign performance, optimization actions taken, and strategic recommendations. We also provide a real-time dashboard for on-demand insights."
       }
     ],
-    relatedServices: ["seo", "ecommerce", "web-development"],
+    relatedServices: ["seo", "ecommerce", "software-development"],
     keywords: ["digital marketing agency", "PPC management", "social media advertising", "Google Ads management", "Facebook advertising", "conversion optimization", "marketing ROI", "paid advertising"],
     metaDescription: "Transform your business with data-driven digital marketing. $220M+ managed ad spend, 4.7x average ROAS. Expert Google, Meta & TikTok campaign management with proven results.",
     iconComponent: TrendingUp
@@ -201,88 +201,88 @@ export const servicesData: Record<string, ServiceData> = {
         answer: "Absolutely. Our flexible model allows you to scale your team based on project needs without long-term commitments. Most scaling requests are fulfilled within 2-4 weeks."
       }
     ],
-    relatedServices: ["transformation", "web-development", "ecommerce"],
+    relatedServices: ["transformation", "software-development", "ecommerce"],
     keywords: ["offshore staffing", "remote team building", "global talent acquisition", "virtual assistants", "remote developers", "outsourcing services", "staff augmentation", "BPO services"],
     metaDescription: "Build your dream team with global talent. 3,201+ employees deployed, 98% satisfaction rate. Save 70-85% with our TeamBolt™ staffing solutions across 19+ countries.",
     iconComponent: Users
   },
-  "web-development": {
-    slug: "web-development",
-    title: "Web Development",
-    framework: "LaunchPad™",
-    tagline: "Custom Web Solutions That Drive Business Growth",
-    description: "1,431 websites built by 20+ expert developers. Custom solutions, hosting, maintenance, and seamless platform migrations.",
-    longDescription: "LaunchPad™ delivers exceptional web development that combines stunning design with powerful functionality. Our team of 20+ expert developers has built over 1,431 websites, from simple landing pages to complex enterprise applications. We specialize in custom development, e-commerce platforms, API integrations, and seamless migrations—all optimized for performance and conversions.",
+  "software-development": {
+    slug: "software-development",
+    title: "Software Development",
+    framework: "BuildForge™",
+    tagline: "Custom Web & Mobile Solutions That Drive Business Growth",
+    description: "1,500+ applications built by 25+ expert developers. Web, mobile, and cross-platform solutions with ongoing support and maintenance.",
+    longDescription: "BuildForge™ delivers exceptional software development across web and mobile platforms. Our team of 25+ expert developers has built over 1,500 applications, from responsive websites to native iOS and Android apps. We specialize in custom web development, mobile app development, cross-platform solutions, API integrations, and seamless migrations—all optimized for performance and user experience.",
     icon: "💻",
     gradient: "from-green-500 to-emerald-500",
     shadowColor: "rgba(34, 197, 94, 0.5)",
-    stats: "1,431 Sites Built",
-    statValue: 1431,
-    statSuffix: " Sites Built",
+    stats: "1,500+ Apps Built",
+    statValue: 1500,
+    statSuffix: "+ Apps Built",
     features: [
       "Custom Web Application Development",
+      "Native iOS & Android App Development",
+      "Cross-Platform Mobile Apps (React Native, Flutter)",
       "E-commerce Platform Development",
       "API Development & Integration",
-      "Performance Optimization",
-      "Security Audits & Hardening",
-      "Platform Migrations",
-      "Managed Hosting & Maintenance",
-      "Progressive Web Apps (PWA)"
+      "Progressive Web Apps (PWA)",
+      "App Store Optimization & Deployment",
+      "Ongoing Maintenance & Support"
     ],
     benefits: [
-      "20+ expert developers on your project",
-      "1,431+ successful website launches",
-      "Mobile-first responsive design",
-      "SEO-optimized from the start",
-      "Ongoing support and maintenance"
+      "25+ expert developers across web and mobile",
+      "1,500+ successful application launches",
+      "Native and cross-platform mobile expertise",
+      "SEO and ASO optimized from the start",
+      "Ongoing support and maintenance packages"
     ],
     process: [
       {
         step: "01",
         title: "Discovery & Planning",
-        description: "We dive deep into your business goals, target audience, and technical requirements to create a comprehensive project roadmap."
+        description: "We dive deep into your business goals, target audience, and technical requirements to create a comprehensive project roadmap for web and mobile."
       },
       {
         step: "02",
         title: "Design & Prototype",
-        description: "Our designers create stunning visual designs and interactive prototypes, ensuring the user experience aligns with your brand and goals."
+        description: "Our designers create stunning UI/UX designs and interactive prototypes for both web and mobile, ensuring seamless user experiences across all platforms."
       },
       {
         step: "03",
         title: "Development & Testing",
-        description: "Expert developers bring designs to life using modern technologies, with rigorous testing throughout to ensure quality and performance."
+        description: "Expert developers build your solution using modern technologies, with rigorous testing across devices and platforms to ensure quality and performance."
       },
       {
         step: "04",
         title: "Launch & Optimize",
-        description: "We handle deployment, provide training, and offer ongoing maintenance and optimization to keep your site performing at its best."
+        description: "We handle deployment to web servers and app stores, provide training, and offer ongoing maintenance to keep your applications performing at their best."
       }
     ],
     faqs: [
       {
-        question: "What technologies do you work with?",
-        answer: "We're experts in React, Next.js, Vue.js, Node.js, Python, PHP, and WordPress. For e-commerce, we work with Shopify, WooCommerce, and custom solutions. We choose the best tech stack for your specific needs."
+        question: "What technologies do you use for web and mobile development?",
+        answer: "For web, we specialize in React, Next.js, Vue.js, Node.js, and Python. For mobile, we build native apps with Swift (iOS) and Kotlin (Android), plus cross-platform solutions using React Native and Flutter. We choose the best tech stack for your specific needs."
       },
       {
-        question: "How long does a typical website project take?",
-        answer: "Timeline depends on complexity. Simple websites take 4-6 weeks, mid-size projects 8-12 weeks, and complex applications 3-6 months. We provide detailed timelines during the discovery phase."
+        question: "Should I build a native mobile app or a cross-platform app?",
+        answer: "It depends on your requirements. Native apps offer the best performance and platform-specific features, ideal for complex or performance-critical apps. Cross-platform (React Native, Flutter) is cost-effective for apps that need to reach both iOS and Android with a shared codebase. We'll recommend the best approach during discovery."
       },
       {
-        question: "Do you provide hosting and maintenance?",
-        answer: "Yes, we offer managed hosting solutions with 99.9% uptime guarantee, automatic backups, security monitoring, and ongoing maintenance packages to keep your site running smoothly."
+        question: "How long does a typical mobile app project take?",
+        answer: "Timeline depends on complexity. Simple apps take 8-12 weeks, mid-size projects 3-4 months, and complex applications 6+ months. Web projects typically take 4-12 weeks. We provide detailed timelines during the discovery phase."
       },
       {
-        question: "Can you help migrate my existing website?",
-        answer: "Absolutely. We specialize in seamless platform migrations with zero downtime. Whether you're moving from WordPress to Next.js or consolidating multiple sites, we handle the entire process."
+        question: "Do you handle app store submissions and updates?",
+        answer: "Yes, we manage the entire app store submission process for both Apple App Store and Google Play Store, including App Store Optimization (ASO), compliance reviews, and ongoing updates and maintenance."
       },
       {
-        question: "Will my website be mobile-friendly and SEO-optimized?",
-        answer: "Every website we build is mobile-first responsive and includes technical SEO best practices. We ensure fast loading speeds, proper meta tags, structured data, and accessibility compliance."
+        question: "Can you build both a website and mobile app for my business?",
+        answer: "Absolutely. Many clients need both a web presence and mobile apps. We can develop integrated solutions that share backend infrastructure, ensuring consistent experiences across all platforms while optimizing development costs."
       }
     ],
     relatedServices: ["seo", "ecommerce", "marketing"],
-    keywords: ["web development agency", "custom website development", "React development", "Next.js development", "e-commerce website", "web application development", "website maintenance", "website migration"],
-    metaDescription: "Expert web development with 1,431+ websites built. Custom solutions, e-commerce, API integrations & migrations. 20+ developers delivering high-performance websites.",
+    keywords: ["software development agency", "mobile app development", "iOS app development", "Android app development", "React Native development", "Flutter development", "web application development", "custom software solutions", "cross-platform apps"],
+    metaDescription: "Expert software development with 1,500+ applications built. Custom web, iOS, Android & cross-platform mobile solutions. 25+ developers delivering high-performance software.",
     iconComponent: Code
   },
   seo: {
@@ -359,7 +359,7 @@ export const servicesData: Record<string, ServiceData> = {
         answer: "Our SEO Checkmate™ methodology is built on Google's guidelines and best practices, making sites resilient to updates. We monitor algorithm changes closely and proactively adjust strategies when needed."
       }
     ],
-    relatedServices: ["marketing", "web-development", "ecommerce"],
+    relatedServices: ["marketing", "software-development", "ecommerce"],
     keywords: ["SEO agency", "search engine optimization", "technical SEO", "local SEO", "link building", "keyword research", "on-page SEO", "organic traffic growth"],
     metaDescription: "Achieve #1 rankings with expert SEO services. 732 websites optimized, 300+ Page #1 rankings. Comprehensive technical, on-page & off-page SEO strategies that drive organic growth.",
     iconComponent: Search
@@ -438,7 +438,7 @@ export const servicesData: Record<string, ServiceData> = {
         answer: "Successful transformation requires people buy-in. We include change management in every project, providing training, documentation, and stakeholder communication to ensure smooth adoption."
       }
     ],
-    relatedServices: ["staffing", "web-development", "ecommerce"],
+    relatedServices: ["staffing", "software-development", "ecommerce"],
     keywords: ["business process automation", "digital transformation", "SAP integration", "workflow optimization", "RPA implementation", "operational efficiency", "process improvement", "business consulting"],
     metaDescription: "Transform your operations with OPS Architect™. 147+ businesses transformed, 1,000+ hours saved monthly. Expert process automation, SAP integration & workflow optimization.",
     iconComponent: Zap
@@ -517,7 +517,7 @@ export const servicesData: Record<string, ServiceData> = {
         answer: "While we focus on growth and marketing, we can connect you with trusted fulfillment partners and provide guidance on product sourcing strategies. Our network includes 3PL providers and sourcing agents."
       }
     ],
-    relatedServices: ["marketing", "web-development", "seo"],
+    relatedServices: ["marketing", "software-development", "seo"],
     keywords: ["e-commerce agency", "Shopify experts", "Amazon FBA management", "e-commerce growth", "conversion optimization", "online store marketing", "e-commerce consulting", "DTC brand growth"],
     metaDescription: "Scale your e-commerce business with EcomAscend™. 120+ brands scaled, $4.5K to $180K growth proven. Expert Shopify, Amazon & CRO services for sustainable e-commerce growth.",
     iconComponent: ShoppingCart

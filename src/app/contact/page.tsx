@@ -1,15 +1,89 @@
 "use client"
 
+import { useState } from "react"
 import { motion } from "framer-motion"
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import { Badge } from "@/components/ui/badge"
-import { Calendar, Clock, Users, Target, TrendingUp, CheckCircle, Mail, Phone, MessageSquare, ArrowRight } from "lucide-react"
+import { Calendar, Clock, Users, Target, TrendingUp, CheckCircle, Mail, Phone, MessageSquare, ArrowRight, Loader2 } from "lucide-react"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { BookingWidget } from "@/components/booking-widget"
 import Link from "next/link"
 
 export default function ContactPage() {
+  const [activeTab, setActiveTab] = useState<'meeting' | 'email'>('meeting')
+
+  // Email form state
+  const [emailFormData, setEmailFormData] = useState({
+    name: "",
+    email: "",
+    message: ""
+  })
+  const [isEmailSending, setIsEmailSending] = useState(false)
+  const [emailSuccess, setEmailSuccess] = useState(false)
+  const [emailErrors, setEmailErrors] = useState<Record<string, string>>({})
+
+  // Email form handlers
+  const handleEmailInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target
+    setEmailFormData(prev => ({ ...prev, [name]: value }))
+    if (emailErrors[name]) {
+      setEmailErrors(prev => ({ ...prev, [name]: "" }))
+    }
+  }
+
+  const validateEmailForm = () => {
+    const newErrors: Record<string, string> = {}
+
+    if (!emailFormData.name.trim()) newErrors.name = "Full name is required"
+    if (!emailFormData.email.trim()) newErrors.email = "Email is required"
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailFormData.email)) {
+      newErrors.email = "Please enter a valid email address"
+    }
+    if (!emailFormData.message.trim()) newErrors.message = "Message is required"
+
+    setEmailErrors(newErrors)
+    return Object.keys(newErrors).length === 0
+  }
+
+  const handleEmailSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+
+    if (!validateEmailForm()) return
+
+    setIsEmailSending(true)
+    setEmailErrors({})
+
+    try {
+      const response = await fetch('/api/send-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: emailFormData.name,
+          email: emailFormData.email,
+          message: emailFormData.message,
+        }),
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to send email')
+      }
+
+      setEmailSuccess(true)
+      setEmailFormData({ name: "", email: "", message: "" })
+    } catch (error) {
+      console.error("Error sending email:", error)
+      setEmailErrors({
+        submit: error instanceof Error ? error.message : "Failed to send email. Please try again."
+      })
+    } finally {
+      setIsEmailSending(false)
+    }
+  }
   const consultationTypes = [
     {
       id: "transformation",
@@ -121,8 +195,185 @@ export default function ContactPage() {
         </div>
       </section>
 
-      {/* Booking Widget */}
-      <BookingWidget />
+      {/* Contact Options Tabs */}
+      <section className="py-8 sm:py-12 lg:py-16">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <motion.div
+            className="text-center mb-8"
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            transition={{ duration: 0.8 }}
+            viewport={{ once: true, amount: 0.3 }}
+          >
+            <div className="inline-flex items-center px-3 sm:px-4 py-2 mb-4 text-xs sm:text-sm font-medium text-white bg-white/10 backdrop-blur-sm rounded-full border border-white/20">
+              <span className="w-2 h-2 bg-indigo-400 rounded-full mr-2"></span>
+              How to Connect
+            </div>
+            <h2 className="text-3xl sm:text-4xl font-bold mb-4 bg-gradient-to-r from-white via-indigo-200 to-purple-200 bg-clip-text text-transparent">
+              Choose Your Preferred
+              <span className="block bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
+                Contact Method
+              </span>
+            </h2>
+          </motion.div>
+
+          {/* Tabs */}
+          <div className="flex justify-center mb-8">
+            <div className="inline-flex bg-slate-800/50 border border-white/10 rounded-xl p-1">
+              <button
+                onClick={() => setActiveTab('meeting')}
+                className={`px-6 py-2.5 rounded-lg text-sm font-medium transition-all ${
+                  activeTab === 'meeting'
+                    ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white'
+                    : 'text-gray-400 hover:text-white'
+                }`}
+              >
+                <Calendar className="w-4 h-4 inline mr-2" />
+                Book a Meeting
+              </button>
+              <button
+                onClick={() => setActiveTab('email')}
+                className={`px-6 py-2.5 rounded-lg text-sm font-medium transition-all ${
+                  activeTab === 'email'
+                    ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white'
+                    : 'text-gray-400 hover:text-white'
+                }`}
+              >
+                <Mail className="w-4 h-4 inline mr-2" />
+                Email Us
+              </button>
+            </div>
+          </div>
+
+          {/* Tab Content */}
+          <motion.div
+            key={activeTab}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3 }}
+            className="max-w-6xl mx-auto"
+          >
+            {activeTab === 'meeting' ? (
+              <div className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 backdrop-blur-sm rounded-3xl border border-white/10">
+                <BookingWidget noPaddingX />
+                <p className="text-center text-sm text-gray-400 mt-6 pb-6">
+                  Or <button onClick={() => setActiveTab('email')} className="text-indigo-400 hover:text-indigo-300">email us</button> directly for urgent inquiries.
+                </p>
+              </div>
+            ) : (
+              <div className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 backdrop-blur-sm rounded-3xl border border-white/10 p-6 sm:p-8 lg:p-10 text-center">
+                <div className="w-16 h-16 mx-auto bg-gradient-to-br from-indigo-600 to-purple-600 rounded-2xl flex items-center justify-center mb-6">
+                  <Mail className="w-8 h-8 text-white" />
+                </div>
+                <h3 className="text-xl sm:text-2xl font-semibold text-white mb-3">Send us a Message</h3>
+                <p className="text-gray-300 mb-6 text-sm sm:text-base">
+                  Fill out the form below and we&apos;ll get back to you within 24 hours.
+                </p>
+
+                {emailSuccess ? (
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 backdrop-blur-sm rounded-xl border border-green-500/30 p-8 max-w-2xl mx-auto"
+                  >
+                    <div className="w-16 h-16 mx-auto bg-gradient-to-br from-green-500 to-emerald-600 rounded-full flex items-center justify-center mb-4">
+                      <CheckCircle className="w-8 h-8 text-white" />
+                    </div>
+                    <h4 className="text-xl font-semibold text-white mb-2">Message Sent!</h4>
+                    <p className="text-gray-300 mb-6">
+                      Thank you for reaching out. We&apos;ll respond to your inquiry within 24 hours.
+                    </p>
+                    <Button
+                      onClick={() => setEmailSuccess(false)}
+                      className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700"
+                    >
+                      Send Another Message
+                    </Button>
+                  </motion.div>
+                ) : (
+                  <form onSubmit={handleEmailSubmit} className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 backdrop-blur-sm rounded-xl border border-white/10 p-6 sm:p-8 text-left max-w-2xl mx-auto">
+                    <div className="space-y-4">
+                      <div>
+                        <Label htmlFor="contactName" className="text-white pb-2">Full Name *</Label>
+                        <Input
+                          id="contactName"
+                          name="name"
+                          value={emailFormData.name}
+                          onChange={handleEmailInputChange}
+                          placeholder="Michael Smith"
+                          className={`bg-slate-800/50 border-white/10 text-white placeholder-gray-400 focus:border-indigo-500 focus:ring-indigo-500 ${
+                            emailErrors.name ? 'border-red-500' : ''
+                          }`}
+                        />
+                        {emailErrors.name && (
+                          <p className="text-red-400 text-xs mt-1">{emailErrors.name}</p>
+                        )}
+                      </div>
+                      <div>
+                        <Label htmlFor="contactEmail" className="text-white pb-2">Email Address *</Label>
+                        <Input
+                          id="contactEmail"
+                          name="email"
+                          type="email"
+                          value={emailFormData.email}
+                          onChange={handleEmailInputChange}
+                          placeholder="michael@company.com"
+                          className={`bg-slate-800/50 border-white/10 text-white placeholder-gray-400 focus:border-indigo-500 focus:ring-indigo-500 ${
+                            emailErrors.email ? 'border-red-500' : ''
+                          }`}
+                        />
+                        {emailErrors.email && (
+                          <p className="text-red-400 text-xs mt-1">{emailErrors.email}</p>
+                        )}
+                      </div>
+                      <div>
+                        <Label htmlFor="contactMessage" className="text-white pb-2">Message *</Label>
+                        <textarea
+                          id="contactMessage"
+                          name="message"
+                          rows={6}
+                          value={emailFormData.message}
+                          onChange={handleEmailInputChange}
+                          className={`w-full p-4 bg-slate-800/50 border border-white/10 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-white placeholder-gray-400 ${
+                            emailErrors.message ? 'border-red-500' : ''
+                          }`}
+                          placeholder="Tell us about your project or inquiry..."
+                        />
+                        {emailErrors.message && (
+                          <p className="text-red-400 text-xs mt-1">{emailErrors.message}</p>
+                        )}
+                      </div>
+                      {emailErrors.submit && (
+                        <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-3">
+                          <p className="text-red-400 text-sm">{emailErrors.submit}</p>
+                        </div>
+                      )}
+                      <Button
+                        type="submit"
+                        disabled={isEmailSending}
+                        className="w-full text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 border-0 font-semibold"
+                      >
+                        {isEmailSending ? (
+                          <span className="flex items-center justify-center gap-2">
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                            Sending...
+                          </span>
+                        ) : (
+                          'Send Message'
+                        )}
+                      </Button>
+                    </div>
+                  </form>
+                )}
+
+                <p className="mt-4 text-gray-400 text-sm">
+                  Or email us directly: <a href="mailto:support@expertsolutionoutsourcingbpo.com" className="text-indigo-400 hover:text-indigo-300">support@expertsolutionoutsourcingbpo.com</a>
+                </p>
+              </div>
+            )}
+          </motion.div>
+        </div>
+      </section>
 
       {/* Consultation Types */}
       <section className="py-8 sm:py-12 lg:py-16 bg-slate-900/95">

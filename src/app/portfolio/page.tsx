@@ -268,16 +268,16 @@ export default function PortfolioPage() {
       services: ["SEO Optimization", "Content Marketing", "Technical SEO", "Link Building"]
     },
     {
-      id: "web-development-platform",
+      id: "software-development-platform",
       title: "Custom Platform Development",
       client: "Healthcare Startup",
       industry: "Healthcare Tech",
       location: "Germany",
-      framework: "LaunchPad™",
+      framework: "BuildForge™",
       image: "/api/placeholder/600/400",
-      tags: ["Custom Development", "API Integration", "Cloud Hosting", "Security"],
-      challenge: "Needed scalable patient management platform with HIPAA compliance",
-      solution: "Custom web application with secure patient data management and telemedicine integration",
+      tags: ["Custom Development", "Mobile App", "API Integration", "Cloud Hosting"],
+      challenge: "Needed scalable patient management platform with HIPAA compliance and mobile access",
+      solution: "Custom web application and mobile apps (iOS/Android) with secure patient data management and telemedicine integration",
       results: {
         patients: "10,000+ patients onboarded",
         performance: "99.9% uptime achieved",
@@ -285,8 +285,8 @@ export default function PortfolioPage() {
         scalability: "Handled 500% traffic growth seamlessly"
       },
       timeline: "9 months",
-      testimonial: "The platform they built is robust, secure, and user-friendly. Our patients love the experience.",
-      services: ["Custom Web Development", "API Integration", "Cloud Hosting", "Security Implementation"]
+      testimonial: "The platform and mobile apps they built are robust, secure, and user-friendly. Our patients love the experience.",
+      services: ["Web Development", "iOS App Development", "Android App Development", "API Integration"]
     }
   ]
 

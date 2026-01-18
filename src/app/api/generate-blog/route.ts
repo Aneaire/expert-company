@@ -325,17 +325,17 @@ export async function POST(request: NextRequest) {
         { title: 'Remote Work Culture: Building Trust and Accountability', route: '/services/staffing' },
         { title: 'Global Talent Pool: Accessing Top Skills Worldwide', route: '/services/staffing' },
 
-        // Web Development
-        { title: 'Modern Web Development: React, Next.js, and Performance', route: '/services/web-development' },
-        { title: 'E-commerce Platform Migration: Success Stories', route: '/services/web-development' },
-        { title: 'Custom Web Applications: From Concept to Launch', route: '/services/web-development' },
-        { title: 'Progressive Web Apps: The Future of Mobile Web', route: '/services/web-development' },
-        { title: 'Headless CMS Implementation for Content Teams', route: '/services/web-development' },
-        { title: 'API-First Development: Building Scalable Architectures', route: '/services/web-development' },
-        { title: 'Web Performance Optimization: Core Web Vitals Mastery', route: '/services/web-development' },
-        { title: 'Serverless Architecture: Benefits and Implementation', route: '/services/web-development' },
-        { title: 'Microservices vs Monoliths: Choosing the Right Approach', route: '/services/web-development' },
-        { title: 'DevOps for Web Development: CI/CD Pipelines', route: '/services/web-development' },
+        // Software Development
+        { title: 'Modern Web Development: React, Next.js, and Performance', route: '/services/software-development' },
+        { title: 'Mobile App Development: Native vs Cross-Platform Decisions', route: '/services/software-development' },
+        { title: 'React Native vs Flutter: Choosing the Right Framework', route: '/services/software-development' },
+        { title: 'iOS App Development: Swift Best Practices', route: '/services/software-development' },
+        { title: 'Android Development: Kotlin and Modern Architectures', route: '/services/software-development' },
+        { title: 'Progressive Web Apps: Bridging Web and Mobile', route: '/services/software-development' },
+        { title: 'API-First Development: Building Scalable Backends', route: '/services/software-development' },
+        { title: 'Full-Stack Development: From Frontend to Mobile', route: '/services/software-development' },
+        { title: 'App Store Optimization: Getting Your App Discovered', route: '/services/software-development' },
+        { title: 'Cross-Platform Development: One Codebase, Multiple Platforms', route: '/services/software-development' },
 
         // SEO Services
         { title: 'Technical SEO: Crawling, Indexing, and Site Speed', route: '/services/seo' },
@@ -383,8 +383,8 @@ export async function POST(request: NextRequest) {
         serviceRoute = '/services/marketing';
       } else if (topicLower.includes('staffing') || topicLower.includes('remote') || topicLower.includes('talent') || topicLower.includes('workforce') || topicLower.includes('offshore')) {
         serviceRoute = '/services/staffing';
-      } else if (topicLower.includes('web development') || topicLower.includes('web app') || topicLower.includes('api') || topicLower.includes('serverless') || topicLower.includes('microservices') || topicLower.includes('devops')) {
-        serviceRoute = '/services/web-development';
+      } else if (topicLower.includes('web development') || topicLower.includes('web app') || topicLower.includes('mobile app') || topicLower.includes('ios') || topicLower.includes('android') || topicLower.includes('react native') || topicLower.includes('flutter') || topicLower.includes('api') || topicLower.includes('software')) {
+        serviceRoute = '/services/software-development';
       } else if (topicLower.includes('seo') || topicLower.includes('search engine') || topicLower.includes('ranking') || topicLower.includes('schema') || topicLower.includes('link building')) {
         serviceRoute = '/services/seo';
       } else if (topicLower.includes('transformation') || topicLower.includes('automation') || topicLower.includes('sap') || topicLower.includes('workflow') || topicLower.includes('business intelligence')) {
@@ -588,7 +588,7 @@ SERVICE ROUTE INFORMATION:
  AVAILABLE SERVICE PAGES FOR INTERNAL LINKING:
 - /services/marketing - Digital Marketing Services (GrowthEngine™ - $220M+ ad spend, 4.7x ROAS)
 - /services/staffing - Global Staffing Solutions (TeamBolt™ - 3,201 employees, 98% satisfaction, 70-85% cost savings)
-- /services/web-development - Web Development Services (LaunchPad™ - 1,431 websites built, 20+ developers)
+- /services/software-development - Software Development Services (BuildForge™ - 1,500+ apps built, 25+ developers)
 - /services/seo - SEO Services (SEO Checkmate™ - 732 websites optimized, 300+ Page #1 rankings, 450% traffic increase)
 - /services/transformation - Business Transformation (OPS Architect™ - 147+ businesses transformed, 1,000+ hours saved monthly)
 - /services/ecommerce - E-commerce Solutions (EcomAscend™ - 120 brands scaled, $4.5K→$180K growth in 5 months)
@@ -598,7 +598,7 @@ SERVICE ROUTE INFORMATION:
 SERVICE-SPECIFIC METRICS TO INCLUDE:
 - Digital Marketing: $220M+ ad spend, 4.7x average ROAS, 500+ campaigns
 - Global Staffing: 3,201 employees deployed, 98% satisfaction, 70-85% cost savings
-- Web Development: 1,431 websites built, 20+ expert developers, 99% client satisfaction
+- Software Development: 1,500+ applications built, 25+ expert developers, iOS/Android/web expertise
 - SEO: 732 websites optimized, 300+ Page #1 rankings, 450% average traffic increase
 - Transformation: 147+ businesses transformed, 1,000+ hours saved monthly, 30-50% cost reduction
 - E-commerce: 120 brands scaled, average 4.5K→$180K revenue growth in 5 months
@@ -606,7 +606,7 @@ SERVICE-SPECIFIC METRICS TO INCLUDE:
 SERVICE FRAMEWORKS:
 - GrowthEngine™ (Digital Marketing)
 - TeamBolt™ (Global Staffing)
-- LaunchPad™ (Web Development)
+- BuildForge™ (Software Development)
 - SEO Checkmate™ (SEO Services)
 - OPS Architect™ (Business Transformation)
 - EcomAscend™ (E-commerce Solutions)

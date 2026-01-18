@@ -67,37 +67,21 @@ export default defineSchema({
     .index("by_createdAt", ["createdAt"])
     .index("by_userEmail", ["userEmail"]),
 
-  consultations: defineTable({
-    // Consultation type info
-    consultationType: v.string(), // e.g., "transformation", "marketing"
-    consultationTitle: v.string(), // e.g., "Business Transformation Call"
-    framework: v.string(), // e.g., "OPS Architect™"
-    duration: v.string(), // e.g., "45 minutes"
-
-    // Contact Info
+  // Email submissions from contact forms
+  emailSubmissions: defineTable({
     name: v.string(),
     email: v.string(),
-    company: v.optional(v.string()),
-    phone: v.optional(v.string()),
-
-    // Scheduling
-    preferredDate: v.string(),
-    preferredTime: v.string(),
-    timezone: v.string(), // e.g., "America/New_York"
-
-    // Message (required)
     message: v.string(),
+    consultationType: v.optional(v.string()),
+    subject: v.optional(v.string()),
 
-    // Status management
-    status: v.string(), // "pending" | "confirmed" | "completed" | "cancelled"
-    adminNotes: v.optional(v.string()),
-
-    // For future email notification integration
-    emailNotificationSent: v.optional(v.boolean()),
-    confirmationEmailSent: v.optional(v.boolean()),
+    // Status tracking
+    status: v.string(), // "sent" | "failed" | "pending"
+    emailSentToSupport: v.boolean(),
+    emailSentToUser: v.boolean(),
+    errorMessage: v.optional(v.string()),
 
     createdAt: v.number(),
-    updatedAt: v.number(),
   })
     .index("by_status", ["status"])
     .index("by_createdAt", ["createdAt"])

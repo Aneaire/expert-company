@@ -52,8 +52,8 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/services/web-development" className="block px-3 py-2 min-h-[44px] text-gray-300 hover:text-white transition-colors hover:bg-white/5 rounded-lg">
-                  Web Development
+                <Link href="/services/software-development" className="block px-3 py-2 min-h-[44px] text-gray-300 hover:text-white transition-colors hover:bg-white/5 rounded-lg">
+                  Software Development
                 </Link>
               </li>
               <li>

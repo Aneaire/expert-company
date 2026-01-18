@@ -1,27 +1,23 @@
 "use client"
 
 import { useState, use } from "react"
-import { motion, AnimatePresence } from "framer-motion"
+import { motion } from "framer-motion"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Badge } from "@/components/ui/badge"
-import { 
-  Calendar, 
-  Clock, 
-  CheckCircle, 
-  ArrowLeft, 
-  Mail, 
-  Globe,
-  Loader2,
-  PartyPopper
+import {
+  Calendar,
+  Clock,
+  CheckCircle,
+  ArrowLeft,
+  Mail,
+  Loader2
 } from "lucide-react"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { BookingWidget } from "@/components/booking-widget"
 import Link from "next/link"
-import { useMutation } from "convex/react"
-import { api } from "../../../../../convex/_generated/api"
 
 // Consultation types data
 const consultationTypes: Record<string, {
@@ -89,47 +85,10 @@ const consultationTypes: Record<string, {
   }
 }
 
-// Common timezones
-const timezones = [
-  { value: "America/New_York", label: "Eastern Time (ET)" },
-  { value: "America/Chicago", label: "Central Time (CT)" },
-  { value: "America/Denver", label: "Mountain Time (MT)" },
-  { value: "America/Los_Angeles", label: "Pacific Time (PT)" },
-  { value: "America/Anchorage", label: "Alaska Time (AKT)" },
-  { value: "Pacific/Honolulu", label: "Hawaii Time (HT)" },
-  { value: "Europe/London", label: "London (GMT/BST)" },
-  { value: "Europe/Paris", label: "Central European (CET)" },
-  { value: "Europe/Berlin", label: "Berlin (CET)" },
-  { value: "Asia/Dubai", label: "Dubai (GST)" },
-  { value: "Asia/Singapore", label: "Singapore (SGT)" },
-  { value: "Asia/Tokyo", label: "Tokyo (JST)" },
-  { value: "Asia/Shanghai", label: "China (CST)" },
-  { value: "Asia/Kolkata", label: "India (IST)" },
-  { value: "Australia/Sydney", label: "Sydney (AEST)" },
-  { value: "Australia/Perth", label: "Perth (AWST)" },
-  { value: "Pacific/Auckland", label: "New Zealand (NZST)" },
-]
-
 export default function BookConsultationPage({ params }: { params: Promise<{ type: string }> }) {
   const { type } = use(params)
   const [activeTab, setActiveTab] = useState<'meeting' | 'email'>('meeting')
   const consultation = consultationTypes[type]
-  
-  const createConsultation = useMutation(api.consultations.createConsultation)
-  
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    company: "",
-    phone: "",
-    message: ""
-  })
-  const [selectedTime, setSelectedTime] = useState("")
-  const [selectedDate, setSelectedDate] = useState("")
-  const [selectedTimezone, setSelectedTimezone] = useState("")
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [showSuccess, setShowSuccess] = useState(false)
-  const [errors, setErrors] = useState<Record<string, string>>({})
 
   // Email form state
   const [emailFormData, setEmailFormData] = useState({
@@ -159,77 +118,6 @@ export default function BookConsultationPage({ params }: { params: Promise<{ typ
         <Footer />
       </div>
     )
-  }
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    const { name, value } = e.target
-    setFormData(prev => ({ ...prev, [name]: value }))
-    // Clear error when user starts typing
-    if (errors[name]) {
-      setErrors(prev => ({ ...prev, [name]: "" }))
-    }
-  }
-
-  const validateForm = () => {
-    const newErrors: Record<string, string> = {}
-    
-    if (!formData.name.trim()) newErrors.name = "Full name is required"
-    if (!formData.email.trim()) newErrors.email = "Email is required"
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      newErrors.email = "Please enter a valid email address"
-    }
-    if (!selectedDate) newErrors.date = "Preferred date is required"
-    if (!selectedTime.trim()) newErrors.time = "Preferred time is required"
-    if (!selectedTimezone) newErrors.timezone = "Please select your timezone"
-    if (!formData.message.trim()) newErrors.message = "Please tell us about your project/goals"
-    
-    setErrors(newErrors)
-    return Object.keys(newErrors).length === 0
-  }
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-
-    if (!validateForm()) return
-
-    setIsSubmitting(true)
-
-    try {
-      await createConsultation({
-        consultationType: consultation.id,
-        consultationTitle: consultation.title,
-        framework: consultation.framework,
-        duration: consultation.duration,
-        name: formData.name,
-        email: formData.email,
-        company: formData.company || undefined,
-        phone: formData.phone || undefined,
-        preferredDate: selectedDate,
-        preferredTime: selectedTime,
-        timezone: selectedTimezone,
-        message: formData.message,
-      })
-
-      setShowSuccess(true)
-
-      // Reset form
-      setFormData({
-        name: "",
-        email: "",
-        company: "",
-        phone: "",
-        message: ""
-      })
-      setSelectedTime("")
-      setSelectedDate("")
-      setSelectedTimezone("")
-
-    } catch (error) {
-      console.error("Error submitting consultation:", error)
-      setErrors({ submit: "Failed to submit. Please try again." })
-    } finally {
-      setIsSubmitting(false)
-    }
   }
 
   // Email form handlers
@@ -296,54 +184,6 @@ export default function BookConsultationPage({ params }: { params: Promise<{ typ
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-900 via-indigo-950/40 to-slate-900">
       <Header />
-      
-      {/* Success Dialog */}
-      <AnimatePresence>
-        {showSuccess && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
-            onClick={() => setShowSuccess(false)}
-          >
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              className="bg-gradient-to-br from-slate-800 to-slate-900 border border-white/10 rounded-3xl p-8 max-w-md w-full text-center"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="w-20 h-20 mx-auto bg-gradient-to-br from-green-500 to-emerald-600 rounded-full flex items-center justify-center mb-6">
-                <PartyPopper className="w-10 h-10 text-white" />
-              </div>
-              <h2 className="text-2xl font-bold text-white mb-3">
-                Consultation Booked!
-              </h2>
-              <p className="text-gray-300 mb-6 leading-relaxed">
-                Thank you for booking a <span className="text-indigo-400 font-medium">{consultation.title}</span>. 
-                We&apos;ll review your request and reply to <span className="text-indigo-400 font-medium">your email</span> within 24 hours to confirm your consultation.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-3">
-                <Button
-                  onClick={() => setShowSuccess(false)}
-                  className="flex-1 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700"
-                >
-                  Book Another
-                </Button>
-                <Link href="/contact" className="flex-1">
-                  <Button
-                    variant="outline"
-                    className="w-full border-white/20 text-white hover:bg-white/10"
-                  >
-                    Back to Contact
-                  </Button>
-                </Link>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       {/* Hero Section */}
       <section className="relative overflow-hidden pt-20 bg-slate-900">

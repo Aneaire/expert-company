@@ -28,14 +28,14 @@ const services = [
     stats: "98% Satisfaction"
   },
   {
-    title: "Web Development",
-    framework: "LaunchPad™",
-    description: "1,431 websites built by 20+ expert developers. Custom solutions, hosting, maintenance, and seamless platform migrations.",
+    title: "Software Development",
+    framework: "BuildForge™",
+    description: "1,500+ applications built by 25+ expert developers. Web, mobile, and cross-platform solutions with ongoing support.",
     icon: "💻",
     gradient: "from-green-500 to-emerald-500",
     shadowColor: "rgba(34, 197, 94, 0.5)",
-    href: "/services/web-development",
-    stats: "1,431 Sites Built"
+    href: "/services/software-development",
+    stats: "1,500+ Apps Built"
   },
   {
     title: "SEO Services",
