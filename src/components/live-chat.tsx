@@ -6,11 +6,12 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { MessageSquare, X, Send, User, Sparkles } from "lucide-react"
 
-// Parse inline markdown (bold, italic, code, links) and return React elements
-function parseInlineMarkdown(text: string, keyPrefix: string = ''): ReactNode[] {
+// Helper function to process bold, italic, and code within text segments
+// Handles nested content including links inside bold/italic
+function processInlineStyles(text: string, keyPrefix: string): ReactNode[] {
   const elements: ReactNode[] = []
-  // Regex to match: **bold**, *italic*, `code`, [text](url)
-  const regex = /(\*\*.*?\*\*|\*.*?\*|`.*?`|\[.*?\]\(.*?\))/g
+  // Regex to match: **bold**, *italic*, `code` - but be careful not to match across links
+  const regex = /(\*\*[\s\S]*?\*\*|\*[\s\S]*?\*|`[\s\S]*?`)/g
   const parts = text.split(regex)
   
   parts.forEach((part, index) => {
@@ -18,44 +19,109 @@ function parseInlineMarkdown(text: string, keyPrefix: string = ''): ReactNode[] 
     
     const key = `${keyPrefix}-${index}`
     
-    // Bold: **text**
-    if (part.startsWith('**') && part.endsWith('**')) {
-      elements.push(<strong key={key}>{part.slice(2, -2)}</strong>)
+    // Bold: **text** - check if it contains a link and process recursively
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      const innerContent = part.slice(2, -2)
+      // Check if inner content has a link
+      if (innerContent.includes('[') && innerContent.includes('](')) {
+        // Recursively parse to handle links inside bold
+        elements.push(<strong key={key}>{parseInlineMarkdown(innerContent, `${key}-inner`)}</strong>)
+      } else {
+        elements.push(<strong key={key}>{innerContent}</strong>)
+      }
     }
-    // Italic: *text*
-    else if (part.startsWith('*') && part.endsWith('*') && !part.startsWith('**')) {
-      elements.push(<em key={key}>{part.slice(1, -1)}</em>)
+    // Italic: *text* - check if it contains a link and process recursively
+    else if (part.startsWith('*') && part.endsWith('*') && !part.startsWith('**') && part.length > 2) {
+      const innerContent = part.slice(1, -1)
+      // Check if inner content has a link
+      if (innerContent.includes('[') && innerContent.includes('](')) {
+        // Recursively parse to handle links inside italic
+        elements.push(<em key={key}>{parseInlineMarkdown(innerContent, `${key}-inner`)}</em>)
+      } else {
+        elements.push(<em key={key}>{innerContent}</em>)
+      }
     }
-    // Code: `text`
-    else if (part.startsWith('`') && part.endsWith('`')) {
+    // Code: `text` - render as-is without parsing links inside
+    else if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
       elements.push(<code key={key} className="bg-white/10 px-1 rounded">{part.slice(1, -1)}</code>)
     }
-    // Link: [text](url)
-    else if (part.match(/^\[.*?\]\(.*?\)$/)) {
-      const linkMatch = part.match(/^\[(.*?)\]\((.*?)\)$/)
-      if (linkMatch) {
-        const [, linkText, url] = linkMatch
-        const isInternal = url.startsWith('/')
-        if (isInternal) {
-          elements.push(
-            <Link key={key} href={url} className="text-blue-400 hover:underline font-medium">
-              {linkText}
-            </Link>
-          )
-        } else {
-          elements.push(
-            <a key={key} href={url} target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline font-medium">
-              {linkText}
-            </a>
-          )
-        }
-      }
+    // Plain text that might contain links
+    else if (part.includes('[') && part.includes('](')) {
+      // Parse any links in plain text segments
+      elements.push(...parseInlineMarkdown(part, key))
     }
     // Plain text
     else {
       elements.push(<span key={key}>{part}</span>)
     }
   })
+  
+  return elements
+}
+
+// Parse inline markdown (bold, italic, code, links) and return React elements
+function parseInlineMarkdown(text: string, keyPrefix: string = ''): ReactNode[] {
+  const elements: ReactNode[] = []
+  
+  // Process text with a more robust approach - use exec to find links properly
+  let remainingText = text
+  let keyIndex = 0
+  
+  // Pattern for markdown link: [text](url)
+  // URL can be: /path, http://..., https://..., mailto:..., etc.
+  const linkRegex = /\[([^\]]+)\]\(([^\s\)]+)\)/g
+  
+  while (remainingText.length > 0) {
+    const key = `${keyPrefix}-${keyIndex++}`
+    linkRegex.lastIndex = 0
+    const match = linkRegex.exec(remainingText)
+    
+    if (match && match.index === 0) {
+      // Found a link at the start
+      const [, linkText, url] = match
+      const isInternal = url.startsWith('/')
+      if (isInternal) {
+        elements.push(
+          <Link key={key} href={url} className="text-blue-400 hover:underline font-medium">
+            {linkText}
+          </Link>
+        )
+      } else {
+        elements.push(
+          <a key={key} href={url} target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline font-medium">
+            {linkText}
+          </a>
+        )
+      }
+      remainingText = remainingText.slice(match[0].length)
+    } else if (match) {
+      // Found a link later - process text before it
+      const textBefore = remainingText.slice(0, match.index)
+      elements.push(...processInlineStyles(textBefore, `${key}-pre`))
+      
+      // Process the link
+      const [, linkText, url] = match
+      const isInternal = url.startsWith('/')
+      if (isInternal) {
+        elements.push(
+          <Link key={`${key}-link`} href={url} className="text-blue-400 hover:underline font-medium">
+            {linkText}
+          </Link>
+        )
+      } else {
+        elements.push(
+          <a key={`${key}-link`} href={url} target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline font-medium">
+            {linkText}
+          </a>
+        )
+      }
+      remainingText = remainingText.slice(match.index + match[0].length)
+    } else {
+      // No more links - process rest with inline styles
+      elements.push(...processInlineStyles(remainingText, key))
+      break
+    }
+  }
   
   return elements
 }
