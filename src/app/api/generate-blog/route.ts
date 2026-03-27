@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth, clerkClient } from '@clerk/nextjs/server';
-import { db } from '@/lib/db';
-import { authors } from '@/lib/db/schema';
+import { ConvexHttpClient } from "convex/browser";
+import { api } from "@/convex/_generated/api";
 import { readdir } from 'fs/promises';
 import { join } from 'path';
+
+const convex = new ConvexHttpClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const IMAGES_DIR = join(process.cwd(), 'public', 'images');
@@ -395,7 +397,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (!author) {
-      const allAuthors = await db.select().from(authors);
+      const allAuthors = await convex.query(api.authors.getAll, {});
       if (allAuthors.length > 0) {
         author = allAuthors[Math.floor(Math.random() * allAuthors.length)];
       }

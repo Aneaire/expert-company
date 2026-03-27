@@ -1,51 +1,43 @@
-import { db } from '@/lib/db'
-import { settings } from '@/lib/db/schema'
-import { eq } from 'drizzle-orm'
-import { NextResponse } from 'next/server'
+import { NextResponse } from 'next/server';
+import { ConvexHttpClient } from "convex/browser";
+import { api } from "@/convex/_generated/api";
 
-const SETTINGS_KEY = 'booking-widget'
+const convex = new ConvexHttpClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
+
+const SETTINGS_KEY = 'booking-widget';
 
 export async function GET() {
   try {
-    const result = await db.select().from(settings).where(eq(settings.key, SETTINGS_KEY))
+    const result = await convex.query(api.settings.getByKey, { key: SETTINGS_KEY });
     
-    if (result.length > 0) {
-      return NextResponse.json({ success: true, value: result[0].value })
+    if (result) {
+      return NextResponse.json({ success: true, value: result.value });
     } else {
-      return NextResponse.json({ success: true, value: '' })
+      return NextResponse.json({ success: true, value: '' });
     }
   } catch (error) {
-    console.error('Error fetching settings:', error)
-    return NextResponse.json({ success: false, error: 'Failed to fetch settings' }, { status: 500 })
+    console.error('Error fetching settings:', error);
+    return NextResponse.json({ success: false, error: 'Failed to fetch settings' }, { status: 500 });
   }
 }
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json()
-    const { value } = body
+    const body = await request.json();
+    const { value } = body;
 
     if (typeof value !== 'string') {
-      return NextResponse.json({ success: false, error: 'Invalid value' }, { status: 400 })
+      return NextResponse.json({ success: false, error: 'Invalid value' }, { status: 400 });
     }
 
-    const existing = await db.select().from(settings).where(eq(settings.key, SETTINGS_KEY))
+    await convex.mutation(api.settings.setSetting, {
+      key: SETTINGS_KEY,
+      value,
+    });
 
-    if (existing.length > 0) {
-      await db.update(settings)
-        .set({ value, updatedAt: new Date() })
-        .where(eq(settings.key, SETTINGS_KEY))
-    } else {
-      await db.insert(settings).values({
-        id: crypto.randomUUID(),
-        key: SETTINGS_KEY,
-        value
-      })
-    }
-
-    return NextResponse.json({ success: true })
+    return NextResponse.json({ success: true });
   } catch (error) {
-    console.error('Error saving settings:', error)
-    return NextResponse.json({ success: false, error: 'Failed to save settings' }, { status: 500 })
+    console.error('Error saving settings:', error);
+    return NextResponse.json({ success: false, error: 'Failed to save settings' }, { status: 500 });
   }
 }
