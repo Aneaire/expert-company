@@ -1,20 +1,22 @@
-import { db } from '@/lib/db'
-import { settings } from '@/lib/db/schema'
-import { eq } from 'drizzle-orm'
+import { ConvexHttpClient } from 'convex/browser'
+import { api } from '@/convex/_generated/api'
 import { NextResponse } from 'next/server'
 
 const SETTINGS_KEY = 'notification-emails'
 
+function getConvexClient() {
+  return new ConvexHttpClient(process.env.NEXT_PUBLIC_CONVEX_URL!)
+}
+
 export async function GET() {
   try {
-    const result = await db.select().from(settings).where(eq(settings.key, SETTINGS_KEY))
+    const convex = getConvexClient()
+    const result = await convex.query(api.settings.getByKey, { key: SETTINGS_KEY })
 
-    if (result.length > 0) {
-      // Parse the JSON array of emails
-      const emails = JSON.parse(result[0].value || '[]')
+    if (result) {
+      const emails = JSON.parse((result as any).value || '[]')
       return NextResponse.json({ success: true, emails })
     } else {
-      // Default email if not configured
       return NextResponse.json({ success: true, emails: ['Nikosantiago.Zoobook@gmail.com'] })
     }
   } catch (error) {
@@ -32,7 +34,6 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, error: 'Emails must be an array' }, { status: 400 })
     }
 
-    // Validate email format
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
     const validEmails = emails.filter((email: string) => emailRegex.test(email.trim()))
 
@@ -40,20 +41,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, error: 'At least one valid email is required' }, { status: 400 })
     }
 
-    const value = JSON.stringify(validEmails)
-    const existing = await db.select().from(settings).where(eq(settings.key, SETTINGS_KEY))
-
-    if (existing.length > 0) {
-      await db.update(settings)
-        .set({ value, updatedAt: new Date() })
-        .where(eq(settings.key, SETTINGS_KEY))
-    } else {
-      await db.insert(settings).values({
-        id: crypto.randomUUID(),
-        key: SETTINGS_KEY,
-        value
-      })
-    }
+    const convex = getConvexClient()
+    await convex.mutation(api.settings.setSetting, {
+      key: SETTINGS_KEY,
+      value: JSON.stringify(validEmails),
+    })
 
     return NextResponse.json({ success: true, emails: validEmails })
   } catch (error) {

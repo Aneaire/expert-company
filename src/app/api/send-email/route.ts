@@ -2,23 +2,17 @@ import { NextRequest, NextResponse } from 'next/server'
 import nodemailer from 'nodemailer'
 import { ConvexHttpClient } from 'convex/browser'
 import { api } from '@/convex/_generated/api'
-import { db } from '@/lib/db'
-import { settings } from '@/lib/db/schema'
-import { eq } from 'drizzle-orm'
-
 const convex = new ConvexHttpClient(process.env.NEXT_PUBLIC_CONVEX_URL!)
 
-// Get notification email recipients from database
 async function getNotificationEmails(): Promise<string[]> {
   try {
-    const result = await db.select().from(settings).where(eq(settings.key, 'notification-emails'))
-    if (result.length > 0) {
-      return JSON.parse(result[0].value || '[]')
+    const result = await convex.query(api.settings.getByKey, { key: 'notification-emails' })
+    if (result) {
+      return JSON.parse((result as any).value || '[]')
     }
   } catch (error) {
     console.error('Error fetching notification emails:', error)
   }
-  // Default fallback
   return ['Nikosantiago.Zoobook@gmail.com']
 }
 
