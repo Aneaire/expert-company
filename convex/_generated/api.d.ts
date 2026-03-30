@@ -12,6 +12,7 @@ import type * as authors from "../authors.js";
 import type * as blogs from "../blogs.js";
 import type * as emailSubmissions from "../emailSubmissions.js";
 import type * as messages from "../messages.js";
+import type * as settings from "../settings.js";
 
 import type {
   ApiFromModules,
@@ -24,6 +25,7 @@ declare const fullApi: ApiFromModules<{
   blogs: typeof blogs;
   emailSubmissions: typeof emailSubmissions;
   messages: typeof messages;
+  settings: typeof settings;
 }>;
 
 /**
