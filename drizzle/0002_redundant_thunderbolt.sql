@@ -1,1 +1,0 @@
-ALTER TABLE `blogs` ADD `archived` integer DEFAULT false NOT NULL;

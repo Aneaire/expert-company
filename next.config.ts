@@ -4,7 +4,7 @@ const nextConfig: NextConfig = {
   // Enable experimental features for better performance
   experimental: {
     // Enable optimizePackageImports for better tree shaking
-    optimizePackageImports: ['@libsql/client', 'drizzle-orm'],
+    optimizePackageImports: ['convex', 'lucide-react'],
   },
 
   // Configure ISR for blog pages
