@@ -11,16 +11,14 @@ const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://www.expertsolutiono
 // SEO Metadata for Services Page
 export const metadata: Metadata = {
   title: "Business Services & Solutions | Expert Solution Outsourcing",
-  description: "Transform your business with our proprietary frameworks. Digital marketing, global staffing, web development, SEO, business transformation & e-commerce solutions. 147+ businesses transformed across 19+ countries.",
+  description: "Transform your business with our proprietary frameworks. Digital marketing, global staffing, software development & business transformation. 147+ businesses transformed across 19+ countries.",
   keywords: [
     "business services",
     "outsourcing solutions",
     "digital marketing agency",
     "global staffing",
-    "web development",
-    "SEO services",
+    "software development",
     "business transformation",
-    "e-commerce solutions",
     "BPO services",
     "process automation",
     "remote staffing",
@@ -160,7 +158,7 @@ function generateJsonLd() {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
     name: 'Business Services & Solutions',
-    description: 'Transform your business with our proprietary frameworks. Digital marketing, global staffing, web development, SEO, business transformation & e-commerce solutions.',
+    description: 'Transform your business with our proprietary frameworks. Digital marketing, global staffing, software development & business transformation.',
     url: `${baseUrl}/services`,
     isPartOf: {
       '@type': 'WebSite',
@@ -187,7 +185,7 @@ function generateJsonLd() {
         name: 'What services does Expert Solution Outsourcing provide?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'We provide six core services: Digital Marketing (GrowthEngine), Global Staffing (TeamBolt), Web Development (LaunchPad), SEO Services (SEO Checkmate), Business Transformation (OPS Architect), and E-commerce Solutions (EcomAscend). Each service uses our proprietary frameworks to deliver measurable results.',
+          text: 'We provide four core services: Digital Marketing (GrowthEngine), Global Staffing (TeamBolt), Software Development (BuildForge), and Business Transformation (OPS Architect). Each service uses our proprietary frameworks to deliver measurable results.',
         },
       },
       {
@@ -203,7 +201,7 @@ function generateJsonLd() {
         name: 'What makes your frameworks different?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Our proprietary frameworks (GrowthEngine, TeamBolt, LaunchPad, SEO Checkmate, OPS Architect, EcomAscend) are built on years of proven results and continuous optimization. Each framework includes systematic processes, advanced analytics, and dedicated support to ensure success.',
+          text: 'Our proprietary frameworks (GrowthEngine, TeamBolt, BuildForge, OPS Architect) are built on years of proven results and continuous optimization. Each framework includes systematic processes, advanced analytics, and dedicated support to ensure success.',
         },
       },
       {
@@ -225,7 +223,7 @@ export default function ServicesPage() {
   const { organizationSchema, itemListSchema, breadcrumbSchema, webPageSchema, faqSchema } = generateJsonLd()
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-900 via-indigo-950/40 to-slate-900">
+    <div className="min-h-screen bg-background">
       {/* JSON-LD Structured Data for SEO & AI */}
       <Script
         id="organization-schema"

@@ -339,18 +339,6 @@ export async function POST(request: NextRequest) {
         { title: 'App Store Optimization: Getting Your App Discovered', route: '/services/software-development' },
         { title: 'Cross-Platform Development: One Codebase, Multiple Platforms', route: '/services/software-development' },
 
-        // SEO Services
-        { title: 'Technical SEO: Crawling, Indexing, and Site Speed', route: '/services/seo' },
-        { title: 'Content SEO: Creating Search-Engine Optimized Articles', route: '/services/seo' },
-        { title: 'Local SEO Strategies for Brick-and-Mortar Businesses', route: '/services/seo' },
-        { title: 'E-commerce SEO: Product Pages and Category Optimization', route: '/services/seo' },
-        { title: 'Voice Search Optimization: Preparing for the Future', route: '/services/seo' },
-        { title: 'Mobile SEO: Responsive Design and Page Speed', route: '/services/seo' },
-        { title: 'Link Building Strategies: White Hat Techniques Only', route: '/services/seo' },
-        { title: 'SEO Analytics: Tracking Rankings and Traffic Growth', route: '/services/seo' },
-        { title: 'Schema Markup Implementation for Rich Snippets', route: '/services/seo' },
-        { title: 'International SEO: Multi-Language Site Optimization', route: '/services/seo' },
-
         // Business Transformation
         { title: 'Digital Transformation: Legacy Systems to Modern Platforms', route: '/services/transformation' },
         { title: 'Process Automation: Reducing Manual Work by 80%', route: '/services/transformation' },
@@ -363,17 +351,6 @@ export async function POST(request: NextRequest) {
         { title: 'Financial Process Automation: Accounts Payable Digitization', route: '/services/transformation' },
         { title: 'Customer Experience Transformation: Journey Mapping', route: '/services/transformation' },
 
-        // E-commerce Solutions
-        { title: 'E-commerce Growth: From $5K to $500K Monthly Revenue', route: '/services/ecommerce' },
-        { title: 'Shopify Store Optimization: Conversion Rate Hacking', route: '/services/ecommerce' },
-        { title: 'Amazon FBA Success: Product Launch and Scaling', route: '/services/ecommerce' },
-        { title: 'Dropshipping Automation: Systems That Scale', route: '/services/ecommerce' },
-        { title: 'E-commerce Marketing: Customer Acquisition Channels', route: '/services/ecommerce' },
-        { title: 'Product Photography and Listing Optimization', route: '/services/ecommerce' },
-        { title: 'Inventory Management Systems for Online Stores', route: '/services/ecommerce' },
-        { title: 'Payment Processing Optimization: Reducing Cart Abandonment', route: '/services/ecommerce' },
-        { title: 'Customer Retention Strategies for E-commerce', route: '/services/ecommerce' },
-        { title: 'Marketplace Selling: eBay, Walmart, and Beyond', route: '/services/ecommerce' }
       ];
       const selectedTopic = topics[Math.floor(Math.random() * topics.length)];
       topic = selectedTopic.title;
@@ -387,12 +364,8 @@ export async function POST(request: NextRequest) {
         serviceRoute = '/services/staffing';
       } else if (topicLower.includes('web development') || topicLower.includes('web app') || topicLower.includes('mobile app') || topicLower.includes('ios') || topicLower.includes('android') || topicLower.includes('react native') || topicLower.includes('flutter') || topicLower.includes('api') || topicLower.includes('software')) {
         serviceRoute = '/services/software-development';
-      } else if (topicLower.includes('seo') || topicLower.includes('search engine') || topicLower.includes('ranking') || topicLower.includes('schema') || topicLower.includes('link building')) {
-        serviceRoute = '/services/seo';
       } else if (topicLower.includes('transformation') || topicLower.includes('automation') || topicLower.includes('sap') || topicLower.includes('workflow') || topicLower.includes('business intelligence')) {
         serviceRoute = '/services/transformation';
-      } else if (topicLower.includes('ecommerce') || topicLower.includes('shopify') || topicLower.includes('amazon') || topicLower.includes('dropshipping') || topicLower.includes('marketplace')) {
-        serviceRoute = '/services/ecommerce';
       }
     }
 
@@ -591,9 +564,7 @@ SERVICE ROUTE INFORMATION:
 - /services/marketing - Digital Marketing Services (GrowthEngine™ - $220M+ ad spend, 4.7x ROAS)
 - /services/staffing - Global Staffing Solutions (TeamBolt™ - 3,201 employees, 98% satisfaction, 70-85% cost savings)
 - /services/software-development - Software Development Services (BuildForge™ - 1,500+ apps built, 25+ developers)
-- /services/seo - SEO Services (SEO Checkmate™ - 732 websites optimized, 300+ Page #1 rankings, 450% traffic increase)
 - /services/transformation - Business Transformation (OPS Architect™ - 147+ businesses transformed, 1,000+ hours saved monthly)
-- /services/ecommerce - E-commerce Solutions (EcomAscend™ - 120 brands scaled, $4.5K→$180K growth in 5 months)
 - /contact - Contact Page
 - /portfolio - Portfolio/Case Studies
 
@@ -601,25 +572,19 @@ SERVICE-SPECIFIC METRICS TO INCLUDE:
 - Digital Marketing: $220M+ ad spend, 4.7x average ROAS, 500+ campaigns
 - Global Staffing: 3,201 employees deployed, 98% satisfaction, 70-85% cost savings
 - Software Development: 1,500+ applications built, 25+ expert developers, iOS/Android/web expertise
-- SEO: 732 websites optimized, 300+ Page #1 rankings, 450% average traffic increase
 - Transformation: 147+ businesses transformed, 1,000+ hours saved monthly, 30-50% cost reduction
-- E-commerce: 120 brands scaled, average 4.5K→$180K revenue growth in 5 months
 
 SERVICE FRAMEWORKS:
 - GrowthEngine™ (Digital Marketing)
 - TeamBolt™ (Global Staffing)
 - BuildForge™ (Software Development)
-- SEO Checkmate™ (SEO Services)
 - OPS Architect™ (Business Transformation)
-- EcomAscend™ (E-commerce Solutions)
 
 TARGET KEYWORDS BY SERVICE:
 - Digital Marketing: digital marketing services, google ads management, meta ads, social media marketing, conversion optimization, marketing ROI
 - Global Staffing: global staffing solutions, remote teams, offshore development, virtual assistant services, b2b staffing, talent acquisition
 - Web Development: web development services, custom website development, e-commerce development, react development, next.js development, shopify development
-- SEO: SEO services, SEO optimization company, search engine optimization, technical SEO, content SEO, link building, local SEO
 - Transformation: business process automation, workflow optimization, SAP integration, digital transformation, business transformation, operational excellence
-- E-commerce: e-commerce solutions, shopify development, amazon marketing, conversion rate optimization, online store optimization
 
 ${createSystemPrompt(currentDate, serviceRoute, seoConfig, image)}`;
 

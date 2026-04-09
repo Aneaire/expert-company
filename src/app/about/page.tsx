@@ -14,7 +14,7 @@ const aboutPageSchema = {
     "@type": "Organization",
     "name": "Expert Solution Outsourcing",
     "foundingDate": "2015",
-    "description": "Global business transformation company specializing in process automation, digital marketing, e-commerce solutions, staffing, SEO, and web development.",
+    "description": "Global business transformation company specializing in process automation, digital marketing, staffing, and software development.",
     "numberOfEmployees": {
       "@type": "QuantitativeValue",
       "minValue": 3201
@@ -23,9 +23,7 @@ const aboutPageSchema = {
     "knowsAbout": [
       "Business Process Outsourcing",
       "Digital Marketing",
-      "E-commerce Development",
-      "SEO Optimization",
-      "Web Development",
+      "Software Development",
       "Remote Staffing",
       "Process Automation"
     ]

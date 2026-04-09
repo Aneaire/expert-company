@@ -27,28 +27,12 @@ const SERVICES = [
     keywords: 'software development services, mobile app development, iOS development, Android development, React Native, Flutter, web application development'
   },
   {
-    name: 'SEO Services',
-    framework: 'SEO Checkmate™',
-    description: 'Technical SEO, content strategy, link building, local SEO',
-    route: '/services/seo',
-    metrics: '732 websites optimized, 300+ Page #1 rankings, 450% traffic increase',
-    keywords: 'SEO services, SEO optimization company, search engine optimization, technical SEO, content SEO, link building'
-  },
-  {
     name: 'Business Transformation',
     framework: 'OPS Architect™',
     description: 'Process automation, workflow design, system integration, SAP integration',
     route: '/services/transformation',
     metrics: '147+ businesses transformed, 1,000+ hours saved monthly, 30-50% cost reduction',
     keywords: 'business process automation, workflow optimization, SAP integration, digital transformation, operational excellence'
-  },
-  {
-    name: 'E-commerce Solutions',
-    framework: 'EcomAscend™',
-    description: 'Platform setup (Shopify, Amazon), CRO, inventory management',
-    route: '/services/ecommerce',
-    metrics: '120 brands scaled, $4.5K→$180K growth in 5 months',
-    keywords: 'e-commerce solutions, shopify development, amazon marketing, conversion rate optimization, online store optimization'
   },
 ];
 

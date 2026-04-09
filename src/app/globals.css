@@ -6,7 +6,8 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
   --font-mono: var(--font-geist-mono);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -37,79 +38,134 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-text-muted: var(--text-muted);
+  --color-text-secondary: var(--text-secondary);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
 }
 
+/*
+  Brand palette derived from logo:
+  - Near-black backgrounds (warm tint toward hue 27 / brand red)
+  - Off-white text (warm tint)
+  - Red accent used sparingly (10% rule)
+*/
+
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.6 0.5 27.325);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.6 0.5 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.6 0.5 27.325);
-  --chart-1: oklch(0.6 0.5 27.325);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.6 0.5 27.325);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.6 0.5 27.325);
+  --radius: 0.5rem;
+
+  /* Light theme */
+  --background: oklch(0.97 0.004 27);
+  --foreground: oklch(0.15 0.008 27);
+  --card: oklch(0.99 0.002 27);
+  --card-foreground: oklch(0.15 0.008 27);
+  --popover: oklch(0.99 0.002 27);
+  --popover-foreground: oklch(0.15 0.008 27);
+  --primary: oklch(0.50 0.20 27);
+  --primary-foreground: oklch(0.98 0.003 27);
+  --secondary: oklch(0.93 0.004 27);
+  --secondary-foreground: oklch(0.20 0.008 27);
+  --muted: oklch(0.93 0.004 27);
+  --muted-foreground: oklch(0.50 0.006 27);
+  --accent: oklch(0.93 0.004 27);
+  --accent-foreground: oklch(0.20 0.008 27);
+  --destructive: oklch(0.55 0.22 27);
+  --border: oklch(0.88 0.005 27);
+  --input: oklch(0.88 0.005 27);
+  --ring: oklch(0.50 0.20 27);
+  --surface: oklch(0.95 0.003 27);
+  --surface-elevated: oklch(0.99 0.002 27);
+  --brand: oklch(0.50 0.20 27);
+  --brand-hover: oklch(0.55 0.22 27);
+  --text-muted: oklch(0.50 0.006 27);
+  --text-secondary: oklch(0.40 0.008 27);
+
+  --chart-1: oklch(0.50 0.20 27);
+  --chart-2: oklch(0.55 0.12 160);
+  --chart-3: oklch(0.45 0.08 230);
+  --chart-4: oklch(0.65 0.15 85);
+  --chart-5: oklch(0.60 0.14 50);
+
+  --sidebar: oklch(0.97 0.004 27);
+  --sidebar-foreground: oklch(0.15 0.008 27);
+  --sidebar-primary: oklch(0.50 0.20 27);
+  --sidebar-primary-foreground: oklch(0.98 0.003 27);
+  --sidebar-accent: oklch(0.93 0.004 27);
+  --sidebar-accent-foreground: oklch(0.20 0.008 27);
+  --sidebar-border: oklch(0.88 0.005 27);
+  --sidebar-ring: oklch(0.50 0.20 27);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: oklch(0.12 0.008 27);
+  --foreground: oklch(0.93 0.005 27);
+  --card: oklch(0.16 0.007 27);
+  --card-foreground: oklch(0.93 0.005 27);
+  --popover: oklch(0.16 0.007 27);
+  --popover-foreground: oklch(0.93 0.005 27);
+  --primary: oklch(0.55 0.22 27);
+  --primary-foreground: oklch(0.98 0.003 27);
+  --secondary: oklch(0.20 0.006 27);
+  --secondary-foreground: oklch(0.93 0.005 27);
+  --muted: oklch(0.20 0.006 27);
+  --muted-foreground: oklch(0.60 0.005 27);
+  --accent: oklch(0.20 0.006 27);
+  --accent-foreground: oklch(0.93 0.005 27);
+  --destructive: oklch(0.55 0.22 27);
+  --border: oklch(0.25 0.005 27);
+  --input: oklch(0.22 0.005 27);
+  --ring: oklch(0.55 0.22 27);
+  --surface: oklch(0.16 0.007 27);
+  --surface-elevated: oklch(0.20 0.006 27);
+  --brand: oklch(0.55 0.22 27);
+  --brand-hover: oklch(0.60 0.24 27);
+  --text-muted: oklch(0.55 0.005 27);
+  --text-secondary: oklch(0.70 0.004 27);
+
+  --chart-1: oklch(0.55 0.22 27);
+  --chart-2: oklch(0.60 0.14 160);
+  --chart-3: oklch(0.50 0.10 230);
+  --chart-4: oklch(0.70 0.16 85);
+  --chart-5: oklch(0.65 0.15 50);
+
+  --sidebar: oklch(0.14 0.007 27);
+  --sidebar-foreground: oklch(0.93 0.005 27);
+  --sidebar-primary: oklch(0.55 0.22 27);
+  --sidebar-primary-foreground: oklch(0.98 0.003 27);
+  --sidebar-accent: oklch(0.20 0.006 27);
+  --sidebar-accent-foreground: oklch(0.93 0.005 27);
+  --sidebar-border: oklch(0.25 0.005 27);
+  --sidebar-ring: oklch(0.55 0.22 27);
+}
+
+/* ── Design tokens ── */
+:root {
+  /* Spacing (4pt scale) */
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 64px;
+  --space-4xl: 96px;
+
+  /* Easing (exponential deceleration) */
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Duration */
+  --duration-instant: 100ms;
+  --duration-fast: 200ms;
+  --duration-normal: 300ms;
+  --duration-slow: 500ms;
 }
 
 @layer base {
@@ -118,41 +174,37 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-feature-settings: "kern" 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  /* Cap line length for readability */
+  p, li, blockquote {
+    max-width: 70ch;
   }
 }
 
-/* Prevent subpixel rendering and flickering */
-.hero-noise {
-  backface-visibility: hidden;
-  transform: translateZ(0);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+/* ── Reduced motion ── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
-/* True 3D Network Rotation */
-@keyframes rotate3D {
-  0% { transform: rotateX(20deg) rotateY(0deg) rotateZ(0deg); }
-  25% { transform: rotateX(15deg) rotateY(90deg) rotateZ(5deg); }
-  50% { transform: rotateX(25deg) rotateY(180deg) rotateZ(-5deg); }
-  75% { transform: rotateX(15deg) rotateY(270deg) rotateZ(5deg); }
-  100% { transform: rotateX(20deg) rotateY(360deg) rotateZ(0deg); }
+/* ── Focus states ── */
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
 }
 
-.network-3d-container {
-  animation: rotate3D 15s linear infinite;
-  transform-style: preserve-3d;
-  transform-origin: center center;
-}
-
-.network-3d {
-  animation: rotate3D 20s linear infinite;
-  transform-style: preserve-3d;
-}
-
+/* ── Custom animations ── */
 @keyframes fade-in {
   from {
     opacity: 0;
-    transform: translateY(20px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
@@ -161,28 +213,17 @@
 }
 
 .animate-fade-in {
-  animation: fade-in 0.6s ease-out;
+  animation: fade-in 0.5s var(--ease-out-quart);
 }
 
-@keyframes noise {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  25% { transform: translate(-0.5%, -0.5%) scale(1.01); }
-  50% { transform: translate(0.5%, 0.5%) scale(1); }
-  75% { transform: translate(-0.5%, 0.5%) scale(1.01); }
+/* ── Stagger support ── */
+[data-stagger] > * {
+  animation-delay: calc(var(--i, 0) * 80ms);
 }
 
-@keyframes grain {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  33% { transform: translate(0.3%, -0.3%) scale(1.005); }
-  66% { transform: translate(-0.3%, 0.3%) scale(1); }
-}
-
-/* Blog Content Layout */
-
-/* Main content container - constrain text width for better readability */
-/* Target ONLY the max-w-6xl container inside the generated article */
+/* ── Blog Content Layout ── */
 article.min-h-screen > .relative.z-10.max-w-6xl {
-  max-width: 56rem !important; /* max-w-4xl = 896px for better readability */
+  max-width: 56rem !important;
   padding-left: 1rem !important;
   padding-right: 1rem !important;
 }
@@ -201,7 +242,6 @@ article.min-h-screen > .relative.z-10.max-w-6xl {
   }
 }
 
-/* Hero image container - full width (direct child of article with img) */
 article.min-h-screen > div.relative:has(> img) {
   max-width: 100% !important;
   width: 100% !important;
@@ -209,7 +249,6 @@ article.min-h-screen > div.relative:has(> img) {
   margin: 0 !important;
 }
 
-/* Ensure the hero image spans full width */
 article.min-h-screen > div.relative > img {
   width: 100% !important;
   max-width: 100% !important;

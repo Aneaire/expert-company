@@ -262,8 +262,8 @@ export function extractInternalLinks(content: string): InternalLinkValidation[] 
     // Valid internal URLs for this site
     const validPaths = [
       '/services', '/services/marketing', '/services/staffing', 
-      '/services/software-development', '/services/seo', '/services/transformation',
-      '/services/ecommerce', '/contact', '/portfolio', '/blogs', '/about',
+      '/services/software-development', '/services/transformation',
+      '/contact', '/portfolio', '/blogs', '/about',
       '/roi-calculator'
     ];
     

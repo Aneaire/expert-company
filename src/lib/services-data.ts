@@ -1,4 +1,4 @@
-import { TrendingUp, Users, Code, Search, Zap, ShoppingCart, LucideIcon } from "lucide-react"
+import { TrendingUp, Users, Code, Zap, LucideIcon } from "lucide-react"
 
 export interface ServiceFAQ {
   question: string
@@ -42,9 +42,7 @@ export const serviceIconComponents: Record<string, LucideIcon> = {
   marketing: TrendingUp,
   staffing: Users,
   "software-development": Code,
-  seo: Search,
   transformation: Zap,
-  ecommerce: ShoppingCart,
 }
 
 export const servicesData: Record<string, ServiceData> = {
@@ -122,7 +120,7 @@ export const servicesData: Record<string, ServiceData> = {
         answer: "You receive comprehensive weekly reports covering key metrics, campaign performance, optimization actions taken, and strategic recommendations. We also provide a real-time dashboard for on-demand insights."
       }
     ],
-    relatedServices: ["seo", "ecommerce", "software-development"],
+    relatedServices: ["software-development", "transformation"],
     keywords: ["digital marketing agency", "PPC management", "social media advertising", "Google Ads management", "Facebook advertising", "conversion optimization", "marketing ROI", "paid advertising"],
     metaDescription: "Transform your business with data-driven digital marketing. $220M+ managed ad spend, 4.7x average ROAS. Expert Google, Meta & TikTok campaign management with proven results.",
     iconComponent: TrendingUp
@@ -201,7 +199,7 @@ export const servicesData: Record<string, ServiceData> = {
         answer: "Absolutely. Our flexible model allows you to scale your team based on project needs without long-term commitments. Most scaling requests are fulfilled within 2-4 weeks."
       }
     ],
-    relatedServices: ["transformation", "software-development", "ecommerce"],
+    relatedServices: ["transformation", "software-development", "marketing"],
     keywords: ["offshore staffing", "remote team building", "global talent acquisition", "virtual assistants", "remote developers", "outsourcing services", "staff augmentation", "BPO services"],
     metaDescription: "Build your dream team with global talent. 3,201+ employees deployed, 98% satisfaction rate. Save 70-85% with our TeamBolt™ staffing solutions across 19+ countries.",
     iconComponent: Users
@@ -280,89 +278,10 @@ export const servicesData: Record<string, ServiceData> = {
         answer: "Absolutely. Many clients need both a web presence and mobile apps. We can develop integrated solutions that share backend infrastructure, ensuring consistent experiences across all platforms while optimizing development costs."
       }
     ],
-    relatedServices: ["seo", "ecommerce", "marketing"],
+    relatedServices: ["marketing", "staffing", "transformation"],
     keywords: ["software development agency", "mobile app development", "iOS app development", "Android app development", "React Native development", "Flutter development", "web application development", "custom software solutions", "cross-platform apps"],
     metaDescription: "Expert software development with 1,500+ applications built. Custom web, iOS, Android & cross-platform mobile solutions. 25+ developers delivering high-performance software.",
     iconComponent: Code
-  },
-  seo: {
-    slug: "seo",
-    title: "SEO Services",
-    framework: "SEO Checkmate™",
-    tagline: "Dominate Search Rankings with Strategic SEO",
-    description: "732 websites optimized with 300+ Page #1 rankings. Comprehensive on-page, technical, and off-page SEO strategies.",
-    longDescription: "SEO Checkmate™ is our proven methodology for achieving and maintaining top search rankings. We've optimized 732 websites, securing over 300 Page #1 rankings on Google. Our comprehensive approach covers technical SEO, content strategy, link building, and local SEO—all backed by data-driven insights and continuous optimization.",
-    icon: "🔍",
-    gradient: "from-orange-500 to-red-500",
-    shadowColor: "rgba(249, 115, 22, 0.5)",
-    stats: "300+ #1 Rankings",
-    statValue: 300,
-    statSuffix: "+ #1 Rankings",
-    features: [
-      "Technical SEO Audits & Fixes",
-      "Content Strategy & Optimization",
-      "Strategic Link Building",
-      "Local SEO & Google Business",
-      "Analytics & Performance Reporting",
-      "Keyword Research & Mapping",
-      "Competitor Analysis",
-      "Schema Markup Implementation"
-    ],
-    benefits: [
-      "300+ keywords ranked #1 on Google",
-      "732 websites successfully optimized",
-      "Organic traffic growth of 150%+ average",
-      "Long-term sustainable rankings",
-      "Transparent monthly reporting"
-    ],
-    process: [
-      {
-        step: "01",
-        title: "Comprehensive Audit",
-        description: "We analyze your website's technical health, content quality, backlink profile, and competitive landscape to identify opportunities."
-      },
-      {
-        step: "02",
-        title: "Strategy Development",
-        description: "Based on audit findings, we create a prioritized SEO roadmap targeting high-impact keywords and addressing technical issues."
-      },
-      {
-        step: "03",
-        title: "Implementation",
-        description: "Our team executes on-page optimizations, content improvements, technical fixes, and begins strategic link building campaigns."
-      },
-      {
-        step: "04",
-        title: "Monitor & Refine",
-        description: "We continuously track rankings, traffic, and conversions, refining strategies based on performance data and algorithm updates."
-      }
-    ],
-    faqs: [
-      {
-        question: "How long does SEO take to show results?",
-        answer: "SEO is a long-term investment. Initial improvements are often visible within 3-4 months, with significant results typically appearing at 6-12 months. We focus on sustainable strategies that build lasting organic visibility."
-      },
-      {
-        question: "What's included in a technical SEO audit?",
-        answer: "Our audits cover site speed, mobile-friendliness, crawlability, indexation issues, URL structure, internal linking, schema markup, Core Web Vitals, and security. You receive a detailed report with prioritized recommendations."
-      },
-      {
-        question: "Do you guarantee #1 rankings?",
-        answer: "No ethical SEO provider can guarantee specific rankings as search algorithms are complex and constantly evolving. However, our 300+ #1 rankings demonstrate our proven ability to achieve top positions through best practices."
-      },
-      {
-        question: "What's your approach to link building?",
-        answer: "We focus on quality over quantity, building links through digital PR, content marketing, guest posting on relevant publications, and earning natural links through valuable content. We never use black-hat tactics."
-      },
-      {
-        question: "How do you handle Google algorithm updates?",
-        answer: "Our SEO Checkmate™ methodology is built on Google's guidelines and best practices, making sites resilient to updates. We monitor algorithm changes closely and proactively adjust strategies when needed."
-      }
-    ],
-    relatedServices: ["marketing", "software-development", "ecommerce"],
-    keywords: ["SEO agency", "search engine optimization", "technical SEO", "local SEO", "link building", "keyword research", "on-page SEO", "organic traffic growth"],
-    metaDescription: "Achieve #1 rankings with expert SEO services. 732 websites optimized, 300+ Page #1 rankings. Comprehensive technical, on-page & off-page SEO strategies that drive organic growth.",
-    iconComponent: Search
   },
   transformation: {
     slug: "transformation",
@@ -438,90 +357,11 @@ export const servicesData: Record<string, ServiceData> = {
         answer: "Successful transformation requires people buy-in. We include change management in every project, providing training, documentation, and stakeholder communication to ensure smooth adoption."
       }
     ],
-    relatedServices: ["staffing", "software-development", "ecommerce"],
+    relatedServices: ["staffing", "software-development", "marketing"],
     keywords: ["business process automation", "digital transformation", "SAP integration", "workflow optimization", "RPA implementation", "operational efficiency", "process improvement", "business consulting"],
     metaDescription: "Transform your operations with OPS Architect™. 147+ businesses transformed, 1,000+ hours saved monthly. Expert process automation, SAP integration & workflow optimization.",
     iconComponent: Zap
   },
-  ecommerce: {
-    slug: "ecommerce",
-    title: "E-commerce Solutions",
-    framework: "EcomAscend™",
-    tagline: "Scale Your E-commerce Business to New Heights",
-    description: "120 e-commerce brands scaled. From $4,500 to $180,000 in 5 months. Shopify, Amazon, ads management, and CRO.",
-    longDescription: "EcomAscend™ is our comprehensive e-commerce growth system. We've scaled 120+ brands, with proven results like taking one client from $4,500 to $180,000 monthly revenue in just 5 months. Our full-service approach covers platform setup, product optimization, conversion rate optimization, ads management, and multi-channel expansion.",
-    icon: "🚀",
-    gradient: "from-emerald-500 to-pink-500",
-    shadowColor: "rgba(236, 72, 153, 0.5)",
-    stats: "$4.5K→$180K",
-    statValue: 180,
-    statSuffix: "K Growth",
-    features: [
-      "Shopify & E-commerce Platform Setup",
-      "Product Listing Optimization",
-      "Conversion Rate Optimization (CRO)",
-      "Amazon Marketplace Management",
-      "E-commerce PPC & Ads Management",
-      "Inventory & Order Management",
-      "Multi-Channel Selling Strategy",
-      "Customer Journey Optimization"
-    ],
-    benefits: [
-      "120+ e-commerce brands scaled",
-      "40x revenue growth achieved",
-      "Average 3x conversion rate improvement",
-      "Multi-platform expertise (Shopify, Amazon, etc.)",
-      "End-to-end e-commerce support"
-    ],
-    process: [
-      {
-        step: "01",
-        title: "Store Audit & Strategy",
-        description: "We analyze your current store, products, and market position to identify quick wins and develop a comprehensive growth strategy."
-      },
-      {
-        step: "02",
-        title: "Optimization & Setup",
-        description: "We optimize your store for conversions, improve product listings, set up tracking, and ensure your foundation is ready for scale."
-      },
-      {
-        step: "03",
-        title: "Traffic & Acquisition",
-        description: "We launch targeted advertising campaigns, optimize for conversions, and implement strategies to drive qualified traffic to your store."
-      },
-      {
-        step: "04",
-        title: "Scale & Expand",
-        description: "Once profitable, we scale ad spend, expand to new channels (Amazon, social commerce), and optimize for long-term sustainable growth."
-      }
-    ],
-    faqs: [
-      {
-        question: "What e-commerce platforms do you work with?",
-        answer: "We're experts in Shopify, WooCommerce, BigCommerce, and Amazon. We also help with social commerce on TikTok Shop and Instagram Shopping. We'll recommend the best platform for your specific needs."
-      },
-      {
-        question: "How did you achieve $4.5K to $180K growth?",
-        answer: "Through our EcomAscend™ methodology: we optimized the store for conversions, launched strategic Facebook and Google ads, implemented email marketing, and scaled ad spend as ROAS improved—all within 5 months."
-      },
-      {
-        question: "Do you help with Amazon selling?",
-        answer: "Yes, we provide full Amazon services including listing optimization, PPC management, brand registry, A+ content, and review management. We've helped many brands succeed on Amazon marketplace."
-      },
-      {
-        question: "What's your approach to conversion rate optimization?",
-        answer: "We use data-driven CRO: analyzing user behavior, running A/B tests, optimizing checkout flows, improving product pages, and implementing trust signals. Average improvement is 3x for our clients."
-      },
-      {
-        question: "Can you help with product sourcing or fulfillment?",
-        answer: "While we focus on growth and marketing, we can connect you with trusted fulfillment partners and provide guidance on product sourcing strategies. Our network includes 3PL providers and sourcing agents."
-      }
-    ],
-    relatedServices: ["marketing", "software-development", "seo"],
-    keywords: ["e-commerce agency", "Shopify experts", "Amazon FBA management", "e-commerce growth", "conversion optimization", "online store marketing", "e-commerce consulting", "DTC brand growth"],
-    metaDescription: "Scale your e-commerce business with EcomAscend™. 120+ brands scaled, $4.5K to $180K growth proven. Expert Shopify, Amazon & CRO services for sustainable e-commerce growth.",
-    iconComponent: ShoppingCart
-  }
 }
 
 export const getServiceBySlug = (slug: string): ServiceData | undefined => {

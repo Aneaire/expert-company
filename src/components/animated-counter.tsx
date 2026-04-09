@@ -19,7 +19,7 @@ export function AnimatedCounter({
   prefix = "",
   suffix = "",
   className,
-  gradient = false
+  gradient: _gradient, // accepted but unused — solid brand color instead
 }: AnimatedCounterProps) {
   const [count, setCount] = useState(0)
   const ref = useRef<HTMLDivElement>(null)
@@ -35,11 +35,9 @@ export function AnimatedCounter({
       if (!startTime) startTime = currentTime
       const progress = Math.min((currentTime - startTime) / duration, 1)
 
-      // Easing function for smooth animation
-      const easeOutQuart = 1 - Math.pow(1 - progress, 4)
-      const currentCount = Math.floor(easeOutQuart * end)
-
-      setCount(currentCount)
+      // Ease-out-quart
+      const eased = 1 - Math.pow(1 - progress, 4)
+      setCount(Math.floor(eased * end))
 
       if (progress < 1) {
         animationFrame = requestAnimationFrame(animate)
@@ -47,23 +45,11 @@ export function AnimatedCounter({
     }
 
     animationFrame = requestAnimationFrame(animate)
-
-    return () => {
-      if (animationFrame) {
-        cancelAnimationFrame(animationFrame)
-      }
-    }
+    return () => { if (animationFrame) cancelAnimationFrame(animationFrame) }
   }, [end, duration, isInView])
 
   return (
-    <div
-      ref={ref}
-      className={cn(
-        "font-bold",
-        gradient && "bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent",
-        className
-      )}
-    >
+    <div ref={ref} className={cn("font-bold tabular-nums", className)}>
       {prefix}{count.toLocaleString()}{suffix}
     </div>
   )

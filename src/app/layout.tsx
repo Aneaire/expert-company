@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Figtree, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { LiveChat } from "@/components/live-chat";
 import { ClerkProvider } from '@clerk/nextjs';
@@ -9,12 +9,19 @@ import { Analytics } from '@vercel/analytics/next';
 import { ConvexClientProvider } from "@/components/convex-provider";
 import { PostHogProvider } from "@/components/posthog-provider";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const displayFont = Bricolage_Grotesque({
+  variable: "--font-display",
   subsets: ["latin"],
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
+const bodyFont = Figtree({
+  variable: "--font-body",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const monoFont = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
@@ -38,7 +45,7 @@ export default function RootLayout({
       <ConvexClientProvider>
         <html lang="en" suppressHydrationWarning={true}>
           <body
-            className={`${geistSans.variable} ${geistMono.variable} antialiased dark`}
+            className={`${displayFont.variable} ${bodyFont.variable} ${monoFont.variable} font-sans antialiased dark`}
           >
             <ThemeProvider
               attribute="data-theme"

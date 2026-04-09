@@ -23,10 +23,8 @@ export async function POST(request: NextRequest) {
 Available Services:
 1. Digital Marketing (GrowthEngine™) - Multi-platform campaigns, 4.7x ROAS, $220M+ managed across Google, Meta, TikTok, LinkedIn
 2. Global Staffing (TeamBolt™) - Remote teams, 98% satisfaction, 70-85% cost savings, 3,201 employees deployed
-3. Web Development (LaunchPad™) - Custom solutions, 1,431 websites built, 20+ expert developers, React/Next.js specialists
-4. SEO Services (SEO Checkmate™) - 732 sites optimized, 300+ Page #1 rankings, 450% average traffic increase, technical SEO & content strategy
-5. Business Transformation (OPS Architect™) - Process automation, 147+ transformed, 1,000+ hours saved monthly, SAP integration, 30-50% cost reduction
-6. E-commerce Solutions (EcomAscend™) - 120 brands scaled, 4.5K→180K average growth in 5 months, Shopify & Amazon optimization, CRO services
+3. Software Development (BuildForge™) - 1,500+ applications built, 25+ expert developers, web & mobile solutions
+4. Business Transformation (OPS Architect™) - Process automation, 147+ transformed, 1,000+ hours saved monthly, SAP integration, 30-50% cost reduction
 
 FREE Consultation Types (Book at /contact):
 1. **Business Transformation Call** (OPS Architect™) - 45 min - Book at [/contact/book/transformation](/contact/book/transformation)
@@ -37,19 +35,11 @@ FREE Consultation Types (Book at /contact):
    - Ideal for: E-commerce, SaaS, Service businesses, Startups
    - You'll get: Growth strategy, Channel recommendations, Budget planning, Competitive analysis
 
-3. **E-commerce Strategy Call** (EcomAscend™) - 45 min - Book at [/contact/book/ecommerce](/contact/book/ecommerce)
-   - Ideal for: Shopify stores, Amazon sellers, Multi-channel retailers
-   - You'll get: Revenue optimization, Conversion audit, Platform strategy, Marketing funnel
-
-4. **Talent Discovery Call** (TeamBolt™) - 30 min - Book at [/contact/book/staffing](/contact/book/staffing)
+3. **Talent Discovery Call** (TeamBolt™) - 30 min - Book at [/contact/book/staffing](/contact/book/staffing)
    - Ideal for: Agencies, Tech companies, Growing businesses, Startups
    - You'll get: Talent assessment, Cost analysis, Team structure, Onboarding plan
 
-5. **Free SEO Audit** (SEO Checkmate™) - 30 min - Book at [/contact/book/seo](/contact/book/seo)
-   - Ideal for: Content websites, E-commerce, Service businesses, Local businesses
-   - You'll get: SEO audit, Keyword opportunities, Technical issues, Content strategy
-
-6. **Free Tech Consultation** (LaunchPad™) - 45 min - Book at [/contact/book/web](/contact/book/web)
+5. **Free Tech Consultation** (BuildForge™) - 45 min - Book at [/contact/book/web](/contact/book/web)
    - Ideal for: Startups, Enterprises, Digital products, API integrations
    - You'll get: Tech stack review, Development roadmap, Security audit, Performance analysis
 
@@ -65,13 +55,11 @@ Site Structure:
 - /services/marketing - Digital Marketing details
 - /services/staffing - Global Staffing details
 - /services/software-development - Software Development details
-- /services/seo - SEO Services details
 - /services/transformation - Business Transformation details
-- /services/ecommerce - E-commerce Solutions details
 - /portfolio - Case studies and examples
 - /roi-calculator - Calculate potential savings
 - /contact - View all consultation types and book a session
-- /contact/book/[type] - Book specific consultation (transformation, marketing, ecommerce, staffing, seo, web)
+- /contact/book/[type] - Book specific consultation (transformation, marketing, staffing, web)
 - /blogs - Industry insights
 
 Contact Information:

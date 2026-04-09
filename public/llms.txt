@@ -104,16 +104,14 @@ Consultation: https://www.expertsolutionoutsourcingbpo.com/contact (Free consult
 ## Service-Specific Pages
 
 - Business Transformation: https://www.expertsolutionoutsourcingbpo.com/services/transformation
-- E-commerce Services: https://www.expertsolutionoutsourcingbpo.com/services/ecommerce
 - Digital Marketing: https://www.expertsolutionoutsourcingbpo.com/services/marketing
 - Staffing Solutions: https://www.expertsolutionoutsourcingbpo.com/services/staffing
-- SEO Services: https://www.expertsolutionoutsourcingbpo.com/services/seo
 - Software Development: https://www.expertsolutionoutsourcingbpo.com/services/software-development
 
 ## Frequently Asked Questions
 
 Q: What services does Expert Solution Outsourcing provide?
-A: We provide comprehensive business transformation services including: Business Process Automation, Digital Marketing, E-commerce Development, Remote Staffing, SEO Optimization, and Software Development (Web & Mobile).
+A: We provide comprehensive business transformation services including: Business Process Automation, Digital Marketing, Remote Staffing, and Software Development (Web & Mobile).
 
 Q: How many businesses has Expert Solution transformed?
 A: We have transformed over 147 businesses across 19+ countries, with $220M+ in managed ad spend and 3,201+ employees deployed globally.

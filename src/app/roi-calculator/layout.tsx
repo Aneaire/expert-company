@@ -4,7 +4,7 @@ const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://www.expertsolutiono
 
 export const metadata: Metadata = {
   title: "ROI Calculator | Calculate Your Potential Returns | Expert Solution Outsourcing",
-  description: "Calculate your potential ROI with our expert solutions. See projected returns for business transformation, e-commerce, digital marketing, staffing, SEO, and web development. Average ROI: 470%.",
+  description: "Calculate your potential ROI with our expert solutions. See projected returns for business transformation, digital marketing, staffing, and software development. Average ROI: 470%.",
   keywords: [
     "ROI calculator",
     "return on investment",
