@@ -185,7 +185,7 @@ function generateJsonLd() {
         name: 'What services does Expert Solution Outsourcing provide?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'We provide four core services: Digital Marketing (GrowthEngine), Global Staffing (TeamBolt), Software Development (BuildForge), and AI Business Automation (OPS Architect). Each service uses our proprietary frameworks to deliver measurable results.',
+          text: 'We provide four core services: Digital Marketing (GrowthEngine), Global Staffing (TeamBolt), Software Development (BuildForge), and Business Transformation (OPS Architect). Each service uses our proprietary frameworks to deliver measurable results.',
         },
       },
       {

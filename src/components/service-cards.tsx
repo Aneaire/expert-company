@@ -29,7 +29,7 @@ const services = [
     number: "03",
   },
   {
-    title: "AI Business Automation",
+    title: "Business Transformation",
     framework: "OPS Architect™",
     description: "147+ businesses automated with custom AI agents and LLM workflows. Save 1,000+ hours monthly and cut operational costs by 40%+.",
     href: "/services/transformation",

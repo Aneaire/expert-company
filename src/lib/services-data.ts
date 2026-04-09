@@ -285,7 +285,7 @@ export const servicesData: Record<string, ServiceData> = {
   },
   transformation: {
     slug: "transformation",
-    title: "AI Business Automation",
+    title: "Business Transformation",
     framework: "OPS Architect™",
     tagline: "Replace Manual Work with Intelligent AI Systems",
     description: "147+ businesses automated with AI agents, LLM workflows, and smart integrations — saving 1,000+ hours monthly and cutting operational costs by 40%+.",
