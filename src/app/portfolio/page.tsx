@@ -50,7 +50,7 @@ export default function PortfolioPage() {
       industry: "Manufacturing",
       location: "Canada",
       framework: "OPS Architect™",
-      tags: ["Process Automation", "SAP Integration", "Zapier", "Workflow Design"],
+      tags: ["Process Automation", "SAP Integration", "n8n", "Workflow Design"],
       challenge: "Manual processes causing 40+ hours weekly in administrative overhead",
       solution: "Implemented comprehensive automation framework integrating SAP, inventory management, and customer service",
       results: {

@@ -289,7 +289,7 @@ export const servicesData: Record<string, ServiceData> = {
     framework: "OPS Architect™",
     tagline: "Replace Manual Work with Intelligent AI Systems",
     description: "147+ businesses automated with AI agents, LLM workflows, and smart integrations — saving 1,000+ hours monthly and cutting operational costs by 40%+.",
-    longDescription: "OPS Architect™ installs AI at the core of your operations. We deploy custom AI agents, large language model (LLM) workflows, and intelligent automation that eliminate repetitive work, accelerate decisions, and free your team to focus on what matters. From AI-powered document processing and customer handling to full end-to-end workflow automation using tools like Make, Zapier, and custom-built AI pipelines — we've transformed 147+ businesses across every major industry.",
+    longDescription: "OPS Architect™ installs AI at the core of your operations. We deploy custom AI agents, large language model (LLM) workflows, and intelligent automation that eliminate repetitive work, accelerate decisions, and free your team to focus on what matters. From AI-powered document processing and customer handling to full end-to-end workflow automation using tools like Make, n8n, and custom-built AI pipelines — we've transformed 147+ businesses across every major industry.",
     icon: "⚡",
     gradient: "from-indigo-500 to-purple-500",
     shadowColor: "rgba(99, 102, 241, 0.5)",
@@ -302,7 +302,7 @@ export const servicesData: Record<string, ServiceData> = {
       "AI-Powered Document Processing",
       "Intelligent CRM & Lead Automation",
       "Multi-Step AI Pipeline Design",
-      "Make & Zapier AI Integration",
+      "Make & n8n AI Integration",
       "AI Customer Support & Ticketing",
       "Predictive Analytics & Reporting"
     ],
@@ -342,7 +342,7 @@ export const servicesData: Record<string, ServiceData> = {
       },
       {
         question: "What AI tools and models do you work with?",
-        answer: "We work with the full AI ecosystem: OpenAI (GPT-4o), Anthropic (Claude), Google Gemini, and open-source models like LLaMA. For orchestration and automation, we build on Make, Zapier, n8n, LangChain, and custom-built pipelines depending on your needs."
+        answer: "We work with the full AI ecosystem: OpenAI (GPT-4o), Anthropic (Claude), Google Gemini, and open-source models like LLaMA. For orchestration and automation, we build on Make, n8n, LangChain, and custom-built pipelines depending on your needs."
       },
       {
         question: "Will AI automation work with our existing software stack?",
@@ -358,8 +358,8 @@ export const servicesData: Record<string, ServiceData> = {
       }
     ],
     relatedServices: ["staffing", "software-development", "marketing"],
-    keywords: ["AI business automation", "AI agents for business", "LLM workflow automation", "AI process automation", "ChatGPT business integration", "intelligent automation", "Make Zapier AI", "AI digital transformation"],
-    metaDescription: "Automate your business with custom AI agents and LLM workflows. 147+ businesses transformed, 1,000+ hours saved monthly. Expert AI automation using GPT-4, Claude, Make & Zapier.",
+    keywords: ["AI business automation", "AI agents for business", "LLM workflow automation", "AI process automation", "ChatGPT business integration", "intelligent automation", "Make n8n AI", "AI digital transformation"],
+    metaDescription: "Automate your business with custom AI agents and LLM workflows. 147+ businesses transformed, 1,000+ hours saved monthly. Expert AI automation using GPT-4, Claude, Make, n8n.",
     iconComponent: Zap
   },
 }
