@@ -285,11 +285,11 @@ export const servicesData: Record<string, ServiceData> = {
   },
   transformation: {
     slug: "transformation",
-    title: "Business Transformation",
+    title: "AI Business Automation",
     framework: "OPS Architect™",
-    tagline: "Streamline Operations and Accelerate Growth",
-    description: "147+ businesses transformed with 1,000+ hours saved monthly. Process automation, SAP integration, and workflow optimization.",
-    longDescription: "OPS Architect™ transforms how your business operates. We've helped 147+ companies streamline their operations, saving over 1,000 hours monthly through intelligent automation and optimized workflows. From SAP integrations to custom process automation, we identify bottlenecks and implement solutions that drive efficiency and scalability.",
+    tagline: "Replace Manual Work with Intelligent AI Systems",
+    description: "147+ businesses automated with AI agents, LLM workflows, and smart integrations — saving 1,000+ hours monthly and cutting operational costs by 40%+.",
+    longDescription: "OPS Architect™ installs AI at the core of your operations. We deploy custom AI agents, large language model (LLM) workflows, and intelligent automation that eliminate repetitive work, accelerate decisions, and free your team to focus on what matters. From AI-powered document processing and customer handling to full end-to-end workflow automation using tools like Make, Zapier, and custom-built AI pipelines — we've transformed 147+ businesses across every major industry.",
     icon: "⚡",
     gradient: "from-indigo-500 to-purple-500",
     shadowColor: "rgba(99, 102, 241, 0.5)",
@@ -297,69 +297,69 @@ export const servicesData: Record<string, ServiceData> = {
     statValue: 147,
     statSuffix: "+ Transformed",
     features: [
-      "Process Automation & RPA",
-      "Custom Workflow Design",
-      "System Integration (SAP, ERP)",
-      "Change Management Support",
-      "Performance Metrics & KPIs",
-      "Digital Transformation Strategy",
-      "Legacy System Modernization",
-      "Business Process Optimization"
+      "Custom AI Agent Development",
+      "LLM Workflow Automation (GPT-4, Claude)",
+      "AI-Powered Document Processing",
+      "Intelligent CRM & Lead Automation",
+      "Multi-Step AI Pipeline Design",
+      "Make & Zapier AI Integration",
+      "AI Customer Support & Ticketing",
+      "Predictive Analytics & Reporting"
     ],
     benefits: [
-      "1,000+ hours saved monthly on average",
-      "147+ successful transformations",
-      "Reduced operational costs by 40%+",
-      "Improved accuracy and compliance",
-      "Scalable processes for growth"
+      "1,000+ hours reclaimed monthly through AI automation",
+      "147+ businesses fully transformed with AI systems",
+      "40%+ reduction in operational costs on average",
+      "AI agents that work 24/7 with zero downtime",
+      "Scalable automation that grows with your business"
     ],
     process: [
       {
         step: "01",
-        title: "Process Discovery",
-        description: "We map your current operations, identify inefficiencies, and document pain points through stakeholder interviews and workflow analysis."
+        title: "AI Opportunity Audit",
+        description: "We map your current workflows, identify the highest-value automation targets, and pinpoint exactly where AI will have the biggest impact on time and cost."
       },
       {
         step: "02",
-        title: "Solution Design",
-        description: "Our architects design optimized processes and automation solutions tailored to your specific business needs and technology environment."
+        title: "AI Architecture Design",
+        description: "Our engineers design a tailored AI automation stack — selecting the right models, tools, and integration points to fit your existing systems and business logic."
       },
       {
         step: "03",
-        title: "Implementation",
-        description: "We build and deploy automation, integrate systems, and implement new workflows with minimal disruption to ongoing operations."
+        title: "Build & Deploy",
+        description: "We build, test, and deploy your AI agents and automated workflows with zero disruption to live operations, integrating seamlessly with your existing tools."
       },
       {
         step: "04",
-        title: "Optimization & Training",
-        description: "We train your team, monitor performance, and continuously refine processes to maximize ROI and ensure long-term success."
+        title: "Monitor & Evolve",
+        description: "We track performance, retrain models as your business changes, and continuously expand your AI capabilities to stay ahead of the curve."
       }
     ],
     faqs: [
       {
-        question: "What types of processes can you automate?",
-        answer: "We automate a wide range of processes including data entry, invoice processing, reporting, customer onboarding, HR tasks, inventory management, and custom workflows. If it's repetitive and rule-based, we can likely automate it."
+        question: "What kinds of tasks can AI agents handle?",
+        answer: "AI agents can handle a wide range of tasks including customer support triage, lead qualification, invoice and document processing, report generation, scheduling, data extraction, internal Q&A, and complex multi-step research workflows. If it involves reading, writing, reasoning, or repeating — an AI agent can do it."
       },
       {
-        question: "How much time and money can automation really save?",
-        answer: "Our clients average 1,000+ hours saved monthly and 40%+ reduction in operational costs. Specific savings depend on your current processes, but we provide detailed ROI projections before any project begins."
+        question: "What AI tools and models do you work with?",
+        answer: "We work with the full AI ecosystem: OpenAI (GPT-4o), Anthropic (Claude), Google Gemini, and open-source models like LLaMA. For orchestration and automation, we build on Make, Zapier, n8n, LangChain, and custom-built pipelines depending on your needs."
       },
       {
-        question: "Do you work with existing systems like SAP?",
-        answer: "Absolutely. We specialize in integrating with enterprise systems including SAP, Oracle, Salesforce, Microsoft Dynamics, and custom ERP solutions. We work within your existing technology ecosystem."
+        question: "Will AI automation work with our existing software stack?",
+        answer: "Yes. Our integrations cover all major business tools including Salesforce, HubSpot, Notion, Slack, Google Workspace, Microsoft 365, SAP, and hundreds more. We build AI layers on top of your existing stack — not replacing it."
       },
       {
-        question: "How long does a typical transformation project take?",
-        answer: "Project duration varies based on scope. Quick-win automations can be deployed in 4-6 weeks, while comprehensive transformations typically take 3-6 months. We phase projects to deliver value incrementally."
+        question: "How fast can we see results?",
+        answer: "Most clients have their first AI automation live within 2–4 weeks. Full-scale transformations covering multiple departments typically take 6–12 weeks. We prioritize quick wins early so you see ROI before the project is complete."
       },
       {
-        question: "How do you handle change management?",
-        answer: "Successful transformation requires people buy-in. We include change management in every project, providing training, documentation, and stakeholder communication to ensure smooth adoption."
+        question: "Do we need a technical team to manage AI systems after launch?",
+        answer: "No. We build AI systems designed for non-technical teams to monitor and operate. We also offer ongoing managed services where we handle all maintenance, model updates, and expansions on your behalf."
       }
     ],
     relatedServices: ["staffing", "software-development", "marketing"],
-    keywords: ["business process automation", "digital transformation", "SAP integration", "workflow optimization", "RPA implementation", "operational efficiency", "process improvement", "business consulting"],
-    metaDescription: "Transform your operations with OPS Architect™. 147+ businesses transformed, 1,000+ hours saved monthly. Expert process automation, SAP integration & workflow optimization.",
+    keywords: ["AI business automation", "AI agents for business", "LLM workflow automation", "AI process automation", "ChatGPT business integration", "intelligent automation", "Make Zapier AI", "AI digital transformation"],
+    metaDescription: "Automate your business with custom AI agents and LLM workflows. 147+ businesses transformed, 1,000+ hours saved monthly. Expert AI automation using GPT-4, Claude, Make & Zapier.",
     iconComponent: Zap
   },
 }

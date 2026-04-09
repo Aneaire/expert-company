@@ -29,9 +29,9 @@ const services = [
     number: "03",
   },
   {
-    title: "Business Transformation",
+    title: "AI Business Automation",
     framework: "OPS Architect™",
-    description: "147+ businesses transformed with 1,000+ hours saved monthly. Process automation, SAP integration, and workflow optimization.",
+    description: "147+ businesses automated with custom AI agents and LLM workflows. Save 1,000+ hours monthly and cut operational costs by 40%+.",
     href: "/services/transformation",
     stats: "147+ Transformed",
     number: "04",

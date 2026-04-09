@@ -20,7 +20,7 @@ export default function ROICalculatorPage() {
   const [showResults, setShowResults] = useState(false)
 
   const services = [
-    { id: "transformation", name: "Business Transformation", framework: "OPS Architect™", description: "Process automation and optimization", avgROI: "350%", timeToROI: "3-4 months" },
+    { id: "transformation", name: "AI Business Automation", framework: "OPS Architect™", description: "AI agents, LLM workflows, and intelligent automation", avgROI: "350%", timeToROI: "3-4 months" },
     { id: "marketing", name: "Digital Marketing", framework: "GrowthEngine™", description: "Customer acquisition and scaling", avgROI: "470%", timeToROI: "1-2 months" },
     { id: "staffing", name: "Staffing Solutions", framework: "TeamBolt™", description: "Cost-effective talent deployment", avgROI: "280%", timeToROI: "1 month" },
     { id: "web", name: "Web Development", framework: "BuildForge™", description: "Custom platforms and applications", avgROI: "310%", timeToROI: "3-5 months" },

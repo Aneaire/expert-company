@@ -21,12 +21,12 @@ const consultationTypes: Record<string, {
 }> = {
   transformation: {
     id: "transformation",
-    title: "Business Transformation Call",
+    title: "AI Automation Strategy Call",
     framework: "OPS Architect™",
     duration: "45 minutes",
-    description: "Perfect for businesses looking to streamline operations and automate processes",
-    idealFor: ["Manufacturing", "Logistics", "Operations", "Process-heavy businesses"],
-    outcomes: ["Process mapping", "Automation roadmap", "ROI analysis", "Implementation timeline"]
+    description: "For businesses ready to deploy AI agents, LLM workflows, and intelligent automation to eliminate manual work and scale faster",
+    idealFor: ["Operations-heavy businesses", "E-commerce & logistics", "Professional services", "Any team doing repetitive work"],
+    outcomes: ["AI opportunity audit", "Automation roadmap", "ROI projection", "Recommended AI stack"]
   },
   marketing: {
     id: "marketing",

@@ -17,7 +17,7 @@ const testimonials = [
     company: "Manufacturing Pro",
     location: "Toronto, Canada",
     industry: "Manufacturing",
-    quote: "The OPS Architect™ framework saved us over 1,000 hours monthly in manual processes. Their automation expertise has completely transformed how we operate.",
+    quote: "The OPS Architect™ AI automation saved us over 1,000 hours monthly. Their AI agents handle everything from document processing to reporting — it's like having a tireless digital workforce.",
     results: "1,000+ hours saved monthly"
   },
   {

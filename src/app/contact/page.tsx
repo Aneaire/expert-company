@@ -64,10 +64,10 @@ export default function ContactPage() {
   const consultationTypes = [
     {
       id: "transformation",
-      title: "Business Transformation Call",
+      title: "AI Automation Strategy Call",
       framework: "OPS Architect™",
       duration: "45 minutes",
-      description: "Perfect for businesses looking to streamline operations and automate processes",
+      description: "For businesses ready to deploy AI agents and intelligent automation to eliminate manual work",
       idealFor: ["Manufacturing", "Logistics", "Operations", "Process-heavy businesses"],
       outcomes: ["Process mapping", "Automation roadmap", "ROI analysis", "Implementation timeline"]
     },
