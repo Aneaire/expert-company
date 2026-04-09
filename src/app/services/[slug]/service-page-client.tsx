@@ -10,28 +10,27 @@ interface ServicePageClientProps {
   gradient: string
 }
 
-export function ServicePageClient({ faqs, gradient }: ServicePageClientProps) {
+export function ServicePageClient({ faqs }: ServicePageClientProps) {
   const [openIndex, setOpenIndex] = useState<number | null>(0)
 
   return (
-    <div className="space-y-4">
+    <div className="divide-y divide-border border border-border">
       {faqs.map((faq, index) => (
         <motion.div
           key={index}
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: index * 0.1 }}
+          transition={{ duration: 0.4, delay: index * 0.04 }}
           viewport={{ once: true }}
-          className="bg-slate-800/50 backdrop-blur-sm rounded-2xl border border-white/10 overflow-hidden"
         >
           <button
             onClick={() => setOpenIndex(openIndex === index ? null : index)}
-            className="w-full px-6 py-5 flex items-center justify-between text-left hover:bg-white/5 transition-colors"
+            className="w-full px-6 py-5 flex items-center justify-between text-left bg-background hover:bg-surface transition-colors duration-[var(--duration-fast)]"
             aria-expanded={openIndex === index}
           >
-            <h3 className="text-lg font-semibold text-white pr-4">{faq.question}</h3>
+            <h3 className="text-base font-semibold text-foreground pr-4">{faq.question}</h3>
             <ChevronDown
-              className={`w-5 h-5 text-gray-400 transition-transform duration-300 flex-shrink-0 ${
+              className={`w-5 h-5 text-muted-foreground transition-transform duration-300 flex-shrink-0 ${
                 openIndex === index ? 'rotate-180' : ''
               }`}
             />
@@ -44,9 +43,8 @@ export function ServicePageClient({ faqs, gradient }: ServicePageClientProps) {
                 exit={{ height: 0, opacity: 0 }}
                 transition={{ duration: 0.3 }}
               >
-                <div className="px-6 pb-5">
-                  <div className={`w-full h-px bg-gradient-to-r ${gradient} opacity-30 mb-4`}></div>
-                  <p className="text-gray-300 leading-relaxed">{faq.answer}</p>
+                <div className="px-6 pb-5 bg-surface">
+                  <p className="text-muted-foreground leading-relaxed">{faq.answer}</p>
                 </div>
               </motion.div>
             )}
