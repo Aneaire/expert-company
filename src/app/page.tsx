@@ -197,20 +197,34 @@ export default function Home() {
       <Header />
       <main>
         {/* Hero Section */}
-        <section className="pt-28 sm:pt-32 lg:pt-40 pb-20 sm:pb-28 lg:pb-36">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <section className="relative pt-28 sm:pt-32 lg:pt-40 pb-20 sm:pb-28 lg:pb-36 overflow-hidden">
+          {/* Video background */}
+          <video
+            autoPlay
+            muted
+            loop
+            playsInline
+            className="absolute inset-0 w-full h-full object-cover"
+            aria-hidden="true"
+          >
+            <source src="/videos/hero-bg.mp4" type="video/mp4" />
+          </video>
+          {/* Dark overlay for readability */}
+          <div className="absolute inset-0 bg-black/65" aria-hidden="true" />
+
+          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl">
               <div className="flex items-center gap-2 mb-8">
                 <span className="w-2 h-2 bg-brand rounded-full"></span>
-                <span className="text-sm text-muted-foreground font-medium">Trusted by 147+ businesses worldwide</span>
+                <span className="text-sm text-white/70 font-medium">Trusted by 147+ businesses worldwide</span>
               </div>
 
-              <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold text-foreground leading-[1.1] mb-6 tracking-tight">
+              <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold text-white leading-[1.1] mb-6 tracking-tight">
                 Transform your business with{' '}
                 <span className="text-brand">proven frameworks</span>
               </h1>
 
-              <p className="text-lg sm:text-xl text-muted-foreground leading-relaxed mb-10">
+              <p className="text-lg sm:text-xl text-white/70 leading-relaxed mb-10">
                 Join 147+ businesses across 19+ countries that have revolutionized their operations.
                 From process automation saving 1,000+ hours monthly to digital marketing managing
                 $220M+ in ad spend, we deliver measurable results.
@@ -228,15 +242,15 @@ export default function Home() {
                 </a>
                 <a
                   href="/services"
-                  className="inline-flex items-center justify-center px-8 py-4 border border-border text-foreground hover:bg-secondary font-semibold transition-colors duration-[var(--duration-fast)] text-base"
+                  className="inline-flex items-center justify-center px-8 py-4 border border-white/25 text-white hover:bg-white/10 font-semibold transition-colors duration-[var(--duration-fast)] text-base"
                 >
                   Explore Our Services
                 </a>
               </div>
             </div>
 
-            {/* Trust indicators - left aligned */}
-            <div className="flex flex-wrap gap-x-8 gap-y-3 text-sm text-muted-foreground">
+            {/* Trust indicators */}
+            <div className="flex flex-wrap gap-x-8 gap-y-3 text-sm text-white/60">
               <div className="flex items-center gap-2">
                 <svg className="w-4 h-4 text-brand" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
