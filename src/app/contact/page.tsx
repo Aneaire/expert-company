@@ -7,7 +7,6 @@ import { Label } from "@/components/ui/label"
 import { Calendar, Clock, Users, Target, TrendingUp, CheckCircle, Mail, Phone, MessageSquare, ArrowRight, Loader2 } from "lucide-react"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
-import { BookingWidget } from "@/components/booking-widget"
 import Link from "next/link"
 
 const itemVariants = {
@@ -178,7 +177,16 @@ export default function ContactPage() {
           >
             {activeTab === 'meeting' ? (
               <div className="border border-border bg-background">
-                <BookingWidget noPaddingX />
+                <div className="w-full overflow-hidden">
+                  <iframe
+                    src="https://cal.com/aneaire-dl8uys?embed=true&theme=dark"
+                    width="100%"
+                    height="700"
+                    frameBorder="0"
+                    style={{ border: 0, display: 'block' }}
+                    title="Book a Consultation"
+                  />
+                </div>
                 <p className="text-center text-sm text-muted-foreground py-6 border-t border-border">
                   Or{' '}
                   <button onClick={() => setActiveTab('email')} className="text-brand hover:text-brand-hover underline">
