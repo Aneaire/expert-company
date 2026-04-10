@@ -17,8 +17,6 @@ export function BlogTOC({ content }: BlogTOCProps) {
   const tocItems = useMemo(() => {
     const parseTOC = (html: string): TOCItem[] => {
       const items: TOCItem[] = [];
-
-      // Match h2 and h3 tags and capture the text content (group 3)
       const headingRegex = /<(h[23])([^>]*)>([^<]+)<\/\1>/gi;
       let match;
       let index = 0;
@@ -31,14 +29,11 @@ export function BlogTOC({ content }: BlogTOCProps) {
           .replace(/[^a-z0-9\s-]/g, '')
           .replace(/\s+/g, '-')
           .substring(0, 50)}`;
-
         items.push({ id, text, level });
         index++;
       }
-
       return items;
     };
-
     return parseTOC(content);
   }, [content]);
 
@@ -48,11 +43,7 @@ export function BlogTOC({ content }: BlogTOCProps) {
       const offset = 100;
       const elementPosition = element.getBoundingClientRect().top;
       const offsetPosition = elementPosition + window.pageYOffset - offset;
-
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: 'smooth'
-      });
+      window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
     }
   };
 
@@ -60,9 +51,9 @@ export function BlogTOC({ content }: BlogTOCProps) {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8" suppressHydrationWarning>
-      <div className="p-6 bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl">
-        <h2 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
-          <List className="w-5 h-5 text-purple-400" />
+      <div className="p-6 border border-border bg-surface">
+        <h2 className="text-sm font-semibold text-foreground uppercase tracking-widest mb-4 flex items-center gap-2">
+          <List className="w-4 h-4 text-brand" />
           Table of Contents
         </h2>
         <ul className="space-y-2 columns-1 sm:columns-2">
@@ -71,7 +62,7 @@ export function BlogTOC({ content }: BlogTOCProps) {
               <button
                 onClick={() => scrollToHeading(item.id)}
                 className={`
-                  text-left text-gray-400 hover:text-purple-400 transition-colors
+                  text-left text-muted-foreground hover:text-brand transition-colors duration-[var(--duration-fast)]
                   ${item.level === 3 ? 'ml-4 text-sm' : 'text-base'}
                 `}
               >

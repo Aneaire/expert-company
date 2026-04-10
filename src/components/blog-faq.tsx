@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { HelpCircle, ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import Script from "next/script";
 
 interface FAQItem {
@@ -18,7 +18,6 @@ export function BlogFAQ({ faqs }: BlogFAQProps) {
 
   if (!faqs || faqs.length === 0) return null;
 
-  // Generate FAQPage structured data
   const faqSchema = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -40,39 +39,38 @@ export function BlogFAQ({ faqs }: BlogFAQProps) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
 
-      <section className="space-y-8 my-16 md:my-20">
+      <section className="my-16 md:my-20">
         <div className="max-w-4xl mx-auto">
-          <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-8 md:mb-10 flex items-center gap-3">
-            <HelpCircle className="w-8 h-8 text-purple-400 flex-shrink-0" />
-            Frequently Asked Questions
-          </h2>
+          <div className="mb-10">
+            <p className="text-sm font-medium text-brand uppercase tracking-widest mb-4">FAQ</p>
+            <h2 className="font-display text-2xl md:text-3xl lg:text-4xl font-bold text-foreground">
+              Frequently Asked Questions
+            </h2>
+          </div>
 
-          <div className="space-y-4 md:space-y-6">
+          <div className="divide-y divide-border border border-border">
             {faqs.map((faq, index) => (
-              <div
-                key={index}
-                className="bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 overflow-hidden"
-              >
+              <div key={index}>
                 <button
                   onClick={() => setOpenIndex(openIndex === index ? null : index)}
-                  className="w-full text-left p-5 md:p-6 lg:p-8 flex items-start justify-between gap-4 hover:bg-white/5 transition-colors"
+                  className="w-full text-left p-5 md:p-6 flex items-start justify-between gap-4 bg-background hover:bg-surface transition-colors duration-[var(--duration-fast)]"
                   aria-expanded={openIndex === index}
                   aria-controls={`faq-answer-${index}`}
                 >
-                  <h3 className="text-lg md:text-xl font-semibold text-white leading-snug">
+                  <h3 className="text-base md:text-lg font-semibold text-foreground leading-snug">
                     {faq.question}
                   </h3>
-                  {openIndex === index ? (
-                    <ChevronUp className="w-5 h-5 text-purple-400 flex-shrink-0 mt-1" />
-                  ) : (
-                    <ChevronDown className="w-5 h-5 text-purple-400 flex-shrink-0 mt-1" />
-                  )}
+                  <ChevronDown
+                    className={`w-5 h-5 text-muted-foreground flex-shrink-0 mt-0.5 transition-transform duration-300 ${
+                      openIndex === index ? 'rotate-180' : ''
+                    }`}
+                  />
                 </button>
 
                 {openIndex === index && (
                   <div
                     id={`faq-answer-${index}`}
-                    className="px-5 md:px-6 lg:px-8 pb-5 md:pb-6 lg:pb-8 pt-2 text-gray-300 text-base md:text-lg leading-relaxed"
+                    className="px-5 md:px-6 pb-5 md:pb-6 bg-surface text-muted-foreground text-base leading-relaxed"
                   >
                     <div
                       className="prose prose-invert max-w-none"
