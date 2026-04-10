@@ -5,7 +5,7 @@
 - `bun run build` - Build for production (runs TypeScript check)
 - `bun run lint` - Run ESLint (Next.js config)
 - `bun start` - Start production server
-- No test framework configured - add Vitest/Jest if needed for running single tests
+- No test framework configured - add Vitest/Jest if needed for running single tests 
 
 ## Code Style
 - **Framework**: Next.js 16 App Router, React 19, TypeScript (strict mode)
