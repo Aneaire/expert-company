@@ -6,7 +6,7 @@
 - `bun run lint` - Run ESLint (Next.js config)
 - `bun start` - Start production server
 - No test framework configured - add Vitest/Jest if needed for running single tests 
-
+ 
 ## Code Style
 - **Framework**: Next.js 16 App Router, React 19, TypeScript (strict mode)
 - **Styling**: Tailwind CSS v4, shadcn/ui (new-york), lucide icons, class-variance-authority
