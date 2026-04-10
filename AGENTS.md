@@ -1,7 +1,7 @@
 # Agent Guidelines
 
 ## Commands 
-- `bun dev` - Start development server (Turbopack)
+- `bun dev` - Start development server (Turbopack) 
 - `bun run build` - Build for production (runs TypeScript check)
 - `bun run lint` - Run ESLint (Next.js config)
 - `bun start` - Start production server
