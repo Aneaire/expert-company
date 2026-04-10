@@ -9,7 +9,7 @@ A modern, responsive website for Expert Solution Outsourcing - a global business
 - **Interactive Elements**: 3D animations, animated counters, smooth transitions
 - **Performance Optimized**: Optimized images, lazy loading, efficient bundling
 - **SEO Ready**: Meta tags, structured data, semantic HTML
-- **Database Integration**: Drizzle ORM with libsql client
+- **Database**: Convex real-time database
 
 ## 🛠️ Tech Stack
 
@@ -17,7 +17,7 @@ A modern, responsive website for Expert Solution Outsourcing - a global business
 - **Language**: TypeScript
 - **Styling**: Tailwind CSS v4
 - **UI Components**: shadcn/ui (New York style)
-- **Database**: Drizzle ORM + libsql
+- **Database**: Convex
 - **Animations**: Framer Motion
 - **3D Graphics**: React Three Fiber
 - **Icons**: Lucide React

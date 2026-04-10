@@ -14,7 +14,7 @@
 - **Formatting**: ESLint (no Prettier), 2-space indentation, single quotes for JSX
 - **Components**: PascalCase, functional with hooks, use `cn()` for class merging
 - **Types**: Explicit types preferred, Zod for validation, avoid `any`
-- **Database**: Drizzle ORM with Turso (libsql), schema in `src/lib/db/schema.ts`
+- **Database**: Convex (real-time database), schema in `convex/schema.ts`
 - **API Routes**: try-catch blocks, NextResponse.json with status codes, console.error for logging
 - **Error Handling**: Descriptive error messages, proper HTTP status codes
 - **Naming**: kebab-case files, PascalCase components/functions, camelCase variables
