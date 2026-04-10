@@ -7,8 +7,8 @@ import { Label } from "@/components/ui/label"
 import { Calendar, Clock, CheckCircle, ArrowLeft, Mail, Loader2 } from "lucide-react"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
-import { BookingWidget } from "@/components/booking-widget"
 import Link from "next/link"
+
 
 const consultationTypes: Record<string, {
   id: string
@@ -18,15 +18,27 @@ const consultationTypes: Record<string, {
   description: string
   idealFor: string[]
   outcomes: string[]
+  calUrl: string
 }> = {
+  "business-transformation": {
+    id: "business-transformation",
+    title: "Business Transformation Strategy Call",
+    framework: "OPS Architect™",
+    duration: "60 minutes",
+    description: "Ready to transform how your business operates? We'll identify where AI, automation, and smarter systems can eliminate bottlenecks, reduce costs, and unlock growth",
+    idealFor: ["Traditional businesses", "SMEs scaling up", "Operations-heavy companies", "Businesses facing inefficiencies"],
+    outcomes: ["Transformation roadmap", "Process audit", "Cost reduction plan", "Implementation timeline"],
+    calUrl: "https://cal.com/aneaire-dl8uys/business-transformation-strategy-call"
+  },
   transformation: {
     id: "transformation",
     title: "AI Automation Strategy Call",
     framework: "OPS Architect™",
-    duration: "45 minutes",
+    duration: "60 minutes",
     description: "For businesses ready to deploy AI agents, LLM workflows, and intelligent automation to eliminate manual work and scale faster",
     idealFor: ["Operations-heavy businesses", "E-commerce & logistics", "Professional services", "Any team doing repetitive work"],
-    outcomes: ["AI opportunity audit", "Automation roadmap", "ROI projection", "Recommended AI stack"]
+    outcomes: ["AI opportunity audit", "Automation roadmap", "ROI projection", "Recommended AI stack"],
+    calUrl: "https://cal.com/aneaire-dl8uys/ai-automation-strategy"
   },
   marketing: {
     id: "marketing",
@@ -35,25 +47,28 @@ const consultationTypes: Record<string, {
     duration: "60 minutes",
     description: "Comprehensive marketing strategy session for scaling your customer acquisition",
     idealFor: ["E-commerce", "SaaS", "Service businesses", "Startups"],
-    outcomes: ["Growth strategy", "Channel recommendations", "Budget planning", "Competitive analysis"]
+    outcomes: ["Growth strategy", "Channel recommendations", "Budget planning", "Competitive analysis"],
+    calUrl: "https://cal.com/aneaire-dl8uys/digital-marketing-strategy"
   },
   staffing: {
     id: "staffing",
     title: "Talent Discovery Call",
     framework: "TeamBolt™",
-    duration: "30 minutes",
+    duration: "60 minutes",
     description: "Find the perfect remote talent solution for your growing business needs",
     idealFor: ["Agencies", "Tech companies", "Growing businesses", "Startups"],
-    outcomes: ["Talent assessment", "Cost analysis", "Team structure", "Onboarding plan"]
+    outcomes: ["Talent assessment", "Cost analysis", "Team structure", "Onboarding plan"],
+    calUrl: "https://cal.com/aneaire-dl8uys/talent-discovery-call"
   },
   web: {
     id: "web",
     title: "Free Tech Consultation",
     framework: "BuildForge™",
-    duration: "45 minutes",
+    duration: "60 minutes",
     description: "Technical consultation for web development, migrations, and digital infrastructure",
     idealFor: ["Startups", "Enterprises", "Digital products", "API integrations"],
-    outcomes: ["Tech stack review", "Development roadmap", "Security audit", "Performance analysis"]
+    outcomes: ["Tech stack review", "Development roadmap", "Security audit", "Performance analysis"],
+    calUrl: "https://cal.com/aneaire-dl8uys/free-tech-consultation"
   }
 }
 
@@ -224,7 +239,16 @@ export default function BookConsultationPage({ params }: { params: Promise<{ typ
           >
             {activeTab === 'meeting' ? (
               <div className="border border-border bg-background">
-                <BookingWidget noPaddingX />
+                <div className="w-full overflow-hidden">
+                  <iframe
+                    src={`${consultation.calUrl}?embed=true&theme=dark`}
+                    width="100%"
+                    height="700"
+                    frameBorder="0"
+                    style={{ border: 0, display: 'block' }}
+                    title={`Book ${consultation.title}`}
+                  />
+                </div>
                 <p className="text-center text-sm text-muted-foreground py-6 border-t border-border">
                   Or{' '}
                   <a href={`mailto:support@expertsolutionoutsourcingbpo.com?subject=${encodeURIComponent(consultation.title)}`} className="text-brand hover:text-brand-hover underline">

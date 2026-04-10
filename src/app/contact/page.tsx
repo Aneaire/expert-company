@@ -63,10 +63,19 @@ export default function ContactPage() {
 
   const consultationTypes = [
     {
+      id: "business-transformation",
+      title: "Business Transformation Strategy Call",
+      framework: "OPS Architect™",
+      duration: "60 minutes",
+      description: "Ready to transform how your business operates? We'll identify where smarter systems can eliminate bottlenecks, reduce costs, and unlock growth",
+      idealFor: ["Traditional businesses", "SMEs scaling up", "Operations-heavy companies", "Businesses facing inefficiencies"],
+      outcomes: ["Transformation roadmap", "Process audit", "Cost reduction plan", "Implementation timeline"]
+    },
+    {
       id: "transformation",
       title: "AI Automation Strategy Call",
       framework: "OPS Architect™",
-      duration: "45 minutes",
+      duration: "60 minutes",
       description: "For businesses ready to deploy AI agents and intelligent automation to eliminate manual work",
       idealFor: ["Manufacturing", "Logistics", "Operations", "Process-heavy businesses"],
       outcomes: ["Process mapping", "Automation roadmap", "ROI analysis", "Implementation timeline"]
@@ -84,7 +93,7 @@ export default function ContactPage() {
       id: "staffing",
       title: "Talent Discovery Call",
       framework: "TeamBolt™",
-      duration: "30 minutes",
+      duration: "60 minutes",
       description: "Find the perfect remote talent solution for your growing business needs",
       idealFor: ["Agencies", "Tech companies", "Growing businesses", "Startups"],
       outcomes: ["Talent assessment", "Cost analysis", "Team structure", "Onboarding plan"]
@@ -93,7 +102,7 @@ export default function ContactPage() {
       id: "web",
       title: "Free Tech Consultation",
       framework: "BuildForge™",
-      duration: "45 minutes",
+      duration: "60 minutes",
       description: "Technical consultation for web development, migrations, and digital infrastructure",
       idealFor: ["Startups", "Enterprises", "Digital products", "API integrations"],
       outcomes: ["Tech stack review", "Development roadmap", "Security audit", "Performance analysis"]
