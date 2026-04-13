@@ -1,6 +1,7 @@
 import { Metadata } from "next"
 import Script from "next/script"
 import { Header } from "@/components/header"
+import { HeroTyping } from "@/components/hero-typing"
 import { ServiceCards } from "@/components/service-cards"
 import { Statistics } from "@/components/statistics"
 import { Testimonials } from "@/components/testimonials"
@@ -221,8 +222,7 @@ export default function Home() {
               </div>
 
               <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold text-white leading-[1.1] mb-6 tracking-tight">
-                Transform your business with{' '}
-                <span className="text-brand">proven frameworks</span>
+                <HeroTyping />
               </h1>
 
               <p className="text-lg sm:text-xl text-white/70 leading-relaxed mb-10">

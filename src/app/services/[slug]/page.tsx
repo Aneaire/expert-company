@@ -7,7 +7,6 @@ import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { BlogCarousel } from "@/components/blog-carousel"
 import { AnimatedCounter } from "@/components/animated-counter"
-import { TypingText } from "@/components/typing-text"
 import { getServiceBySlug, getAllServices, getRelatedServices, type ServiceData } from "@/lib/services-data"
 import { ServicePageClient } from "./service-page-client"
 
@@ -170,18 +169,7 @@ export default async function ServicePage({ params }: PageProps) {
             <div>
               <p className="text-sm font-semibold text-brand uppercase tracking-widest mb-4">{service.framework}</p>
               <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold text-foreground leading-tight mb-6">
-                {slug === "transformation" ? (
-                  <TypingText
-                    phrases={[
-                      "Business Transformation",
-                      "Automation Solutions",
-                      "Digital Marketing That Scales",
-                      "Smarter Staffing Solutions",
-                    ]}
-                  />
-                ) : (
-                  service.title
-                )}
+                {service.title}
               </h1>
               <p className="text-xl text-foreground font-medium mb-4">{service.tagline}</p>
               <p className="text-lg text-muted-foreground mb-10 leading-relaxed">{service.longDescription}</p>
