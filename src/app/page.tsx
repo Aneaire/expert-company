@@ -5,7 +5,6 @@ import { HeroTyping } from "@/components/hero-typing"
 import { ServiceCards } from "@/components/service-cards"
 import { Statistics } from "@/components/statistics"
 import { Testimonials } from "@/components/testimonials"
-import { PeopleGallery } from "@/components/people-gallery"
 import { BlogCarousel } from "@/components/blog-carousel"
 import { Footer } from "@/components/footer"
 
@@ -275,9 +274,8 @@ export default function Home() {
         </section>
 
         <ServiceCards />
-        <PeopleGallery />
-        <Statistics />
         <Testimonials />
+        <Statistics />
         <BlogCarousel />
       </main>
       <Footer />

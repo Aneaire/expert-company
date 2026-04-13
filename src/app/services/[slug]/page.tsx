@@ -8,6 +8,8 @@ import { Footer } from "@/components/footer"
 import { BlogCarousel } from "@/components/blog-carousel"
 import { AnimatedCounter } from "@/components/animated-counter"
 import { getServiceBySlug, getAllServices, getRelatedServices, type ServiceData } from "@/lib/services-data"
+import { getServiceReviews } from "@/lib/reviews-data"
+import { ServiceTestimonials } from "@/components/service-testimonials"
 import { ServicePageClient } from "./service-page-client"
 
 interface PageProps {
@@ -140,6 +142,7 @@ export default async function ServicePage({ params }: PageProps) {
   if (!service) notFound()
 
   const relatedServices = getRelatedServices(slug)
+  const serviceReviews = getServiceReviews(slug)
   const { serviceSchema, faqSchema, breadcrumbSchema, organizationSchema, howToSchema } = generateJsonLd(service)
 
   return (
@@ -240,21 +243,23 @@ export default async function ServicePage({ params }: PageProps) {
                 ))}
               </ul>
             </div>
-            <div className="border border-border p-8 sm:p-10 bg-surface">
-              <p className="text-xs font-semibold text-brand uppercase tracking-widest mb-6">{service.framework}</p>
-              <blockquote className="text-xl text-foreground italic mb-8 leading-relaxed">
-                &ldquo;Expert Solution&apos;s {service.title.toLowerCase()} transformed our business. The results exceeded our expectations.&rdquo;
-              </blockquote>
-              <div className="flex items-center gap-4">
-                <div className="w-10 h-10 bg-brand flex items-center justify-center text-primary-foreground font-bold text-sm flex-shrink-0">
-                  C
-                </div>
-                <div>
-                  <div className="font-semibold text-foreground text-sm">Satisfied Client</div>
-                  <div className="text-muted-foreground text-xs">Enterprise Customer</div>
+            {serviceReviews.length > 0 && (
+              <div className="border border-border p-8 sm:p-10 bg-surface">
+                <p className="text-xs font-semibold text-brand uppercase tracking-widest mb-6">{service.framework}</p>
+                <blockquote className="text-xl text-foreground italic mb-8 leading-relaxed">
+                  &ldquo;{serviceReviews[0].quote}&rdquo;
+                </blockquote>
+                <div className="flex items-center gap-4">
+                  <div className="w-10 h-10 bg-brand flex items-center justify-center text-primary-foreground font-bold text-sm flex-shrink-0">
+                    {serviceReviews[0].name.split(' ').map(n => n[0]).join('')}
+                  </div>
+                  <div>
+                    <div className="font-semibold text-foreground text-sm">{serviceReviews[0].name}</div>
+                    <div className="text-muted-foreground text-xs">{serviceReviews[0].company}</div>
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       </section>
@@ -292,6 +297,9 @@ export default async function ServicePage({ params }: PageProps) {
           <ServicePageClient faqs={service.faqs} gradient={service.gradient} />
         </div>
       </section>
+
+      {/* Client Reviews */}
+      <ServiceTestimonials reviews={serviceReviews} framework={service.framework} />
 
       {/* Related Services */}
       {relatedServices.length > 0 && (
