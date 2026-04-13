@@ -2,7 +2,7 @@
 
 A modern, responsive website for Expert Solution Outsourcing - a global business transformation company providing innovative frameworks, cutting-edge technology, and exceptional talent deployment across 19+ countries.
 
-## 🚀 Features
+## 🚀 Features 
 
 - **Modern Tech Stack**: Next.js 16 with App Router, React 19, TypeScript
 - **Responsive Design**: Tailwind CSS v4 with shadcn/ui components
