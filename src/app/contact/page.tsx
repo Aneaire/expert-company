@@ -4,19 +4,13 @@ import { useState } from "react"
 import { motion } from "framer-motion"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Calendar, Clock, Users, Target, TrendingUp, CheckCircle, Mail, Phone, MessageSquare, ArrowRight, Loader2 } from "lucide-react"
+import { Calendar, Users, Target, TrendingUp, CheckCircle, Mail, Phone, MessageSquare, ArrowRight, Loader2 } from "lucide-react"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import Link from "next/link"
 
-const itemVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: [0.25, 1, 0.5, 1] as [number, number, number, number] } }
-}
 
 export default function ContactPage() {
-  const [activeTab, setActiveTab] = useState<'meeting' | 'email'>('meeting')
-
   const [emailFormData, setEmailFormData] = useState({ name: "", email: "", message: "" })
   const [isEmailSending, setIsEmailSending] = useState(false)
   const [emailSuccess, setEmailSuccess] = useState(false)
@@ -142,60 +136,11 @@ export default function ContactPage() {
           <div className="max-w-xl mb-10">
             <p className="text-sm font-medium text-brand uppercase tracking-widest mb-4">How to Connect</p>
             <h2 className="font-display text-3xl sm:text-4xl font-bold text-foreground leading-tight">
-              Choose your preferred contact method
+              Send us a message
             </h2>
           </div>
 
-          {/* Tab buttons */}
-          <div className="flex gap-0 mb-8 border border-border w-fit">
-            <button
-              onClick={() => setActiveTab('meeting')}
-              className={`flex items-center gap-2 px-6 py-3 text-sm font-semibold transition-colors duration-[var(--duration-fast)] min-h-[44px] ${
-                activeTab === 'meeting' ? 'bg-brand text-primary-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-secondary'
-              }`}
-            >
-              <Calendar className="w-4 h-4" />
-              Book a Meeting
-            </button>
-            <button
-              onClick={() => setActiveTab('email')}
-              className={`flex items-center gap-2 px-6 py-3 text-sm font-semibold transition-colors duration-[var(--duration-fast)] min-h-[44px] border-l border-border ${
-                activeTab === 'email' ? 'bg-brand text-primary-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-secondary'
-              }`}
-            >
-              <Mail className="w-4 h-4" />
-              Email Us
-            </button>
-          </div>
-
-          <motion.div
-            key={activeTab}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.25, ease: [0.25, 1, 0.5, 1] as [number, number, number, number] }}
-            className="max-w-6xl"
-          >
-            {activeTab === 'meeting' ? (
-              <div className="border border-border bg-background">
-                <div className="w-full overflow-hidden">
-                  <iframe
-                    src="https://cal.com/aneaire-dl8uys?embed=true&theme=dark"
-                    width="100%"
-                    height="700"
-                    frameBorder="0"
-                    style={{ border: 0, display: 'block' }}
-                    title="Book a Consultation"
-                  />
-                </div>
-                <p className="text-center text-sm text-muted-foreground py-6 border-t border-border">
-                  Or{' '}
-                  <button onClick={() => setActiveTab('email')} className="text-brand hover:text-brand-hover underline">
-                    email us
-                  </button>{' '}
-                  directly for urgent inquiries.
-                </p>
-              </div>
-            ) : (
+          <div className="max-w-6xl">
               <div className="border border-border bg-background p-6 sm:p-8 lg:p-10">
                 <div className="max-w-2xl">
                   <h3 className="font-display text-2xl font-bold text-foreground mb-2">Send us a message</h3>
@@ -289,8 +234,7 @@ export default function ContactPage() {
                   </p>
                 </div>
               </div>
-            )}
-          </motion.div>
+          </div>
         </div>
       </section>
 
