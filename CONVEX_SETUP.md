@@ -1,5 +1,5 @@
 # Convex Live Chat Integration
-
+ 
 ## Overview
 The Live Chat component has been successfully integrated with Convex for real-time conversation persistence.
 
