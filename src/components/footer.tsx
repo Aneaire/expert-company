@@ -22,11 +22,11 @@ export function Footer() {
             </p>
             <div className="flex gap-3">
               <a
-                href="https://twitter.com/expertsolution"
-                aria-label="Follow us on X"
+                href="https://www.facebook.com/ExpertSolutionHRClarkus/"
+                aria-label="Follow us on Facebook"
                 className="w-10 h-10 border border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-foreground transition-colors duration-[var(--duration-fast)] min-h-[44px] min-w-[44px]"
               >
-                <span className="text-sm font-bold">𝕏</span>
+                <span className="text-sm font-bold">f</span>
               </a>
               <a
                 href="https://www.linkedin.com/company/expert-solution-outsourcing"

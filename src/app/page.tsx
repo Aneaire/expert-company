@@ -41,7 +41,7 @@ const organizationSchema = {
   ],
   "sameAs": [
     "https://www.linkedin.com/company/expert-solution-outsourcing",
-    "https://twitter.com/expertsolution"
+    "https://www.facebook.com/ExpertSolutionHRClarkus/"
   ]
 }
 
